@@ -402,11 +402,14 @@ AXPLFormApp >> guideText [
    du champ.
 
 5. Ψ — réflexivité (niveau Expert seulement)
-   Nouveau champ… (Shift+Ctrl+N), Annuler Ψ (Shift+Ctrl+U), Trace Ψ…
-   (Shift+Ctrl+T). Au clic droit sur un champ : le renommer, changer son
-   niveau, le rendre obligatoire ou facultatif, modifier ses options ou
-   son explication, le supprimer. Chaque modification est tracée,
-   annulable et enregistrée avec le dossier.
+   Nouveau champ… (Shift+Ctrl+N), Afficher un champ masqué…,
+   Annuler Ψ (Shift+Ctrl+U), Trace Ψ… (Shift+Ctrl+T).
+   Au clic droit sur un champ : le renommer, changer son niveau, le rendre obligatoire ou facultatif,
+   modifier ses options ou son explication, le monter ou le descendre,
+   le masquer, le supprimer. Un champ masqué garde sa valeur ; un champ
+   obligatoire ne peut pas être masqué. Chaque modification est tracée,
+   annulable et enregistrée dans la personnalisation du formulaire,
+   commune à tous les dossiers.
 
 Aide : ce guide (F1) et « À propos d''AXΨL ».'
 ]
@@ -813,6 +816,27 @@ AXPLFormApp >> runPsiMove: aLabel by: aStep [
 ]
 
 { #category : 'psi' }
+AXPLFormApp >> runPsiHide: aLabel [
+    "⑭ Ψ masque le champ, et redessine ; un champ obligatoire est refusé."
+    [ self psiEngine hide: aLabel ]
+        on: Error
+        do: [ :err | ^ self tell: err messageText title: 'Ψ refusé' ].
+    self updateInterface.
+]
+
+{ #category : 'psi' }
+AXPLFormApp >> runPsiShow [
+    "⑭ Ψ réaffiche un champ masqué, choisi dans la liste."
+    | labels label |
+    labels := self psiEngine hiddenLabels.
+    labels ifEmpty: [ ^ self tell: 'Aucun champ masqué.' title: 'Afficher un champ' ].
+    label := self choose: 'Champ' title: 'Afficher un champ masqué' from: labels initial: labels first okLabel: 'Afficher'.
+    label ifNil: [ ^ self ].
+    self psiEngine show: label.
+    self updateInterface.
+]
+
+{ #category : 'psi' }
 AXPLFormApp >> runPsiUndo [
     "↶ Montre la modification Ψ qui va être défaite, puis l'annule."
     self psiEngine canUndo ifFalse: [
@@ -952,6 +976,7 @@ AXPLFormApp >> hidingStoryOf: aDescription in: aContext [
     dernier changement de niveau (ou sa création par Ψ). Masqué parce que
     facultatif : depuis quand il l'est."
     | level |
+    aDescription isHiddenByPsi ifTrue: [ ^ self psiEngine hiddenByPsiSinceText: aDescription ].
     level := aContext explanationLevel.
     (level notNil and: [ ((AXPLContext level: level) accepts: aDescription) not ])
         ifTrue: [ ^ self psiEngine hiddenSinceText: aDescription atLevel: level ].
@@ -1471,6 +1496,7 @@ AXPLFormApp class >> buildHelpGroupWith: anAXPLFormApp [
 AXPLFormApp class >> buildPsiGroupWith: anAXPLFormApp [
 	^ (CmCommandGroup named: 'Ψ') asSpecGroup
 		register: (self section: 'Créer' with: { AXPLPsiCreateFieldCommand });
+		register: (self section: 'Visibilité' with: { AXPLPsiShowFieldCommand });
 		register: (self section: 'Historique' with: { AXPLPsiUndoCommand. AXPLTraceCommand });
 		yourself
 ]

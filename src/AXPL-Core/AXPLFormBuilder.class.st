@@ -82,7 +82,9 @@ AXPLFormBuilder >> canUserSee: aDescription [
     l'utilisateur. Un champ dont le niveau n'est pas reconnu (faute de
     frappe dans descriptionForAXPL) n'est vu que par le niveau le plus
     privilégié, comme avant — jamais exposé aux autres par erreur."
+    "⑭ Un champ masqué par Ψ n'est vu à aucun niveau."
     | levels userRank fieldRank |
+    aDescription isHiddenByPsi ifTrue: [ ^ false ].
     levels := self class levels.
     userRank := levels indexOf: userLevel.
     userRank = levels size ifTrue: [ ^ true ].

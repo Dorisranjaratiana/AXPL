@@ -42,6 +42,7 @@ AXPLLevelContext >> level [
 
 { #category : 'explaining' }
 AXPLLevelContext >> reasonForHiding: aDescription [
+	aDescription isHiddenByPsi ifTrue: [ ^ 'masqué à la demande' ].
 	^ 'visible à partir du niveau '
 		, (AXPLFormBuilder requiredLevelFor: aDescription) asString capitalized
 ]

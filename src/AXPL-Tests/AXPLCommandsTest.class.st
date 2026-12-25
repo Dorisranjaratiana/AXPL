@@ -47,7 +47,7 @@ AXPLCommandsTest >> testDesCommandesGenereesPourChaqueDescription [
 		assert: (commands collect: [ :each | each class ]) asArray
 		equals: { AXPLExplainFieldCommand. AXPLRelabelFieldCommand. AXPLChangeLevelFieldCommand.
 			AXPLToggleRequiredFieldCommand. AXPLEditExplanationFieldCommand.
-			AXPLMoveUpFieldCommand. AXPLMoveDownFieldCommand. AXPLRemoveFieldCommand }.
+			AXPLMoveUpFieldCommand. AXPLMoveDownFieldCommand. AXPLHideFieldCommand. AXPLRemoveFieldCommand }.
 	self assert: (commands allSatisfy: [ :each | each field == nom ]).
 	self assert: (commands allSatisfy: [ :each | each isKindOf: CmCommand ]).
 ]
@@ -74,7 +74,7 @@ AXPLCommandsTest >> testLeMenuChampsSuitLesChampsAffiches [
 	self
 		assert: (self namesIn: self menu / 'Champs' / 'Nom')
 		equals: #( 'Pourquoi ce champ ?' 'Renommer… (Ψ)' 'Changer le niveau… (Ψ)'
-			'Rendre facultatif (Ψ)' 'Modifier l''explication… (Ψ)' 'Monter (Ψ)' 'Descendre (Ψ)' 'Supprimer (Ψ)' ).
+			'Rendre facultatif (Ψ)' 'Modifier l''explication… (Ψ)' 'Monter (Ψ)' 'Descendre (Ψ)' 'Masquer (Ψ)' 'Supprimer (Ψ)' ).
 ]
 
 { #category : 'tests' }
@@ -269,7 +269,7 @@ AXPLCommandsTest >> testLesMenusPsiEtAide [
 	app levelDropList selectItem: #expert.
 	self
 		assert: ((self menu / 'Ψ') entries collect: [ :part | self namesIn: part ]) asArray
-		equals: #( #( 'Nouveau champ…' ) #( 'Annuler Ψ' 'Trace Ψ…' ) ).
+		equals: #( #( 'Nouveau champ…' ) #( 'Afficher un champ masqué…' ) #( 'Annuler Ψ' 'Trace Ψ…' ) ).
 	self assert: (self namesIn: self menu / 'Aide') equals: #( 'Guide d''utilisation' 'À propos d''AXΨL' ).
 	self assert: (app commandNamed: 'Guide d''utilisation') shortcutKey equals: KeyboardKey F1 asKeyCombination.
 	self assert: (app guideText includesSubstring: 'Annuler Ψ (Shift+Ctrl+U)').

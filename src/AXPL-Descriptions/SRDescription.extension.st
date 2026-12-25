@@ -106,3 +106,14 @@ SRDescription >> validationMessageFor: anObject [
 		do: [ :err | ^ err messageText ].
 	^ nil
 ]
+
+{ #category : '*AXPL-Descriptions' }
+SRDescription >> isHiddenByPsi [
+	"⑭ Masqué à la demande (Ψ), à tous les niveaux ; la valeur est gardée."
+	^ self propertyAt: #axplHidden ifAbsent: [ false ]
+]
+
+{ #category : '*AXPL-Descriptions' }
+SRDescription >> hiddenByPsi: aBoolean [
+	self propertyAt: #axplHidden put: aBoolean
+]

@@ -24,6 +24,7 @@ INTERCESSION ④⑤⑥⑨ — modifier le méta-modèle à l'exécution
   setRequired:ofDescription:                           rendre un champ obligatoire ou facultatif
   setOptions:ofDescription:                            changer les options d'un champ à choix
   moveUp: / moveDown: aLabel                           ⑬ réordonner : monter ou descendre d'une place
+  hide: / show: aLabel                                 ⑭ masquer un champ facultatif, puis le réafficher
   updateExplanation:forLevel:with: / updateExplanation:with:   ⑤② changer l'explication
 Garanties : niveau inconnu refusé, label en double refusé, champ inconnu
 sans effet ; un champ obligatoire n'est jamais caché aux niveaux
@@ -186,6 +187,9 @@ AXPLReflexivityEngine >> refusalToRequire: aDescription [
     "⑧ La raison pour laquelle on ne peut pas rendre ce champ obligatoire,
     ou nil : un niveau qui ne le voit pas ne pourrait plus enregistrer."
     | level below |
+    aDescription isHiddenByPsi ifTrue: [
+        ^ 'Impossible de rendre « ' , aDescription label , ' » obligatoire : il est masqué, et on ne pourrait plus '
+            , 'le remplir avant d''enregistrer. Affichez-le d''abord.' ].
     level := AXPLFormBuilder requiredLevelFor: aDescription.
     below := self levelsBelow: level.
     below ifEmpty: [ ^ nil ].
@@ -426,9 +430,72 @@ AXPLReflexivityEngine >> moveDown: aLabel [
 { #category : 'testing' }
 AXPLReflexivityEngine >> canMove: aLabel by: aStep [
     "Le champ existe et a un voisin dans cette direction."
-    | index |
-    index := self fields indexOf: (self readDescription: aLabel).
-    ^ index > 0 and: [ index + aStep between: 1 and: self fields size ]
+    ^ (self neighborIndexOf: aLabel by: aStep) notNil
+]
+
+{ #category : 'private' }
+AXPLReflexivityEngine >> neighborIndexOf: aLabel by: aStep [
+    "La place du premier champ non masqué dans cette direction, ou nil : les
+    champs masqués sont enjambés, pour que le déplacement se voie."
+    | fields index |
+    fields := self fields.
+    index := fields indexOf: (self readDescription: aLabel).
+    index = 0 ifTrue: [ ^ nil ].
+    [ index := index + aStep.
+    index between: 1 and: fields size ] whileTrue: [
+        (fields at: index) isHiddenByPsi ifFalse: [ ^ index ] ].
+    ^ nil
+]
+
+{ #category : 'intercession' }
+AXPLReflexivityEngine >> hide: aLabel [
+    "⑭ Masque un champ à tous les niveaux, sans le retirer : sa valeur et
+    son histoire restent. Champ inconnu ou déjà masqué : sans effet.
+    ⑧ Refusé (AXPLRefusal) pour un champ obligatoire."
+    | desc |
+    desc := self readDescription: aLabel.
+    (desc isNil or: [ desc isHiddenByPsi ]) ifTrue: [ ^ self ].
+    (desc isRequired and: [ replaying isNil ]) ifTrue: [
+        ^ AXPLRefusal signal: (self refusalToHide: desc) ].
+    self setHidden: true of: desc as: #hide
+]
+
+{ #category : 'intercession' }
+AXPLReflexivityEngine >> show: aLabel [
+    "⑭ Réaffiche un champ masqué. Champ inconnu ou visible : sans effet."
+    | desc |
+    desc := self readDescription: aLabel.
+    (desc isNil or: [ desc isHiddenByPsi not ]) ifTrue: [ ^ self ].
+    self setHidden: false of: desc as: #show
+]
+
+{ #category : 'private' }
+AXPLReflexivityEngine >> setHidden: aBoolean of: aDescription as: anOp [
+    aDescription hiddenByPsi: aBoolean.
+    self
+        record: (self newChange: anOp of: aDescription old: aBoolean not new: aBoolean with: #())
+        undo: [ aDescription hiddenByPsi: aBoolean not ]
+]
+
+{ #category : 'private' }
+AXPLReflexivityEngine >> refusalToHide: aDescription [
+    ^ 'Impossible de masquer « ' , aDescription label , ' » : ce champ est obligatoire, et on ne pourrait plus '
+        , 'le remplir avant d''enregistrer. Rendez-le d''abord facultatif.'
+]
+
+{ #category : 'introspection' }
+AXPLReflexivityEngine >> hiddenLabels [
+    "Les champs masqués à la demande, dans l'ordre du formulaire."
+    ^ (self fields select: [ :each | each isHiddenByPsi ]) collect: [ :each | each label ]
+]
+
+{ #category : 'history' }
+AXPLReflexivityEngine >> hiddenByPsiSinceText: aDescription [
+    "⑭ Pour un champ masqué à la demande : depuis quand et par qui, ou nil."
+    | event |
+    event := self lastActiveEventOf: aDescription ops: #( #hide ).
+    event ifNil: [ ^ nil ].
+    ^ (self sinceOf: event) , ' par ' , (event at: #author ifAbsent: [ 'inconnu' ])
 ]
 
 { #category : 'private' }
@@ -439,17 +506,18 @@ AXPLReflexivityEngine >> move: aLabel by: aStep [
     partager sa priorité avec un autre), puis on échange les deux. Tracé,
     annulable et rejoué comme les autres intercessions ; l'événement garde
     l'ancienne et la nouvelle place, et le voisin."
-    | fields desc index other oldPriorities |
-    (self canMove: aLabel by: aStep) ifFalse: [ ^ self ].
+    | fields desc index otherIndex other oldPriorities |
+    otherIndex := self neighborIndexOf: aLabel by: aStep.
+    otherIndex ifNil: [ ^ self ].
     fields := self fields.
     desc := self readDescription: aLabel.
     index := fields indexOf: desc.
-    other := fields at: index + aStep.
+    other := fields at: otherIndex.
     oldPriorities := fields collect: [ :each | each -> each priority ].
-    fields swap: index with: index + aStep.
+    fields swap: index with: otherIndex.
     self applyOrder: fields.
     self
-        record: (self newChange: #move of: desc old: index new: index + aStep
+        record: (self newChange: #move of: desc old: index new: otherIndex
             with: {
                 #direction -> (aStep < 0 ifTrue: [ #up ] ifFalse: [ #down ]).
                 #neighbor -> other axplId.
@@ -618,6 +686,8 @@ AXPLReflexivityEngine >> sentenceFor: anEvent [
             ifFalse: [ 'descendu d''une place, après « ' ])
             , (anEvent at: #neighborLabel) , ' » (place ' , (anEvent at: #old) printString
             , ' → ' , (anEvent at: #new) printString , ') ' , when ].
+    op = #hide ifTrue: [ ^ 'masqué à la demande ' , when ].
+    op = #show ifTrue: [ ^ 'réaffiché ' , when ].
     op = #undo ifTrue: [
         ^ 'annulation de « ' , (self titleOfSeq: (anEvent at: #undone)) , ' » ' , when ].
     op = #legacy ifTrue: [ ^ (anEvent at: #text) , ' ' , when ].
@@ -648,6 +718,8 @@ AXPLReflexivityEngine >> titleOf: anEvent [
             , ((anEvent at: #level ifAbsent: [ nil ]) ifNil: [ 'tous niveaux' ] ifNotNil: [ :l | l asString ]) , ']' ].
     op = #move ifTrue: [
         ^ ((anEvent at: #direction) = #up ifTrue: [ 'Monté : ' ] ifFalse: [ 'Descendu : ' ]) , label ].
+    op = #hide ifTrue: [ ^ 'Masqué : ' , label ].
+    op = #show ifTrue: [ ^ 'Affiché : ' , label ].
     op = #undo ifTrue: [ ^ 'Annulation : ' , (self titleOfSeq: (anEvent at: #undone)) ].
     op = #legacy ifTrue: [ ^ anEvent at: #text ].
     ^ op asString , ' : ' , label
@@ -893,6 +965,8 @@ AXPLReflexivityEngine >> replay: op of: aLabel with: aChange [
     op = #level ifTrue: [ ^ self setLevel: (aChange at: #level) ofDescription: aLabel ].
     op = #required ifTrue: [ ^ self setRequired: (aChange at: #required) ofDescription: aLabel ].
     op = #options ifTrue: [ ^ self setOptions: (aChange at: #options) ofDescription: aLabel ].
+    op = #hide ifTrue: [ ^ self hide: aLabel ].
+    op = #show ifTrue: [ ^ self show: aLabel ].
     op = #move ifTrue: [
         ^ (aChange at: #direction) = #up
             ifTrue: [ self moveUp: aLabel ]

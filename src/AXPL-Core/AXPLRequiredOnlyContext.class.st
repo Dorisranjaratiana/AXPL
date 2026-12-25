@@ -14,7 +14,7 @@ Class {
 
 { #category : 'testing' }
 AXPLRequiredOnlyContext >> accepts: aDescription [
-	^ aDescription isRequired
+	^ aDescription isRequired and: [ aDescription isHiddenByPsi not ]
 ]
 
 { #category : 'accessing' }
@@ -24,5 +24,6 @@ AXPLRequiredOnlyContext >> label [
 
 { #category : 'explaining' }
 AXPLRequiredOnlyContext >> reasonForHiding: aDescription [
+	aDescription isHiddenByPsi ifTrue: [ ^ 'masqué à la demande' ].
 	^ 'champ facultatif, masqué par le contexte « Champs obligatoires seulement »'
 ]
