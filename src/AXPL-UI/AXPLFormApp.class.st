@@ -802,6 +802,17 @@ AXPLFormApp >> runPsiEditOptions: aLabel [
 ]
 
 { #category : 'psi' }
+AXPLFormApp >> runPsiMove: aLabel by: aStep [
+    "⑬ Ψ monte (-1) ou descend (1) le champ d'une place, et redessine."
+    [ aStep < 0
+        ifTrue: [ self psiEngine moveUp: aLabel ]
+        ifFalse: [ self psiEngine moveDown: aLabel ] ]
+        on: Error
+        do: [ :err | ^ self tell: err messageText title: 'Ψ refusé' ].
+    self updateInterface.
+]
+
+{ #category : 'psi' }
 AXPLFormApp >> runPsiUndo [
     "↶ Montre la modification Ψ qui va être défaite, puis l'annule."
     self psiEngine canUndo ifFalse: [

@@ -23,6 +23,7 @@ INTERCESSION ④⑤⑥⑨ — modifier le méta-modèle à l'exécution
   setLevel:ofDescription:                              ⑨ changer le niveau qui voit le champ
   setRequired:ofDescription:                           rendre un champ obligatoire ou facultatif
   setOptions:ofDescription:                            changer les options d'un champ à choix
+  moveUp: / moveDown: aLabel                           ⑬ réordonner : monter ou descendre d'une place
   updateExplanation:forLevel:with: / updateExplanation:with:   ⑤② changer l'explication
 Garanties : niveau inconnu refusé, label en double refusé, champ inconnu
 sans effet ; un champ obligatoire n'est jamais caché aux niveaux
@@ -409,6 +410,69 @@ AXPLReflexivityEngine >> setOptions: aCollection ofDescription: aLabel [
         undo: [ desc options: oldOptions ]
 ]
 
+{ #category : 'intercession' }
+AXPLReflexivityEngine >> moveUp: aLabel [
+    "⑬ Monte le champ d'une place dans le formulaire (avant son voisin du
+    dessus). Déjà en tête, ou champ inconnu : sans effet."
+    ^ self move: aLabel by: -1
+]
+
+{ #category : 'intercession' }
+AXPLReflexivityEngine >> moveDown: aLabel [
+    "⑬ Descend le champ d'une place (après son voisin du dessous)."
+    ^ self move: aLabel by: 1
+]
+
+{ #category : 'testing' }
+AXPLReflexivityEngine >> canMove: aLabel by: aStep [
+    "Le champ existe et a un voisin dans cette direction."
+    | index |
+    index := self fields indexOf: (self readDescription: aLabel).
+    ^ index > 0 and: [ index + aStep between: 1 and: self fields size ]
+]
+
+{ #category : 'private' }
+AXPLReflexivityEngine >> move: aLabel by: aStep [
+    "Échange la place du champ avec celle de son voisin. L'ordre d'affichage
+    est la priority des descriptions (SimpleRene) : on renumérote d'abord
+    les champs de 10 en 10 dans l'ordre affiché (un champ créé par Ψ peut
+    partager sa priorité avec un autre), puis on échange les deux. Tracé,
+    annulable et rejoué comme les autres intercessions ; l'événement garde
+    l'ancienne et la nouvelle place, et le voisin."
+    | fields desc index other oldPriorities |
+    (self canMove: aLabel by: aStep) ifFalse: [ ^ self ].
+    fields := self fields.
+    desc := self readDescription: aLabel.
+    index := fields indexOf: desc.
+    other := fields at: index + aStep.
+    oldPriorities := fields collect: [ :each | each -> each priority ].
+    fields swap: index with: index + aStep.
+    self applyOrder: fields.
+    self
+        record: (self newChange: #move of: desc old: index new: index + aStep
+            with: {
+                #direction -> (aStep < 0 ifTrue: [ #up ] ifFalse: [ #down ]).
+                #neighbor -> other axplId.
+                #neighborLabel -> other label })
+        undo: [
+            oldPriorities do: [ :each | each key priority: each value ].
+            self applyOrder: (oldPriorities collect: [ :each | each key ]) ]
+]
+
+{ #category : 'private' }
+AXPLReflexivityEngine >> applyOrder: someDescriptions [
+    "Donne aux champs des priorités croissantes dans cet ordre (sauf pour
+    l'annulation, qui a déjà remis les anciennes), puis met le conteneur
+    dans cet ordre, qu'il trie par priorité (SRPriorityContainer) ou non."
+    | ordered |
+    ordered := someDescriptions asArray.
+    ((1 to: ordered size - 1) allSatisfy: [ :i | (ordered at: i) priority < (ordered at: i + 1) priority ])
+        ifFalse: [ ordered doWithIndex: [ :each :i | each priority: i * 10 ] ].
+    metaContainer children removeAll: ordered.
+    metaContainer addAll: ordered.
+    (metaContainer respondsTo: #resort) ifTrue: [ metaContainer resort ]
+]
+
 { #category : 'history' }
 AXPLReflexivityEngine >> traceLog [
     "[t] Date → texte court de chaque événement, dans l'ordre, annulations
@@ -548,6 +612,12 @@ AXPLReflexivityEngine >> sentenceFor: anEvent [
         ^ ((anEvent at: #level ifAbsent: [ nil ])
             ifNil: [ 'explication commune changée ' ]
             ifNotNil: [ :level | 'explication du niveau ' , (self class levelName: level) , ' changée ' ]) , when ].
+    op = #move ifTrue: [
+        ^ ((anEvent at: #direction) = #up
+            ifTrue: [ 'monté d''une place, avant « ' ]
+            ifFalse: [ 'descendu d''une place, après « ' ])
+            , (anEvent at: #neighborLabel) , ' » (place ' , (anEvent at: #old) printString
+            , ' → ' , (anEvent at: #new) printString , ') ' , when ].
     op = #undo ifTrue: [
         ^ 'annulation de « ' , (self titleOfSeq: (anEvent at: #undone)) , ' » ' , when ].
     op = #legacy ifTrue: [ ^ (anEvent at: #text) , ' ' , when ].
@@ -576,6 +646,8 @@ AXPLReflexivityEngine >> titleOf: anEvent [
     op = #explain ifTrue: [
         ^ 'Explication : ' , label , ' ['
             , ((anEvent at: #level ifAbsent: [ nil ]) ifNil: [ 'tous niveaux' ] ifNotNil: [ :l | l asString ]) , ']' ].
+    op = #move ifTrue: [
+        ^ ((anEvent at: #direction) = #up ifTrue: [ 'Monté : ' ] ifFalse: [ 'Descendu : ' ]) , label ].
     op = #undo ifTrue: [ ^ 'Annulation : ' , (self titleOfSeq: (anEvent at: #undone)) ].
     op = #legacy ifTrue: [ ^ anEvent at: #text ].
     ^ op asString , ' : ' , label
@@ -821,6 +893,10 @@ AXPLReflexivityEngine >> replay: op of: aLabel with: aChange [
     op = #level ifTrue: [ ^ self setLevel: (aChange at: #level) ofDescription: aLabel ].
     op = #required ifTrue: [ ^ self setRequired: (aChange at: #required) ofDescription: aLabel ].
     op = #options ifTrue: [ ^ self setOptions: (aChange at: #options) ofDescription: aLabel ].
+    op = #move ifTrue: [
+        ^ (aChange at: #direction) = #up
+            ifTrue: [ self moveUp: aLabel ]
+            ifFalse: [ self moveDown: aLabel ] ].
     op = #explain ifTrue: [
         ^ (aChange at: #level ifAbsent: [ nil ])
             ifNil: [ self updateExplanation: aLabel with: (aChange at: #text) ]
