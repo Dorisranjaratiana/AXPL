@@ -15,7 +15,11 @@ Slots principaux :
     cachées — pas seulement grisées — aux autres niveaux, dans les menus
     et le clic droit ;
     💾 dossiers STON rangés dans dossiersDirectory (par défaut
-    <image>/axpl-dossiers)
+    <image>/axpl-dossiers) : un fichier par dossier (les valeurs), et
+    personnalisation/<Classe>.ston (les modifications Ψ du formulaire,
+    communes à tous les dossiers de cette classe). L'ouverture de la
+    fenêtre, un nouveau dossier et l'ouverture d'un dossier chargent le
+    modèle du concepteur, puis la personnalisation, puis les valeurs
 updateInterface : méthode centrale qui orchestre ①②⑦⑧⑨⑩. Le formulaire
 lui-même est dessiné par Spec-Form (AXPLSpecFormPresenter, package
 AXPL-SpecForm), sous la liste des niveaux ; AXΨL lui donne les champs
@@ -365,6 +369,7 @@ AXPLFormApp >> resetInterface [
     ou Expert, ce changement de sélection relançait le rendu de Simple dans
     une fenêtre déjà réduite (champs écrasés, barres de défilement)."
     self targetObject: targetObject class new.
+    self loadSavedCustomization.
     currentDossierName := nil.
     levelDropList resetSelection.
     self showNeutralState.
@@ -1255,26 +1260,95 @@ AXPLFormApp >> dossierFileNamed: aName [
 ]
 
 { #category : 'dossiers' }
+AXPLFormApp >> customizationFile [
+    "💾 La personnalisation du formulaire, commune aux dossiers de cette classe."
+    ^ self dossiersDirectory / 'personnalisation' / (targetObject class name , '.ston')
+]
+
+{ #category : 'dossiers' }
+AXPLFormApp >> savedCustomizationString [
+    ^ self customizationFile exists
+        ifTrue: [ self customizationFile contents ]
+        ifFalse: [ nil ]
+]
+
+{ #category : 'dossiers' }
+AXPLFormApp >> loadSavedCustomization [
+    "Couche 2 sur un formulaire neuf : la personnalisation enregistrée, s'il
+    y en a une. Un formulaire déjà modifié (scénario, script) est laissé tel quel."
+    framework psiEngine events ifNotEmpty: [ ^ self ].
+    self savedCustomizationString ifNotNil: [ :customization |
+        framework := AXPLFramework for: targetObject customization: customization ]
+]
+
+{ #category : 'dossiers' }
+AXPLFormApp >> open [
+    "La fenêtre s'ouvre sur le formulaire personnalisé."
+    self loadSavedCustomization.
+    ^ super open
+]
+
+{ #category : 'dossiers' }
+AXPLFormApp >> customizationChangedElsewhere [
+    "Vrai si la personnalisation enregistrée contient des modifications que
+    ce formulaire n'a pas : une autre fenêtre l'a changée après qu'on l'a
+    chargée. L'écraser les perdrait."
+    | saved mine |
+    self savedCustomizationString ifNil: [ ^ false ].
+    saved := ((AXPLFramework parse: self savedCustomizationString) at: #events ifAbsent: [ #() ]) asArray.
+    mine := framework psiEngine events.
+    saved size > mine size ifTrue: [ ^ true ].
+    ^ saved ~= (mine first: saved size)
+]
+
+{ #category : 'dossiers' }
 AXPLFormApp >> saveDossierAs: aName [
-    "💾 Écrit le dossier courant et s'en souvient comme dossier ouvert."
+    "💾 Écrit la personnalisation du formulaire, puis le dossier (ses
+    valeurs), et s'en souvient comme dossier ouvert. Renvoie le dossier."
     | file |
-    file := framework saveTo: (self dossierFileNamed: aName).
+    file := self dossierFileNamed: aName.
+    self customizationChangedElsewhere ifTrue: [
+        (self
+            confirm: 'La personnalisation du formulaire a été modifiée ailleurs depuis son chargement. '
+                , 'La remplacer par celle de ce dossier ? Les modifications faites ailleurs seront perdues.'
+            title: 'Personnalisation du formulaire'
+            okLabel: 'Remplacer') ifFalse: [ ^ Error signal: 'Enregistrement annulé : la personnalisation enregistrée est gardée.' ] ].
+    AXPLFramework write: framework customizationStonString to: self customizationFile.
+    AXPLFramework write: framework dossierStonString to: file.
     currentDossierName := file basenameWithoutExtension.
     ^ file
 ]
 
 { #category : 'dossiers' }
 AXPLFormApp >> openDossier: aName [
-    "💾 Remplace l'objet et le formulaire par ceux du dossier ; le niveau
-    choisi est conservé et le formulaire redessiné."
+    "💾 Remplace l'objet et le formulaire par ceux du dossier, dans l'ordre
+    des couches : modèle du concepteur, personnalisation, valeurs. Un ancien
+    dossier (tout en un fichier) est repris ; le niveau choisi est conservé
+    et le formulaire redessiné."
     | loaded |
-    loaded := AXPLFramework loadFrom: (self dossierFileNamed: aName).
+    loaded := AXPLFramework
+        fromDossierString: (self dossierFileNamed: aName) contents
+        customization: self savedCustomizationString.
     framework := loaded.
     targetObject := loaded targetObject.
     currentDossierName := aName trimBoth.
     levelDropList selectedItem
         ifNil: [ self showStatus: 'Dossier « ' , currentDossierName , ' » ouvert — choisissez un niveau.' ]
-        ifNotNil: [ self updateInterface ]
+        ifNotNil: [ self updateInterface ].
+    (self openingNoteFor: loaded) ifNotNil: [ :note | self showStatus: note ]
+]
+
+{ #category : 'dossiers' }
+AXPLFormApp >> openingNoteFor: aFramework [
+    "Ce qu'il faut dire à l'ouverture : ancien dossier repris, valeurs sans champ."
+    | parts |
+    parts := OrderedCollection new.
+    aFramework isMigrated ifTrue: [
+        parts add: 'Ancien dossier repris : il sera enregistré en deux fichiers (personnalisation et valeurs)' ].
+    aFramework notCarriedLabels ifNotEmpty: [ :labels |
+        parts add: 'valeurs non reprises, faute de champ : ' , (', ' join: labels) ].
+    parts ifEmpty: [ ^ nil ].
+    ^ 'Dossier « ' , currentDossierName , ' » — ' , ('. ' join: parts) , '.'
 ]
 
 { #category : 'dossiers' }

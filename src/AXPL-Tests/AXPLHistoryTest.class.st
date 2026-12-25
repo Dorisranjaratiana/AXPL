@@ -28,6 +28,7 @@ AXPLHistoryTest >> setUp [
 	client := ClientHopital new.
 	app := AXPLFormApp new.
 	app targetObject: client.
+	app dossiersDirectory: FileSystem memory / 'dossiers'.
 	engine := app psiEngine.
 	engine
 		author: 'Doris';

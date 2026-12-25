@@ -453,6 +453,20 @@ AXPLReflexivityEngine >> historyOf: anId [
 ]
 
 { #category : 'history' }
+AXPLReflexivityEngine >> lastLabelOfId: anId [
+    "Le dernier label connu d'un champ, même retiré du formulaire : celui
+    de sa dernière modification, sinon son identifiant."
+    | id |
+    id := anId asSymbol.
+    (self descriptionWithId: id) ifNotNil: [ :desc | ^ desc label ].
+    events reverseDo: [ :each |
+        (each at: #id ifAbsent: [ nil ]) = id ifTrue: [
+            (each at: #op) = #relabel ifTrue: [ ^ each at: #to ].
+            (each at: #label ifAbsent: [ nil ]) ifNotNil: [ :label | ^ label ] ] ].
+    ^ id asString
+]
+
+{ #category : 'history' }
 AXPLReflexivityEngine >> historyOfDescription: aDescription [
     ^ self historyOf: aDescription axplId
 ]

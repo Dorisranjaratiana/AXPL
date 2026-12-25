@@ -26,7 +26,22 @@ actives sont rejouées sur un metaContainer neuf, puis chaque valeur est
 réécrite par sa description — seulement si elle est valide.
 Format 2 depuis l'explication recalculée ; un fichier au format 1 (#psi +
 #trace en texte) se lit toujours. Aucun bloc n'est sérialisé : le fichier
-reste lisible et modifiable à la main.""
+reste lisible et modifiable à la main.
+
+💾 Deux fichiers, trois couches (personnalisation et dossier séparés) :
+  1. le modèle du concepteur : descriptionForAXPL de la classe ;
+  2. la personnalisation du formulaire : les modifications Ψ (events),
+     commune à tous les dossiers de cette classe
+     (customizationStonString / applyCustomizationString:) ;
+  3. le dossier : les valeurs seules, rangées par identifiant fixe du
+     champ (#axplId → valeur), format 3 (dossierStonString).
+On charge dans cet ordre (for:customization: puis les valeurs :
+fromDossierString:customization:). Un ancien dossier (formats 1 et 2,
+tout dans un fichier) est repris : sans personnalisation enregistrée, ses
+modifications Ψ deviennent la personnalisation ; sinon, la personnalisation
+enregistrée l'emporte et ses valeurs sont reprises par identifiant
+(notCarriedLabels : celles qui n'ont plus de champ). stonString reste
+l'export complet en un seul fichier (format 2).""
 "
 Class {
 	#name : 'AXPLFramework',
@@ -34,7 +49,9 @@ Class {
 	#instVars : [
 		'targetObject',
 		'metaContainer',
-		'psiEngine'
+		'psiEngine',
+		'notCarriedLabels',
+		'migrated'
 	],
 	#category : 'AXPL-Core',
 	#package : 'AXPL-Core'
@@ -43,6 +60,188 @@ Class {
 { #category : 'instance creation' }
 AXPLFramework class >> for: anObject [
 	^ self new targetObject: anObject; yourself
+]
+
+{ #category : 'instance creation' }
+AXPLFramework class >> for: anObject customization: aStringOrNil [
+	"Couches 1 et 2 : le modèle du concepteur, puis la personnalisation
+	enregistrée (nil : aucune)."
+	| framework |
+	framework := self for: anObject.
+	aStringOrNil ifNotNil: [ framework applyCustomizationString: aStringOrNil ].
+	^ framework
+]
+
+{ #category : 'persistence' }
+AXPLFramework class >> customizationFormat [
+	^ 'AXPL-personnalisation'
+]
+
+{ #category : 'persistence' }
+AXPLFramework class >> dossierFormatVersion [
+	"3 : le dossier ne contient que les valeurs, par identifiant de champ."
+	^ 3
+]
+
+{ #category : 'persistence' }
+AXPLFramework class >> parse: aString [
+	^ [ STON fromString: aString ]
+		on: Error
+		do: [ :err | Error signal: 'Fichier illisible : ' , err messageText ]
+]
+
+{ #category : 'persistence' }
+AXPLFramework class >> classNamed: aName [
+	| class |
+	class := Smalltalk globals at: aName asSymbol ifAbsent: [ nil ].
+	(class isClass and: [ class respondsTo: #descriptionForAXPL ])
+		ifFalse: [ Error signal: 'Classe inconnue ou sans descriptionForAXPL : ' , aName printString ].
+	^ class
+]
+
+{ #category : 'persistence' }
+AXPLFramework class >> fromDossierString: aDossierString customization: aCustomizationStringOrNil [
+	"💾 Ouvre un dossier dans l'ordre des couches : modèle du concepteur,
+	personnalisation, puis valeurs. Un dossier au format 1 ou 2 (tout dans
+	un fichier) est repris (voir le commentaire de classe) ; migrated le dit."
+	| data class framework |
+	data := self parse: aDossierString.
+	((data isKindOf: Dictionary) and: [ (data at: #format ifAbsent: [ nil ]) = 'AXPL' ])
+		ifFalse: [ Error signal: 'Ce fichier n''est pas un dossier AXPL.' ].
+	(data at: #version ifAbsent: [ nil ]) = self dossierFormatVersion
+		ifFalse: [ ^ self migrate: aDossierString customization: aCustomizationStringOrNil ].
+	class := self classNamed: (data at: #class).
+	framework := self for: class new customization: aCustomizationStringOrNil.
+	framework restoreValuesById: (data at: #values ifAbsent: [ Dictionary new ]).
+	^ framework
+]
+
+{ #category : 'persistence' }
+AXPLFramework class >> migrate: anOldDossierString customization: aCustomizationStringOrNil [
+	"Reprise d'un dossier au format 1 ou 2. Sans personnalisation, ses
+	propres modifications Ψ la deviennent. Avec une personnalisation, elle
+	l'emporte : chaque valeur va au champ de même identifiant ; celles dont
+	le champ n'existe plus, ou qu'il refuse, sont notées (notCarriedLabels)."
+	| old framework |
+	old := self fromStonString: anOldDossierString.
+	aCustomizationStringOrNil ifNil: [ ^ old beMigrated; yourself ].
+	framework := self for: old targetObject class new customization: aCustomizationStringOrNil.
+	framework beMigrated.
+	old metaContainer children do: [ :desc |
+		(desc isKindOf: SRPasswordDescription) ifFalse: [
+			(desc read: old targetObject) ifNotNil: [ :value |
+				(framework psiEngine descriptionWithId: desc axplId)
+					ifNil: [ framework noteNotCarried: desc label ]
+					ifNotNil: [ :target |
+						(target validationMessageFor: value)
+							ifNil: [ target write: value to: framework targetObject ]
+							ifNotNil: [ framework noteNotCarried: desc label ] ] ] ] ].
+	^ framework
+]
+
+{ #category : 'persistence' }
+AXPLFramework >> beMigrated [
+	migrated := true
+]
+
+{ #category : 'persistence' }
+AXPLFramework >> isMigrated [
+	"Vrai si ce dossier vient d'un ancien fichier (formats 1 ou 2)."
+	^ migrated = true
+]
+
+{ #category : 'persistence' }
+AXPLFramework >> noteNotCarried: aLabel [
+	notCarriedLabels ifNil: [ notCarriedLabels := OrderedCollection new ].
+	notCarriedLabels add: aLabel
+]
+
+{ #category : 'persistence' }
+AXPLFramework >> notCarriedLabels [
+	"Les champs d'un ancien dossier dont la valeur n'a pas pu être reprise."
+	^ (notCarriedLabels ifNil: [ #() ]) asArray
+]
+
+{ #category : 'persistence' }
+AXPLFramework >> applyCustomizationString: aString [
+	"Couche 2 : rejoue la personnalisation sur le modèle du concepteur. Elle
+	doit venir avant toute autre modification et viser la même classe."
+	| data |
+	data := self class parse: aString.
+	((data isKindOf: Dictionary) and: [ (data at: #format ifAbsent: [ nil ]) = self class customizationFormat ])
+		ifFalse: [ Error signal: 'Ce fichier n''est pas une personnalisation AXPL.' ].
+	(data at: #class) asSymbol = targetObject class name
+		ifFalse: [ Error signal: 'Cette personnalisation est celle de ' , (data at: #class) asString
+			, ', pas de ' , targetObject class name , '.' ].
+	psiEngine events ifNotEmpty: [
+		Error signal: 'La personnalisation se charge sur le modèle du concepteur, avant toute autre modification.' ].
+	psiEngine restoreEvents: (data at: #events ifAbsent: [ #() ])
+]
+
+{ #category : 'persistence' }
+AXPLFramework >> customizationSnapshot [
+	^ Dictionary new
+		at: #format put: self class customizationFormat;
+		at: #version put: 1;
+		at: #class put: targetObject class name;
+		at: #events put: psiEngine events;
+		yourself
+]
+
+{ #category : 'persistence' }
+AXPLFramework >> customizationStonString [
+	"💾 La personnalisation du formulaire : les modifications Ψ, sans valeur."
+	^ STON toStringPretty: self customizationSnapshot
+]
+
+{ #category : 'persistence' }
+AXPLFramework >> dossierSnapshot [
+	^ Dictionary new
+		at: #format put: 'AXPL';
+		at: #version put: self class dossierFormatVersion;
+		at: #class put: targetObject class name;
+		at: #values put: self savedValuesById;
+		yourself
+]
+
+{ #category : 'persistence' }
+AXPLFramework >> dossierStonString [
+	"💾 Le dossier : les valeurs seules, par identifiant de champ."
+	^ STON toStringPretty: self dossierSnapshot
+]
+
+{ #category : 'persistence' }
+AXPLFramework >> savedValuesById [
+	"#axplId → valeur : un renommage du champ ne perd pas sa valeur."
+	| values |
+	values := Dictionary new.
+	metaContainer children do: [ :desc |
+		(desc isKindOf: SRPasswordDescription) ifFalse: [
+			(desc read: targetObject) ifNotNil: [ :value | values at: desc axplId put: value ] ] ].
+	^ values
+]
+
+{ #category : 'persistence' }
+AXPLFramework >> restoreValuesById: aDictionary [
+	"Couche 3 : chaque valeur va au champ de cet identifiant, si elle est
+	valide ; une valeur sans champ (personnalisation qui l'a retiré) est notée."
+	aDictionary keysAndValuesDo: [ :id :value |
+		(psiEngine descriptionWithId: id)
+			ifNil: [ self noteNotCarried: (psiEngine lastLabelOfId: id) ]
+			ifNotNil: [ :desc |
+				(desc validationMessageFor: value)
+					ifNil: [ desc write: value to: targetObject ]
+					ifNotNil: [ self noteNotCarried: desc label ] ] ]
+]
+
+{ #category : 'persistence' }
+AXPLFramework class >> write: aString to: aFileReference [
+	| file |
+	file := aFileReference asFileReference.
+	file parent ensureCreateDirectory.
+	file ensureDelete.
+	file writeStreamDo: [ :stream | stream nextPutAll: aString ].
+	^ file
 ]
 
 { #category : 'accessing' }
@@ -113,11 +312,12 @@ AXPLFramework class >> readableVersions [
 { #category : 'persistence' }
 AXPLFramework class >> fromStonString: aString [
 	"💾 Reconstruit une façade (objet + formulaire modifié par Ψ) depuis
-	une sauvegarde produite par #stonString."
+	une sauvegarde produite par #stonString. Un dossier au format 3
+	(valeurs seules) se lit aussi, sur le modèle du concepteur."
 	| data class framework |
-	data := [ STON fromString: aString ]
-		on: Error
-		do: [ :err | Error signal: 'Fichier illisible : ' , err messageText ].
+	data := self parse: aString.
+	((data isKindOf: Dictionary) and: [ (data at: #version ifAbsent: [ nil ]) = self dossierFormatVersion ])
+		ifTrue: [ ^ self fromDossierString: aString customization: nil ].
 	((data isKindOf: Dictionary) and: [ (data at: #format ifAbsent: [ nil ]) = 'AXPL' ])
 		ifFalse: [ Error signal: 'Ce fichier n''est pas une sauvegarde AXPL.' ].
 	(self readableVersions includes: (data at: #version ifAbsent: [ nil ]))
@@ -154,11 +354,7 @@ AXPLFramework >> restoreFrom: aDictionary [
 AXPLFramework >> saveTo: aFileReference [
 	"💾 Écrit le dossier (remplace le fichier s'il existe)."
 	| file |
-	file := aFileReference asFileReference.
-	file parent ensureCreateDirectory.
-	file ensureDelete.
-	file writeStreamDo: [ :stream | stream nextPutAll: self stonString ].
-	^ file
+	^ self class write: self stonString to: aFileReference
 ]
 
 { #category : 'persistence' }

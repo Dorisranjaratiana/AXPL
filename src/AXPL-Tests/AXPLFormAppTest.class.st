@@ -23,6 +23,9 @@ AXPLFormAppTest >> setUp [
     client := ClientHopital new.
     app := AXPLFormApp new.
     app targetObject: client.
+    "Les dossiers et la personnalisation restent en mémoire : ceux de
+    l'image ne comptent pas."
+    app dossiersDirectory: FileSystem memory / 'dossiers'.
 ]
 
 { #category : 'tests' }
