@@ -151,7 +151,7 @@ The framework combines four dimensions around a single description of each field
 
 ## Tests
 
-**258 tests.** In the *Test Runner*, run the `AXPL-Tests` and `AXPL-SpecForm-Tests` packages. The CI runs them on every push to `main` in a fresh Pharo 13.
+**261 tests.** In the *Test Runner*, run the `AXPL-Tests` and `AXPL-SpecForm-Tests` packages. The CI runs them on every push to `main` in a fresh Pharo 13.
 
 ## Measurements
 
@@ -159,7 +159,7 @@ The framework combines four dimensions around a single description of each field
 AXPLBenchmark new report inspect.
 ```
 
-This generates forms of 10, 100 and 1,000 fields and reports the median of 11 runs for: building the form, one modification, recalculating an explanation, saving and reloading, and the file sizes, then the same after 1,000 modifications. From a headless image, `tools/run-benchmarks.st` writes the report to `axpl-mesures.md`.
+This generates forms of 10, 100 and 1,000 fields and reports the median of 11 runs for: building the form, one modification, recalculating an explanation, saving and reloading, and the file sizes, then the same after 1,000 modifications. A fast operation is repeated for at least 50 ms and the time divided by the number of repetitions, because the Windows clock only advances by 1 ms. From a headless image, `tools/run-benchmarks.st` writes the report to `axpl-mesures.md`.
 
 ## Acknowledgements
 

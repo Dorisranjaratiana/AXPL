@@ -9,7 +9,10 @@ Measurements of the prototype (point 15). For forms of 10, 100 and 1000 fields:
 then the same size and time measurements after 1000 modifications.
 
 Each time is the median of several runs (runs, 11 by default), after one
-uncounted warm-up run and a garbage collection before each measurement. Usage:
+uncounted warm-up run and a garbage collection before each measurement. A fast
+operation is repeated until a batch lasts at least minimumBatchTime (50 ms by
+default) and the batch time is divided by the number of repetitions: on Windows
+the clock only advances by 1 ms. Usage:
 
   AXPLBenchmark new report.                        ""everything, then the report""
   (AXPLBenchmark new sizes: #(10 100); runs: 5; yourself) report.
@@ -22,7 +25,8 @@ Class {
 		'runs',
 		'modificationCount',
 		'directory',
-		'results'
+		'results',
+		'minimumBatchTime'
 	],
 	#category : 'AXPL-Benchmarks',
 	#package : 'AXPL-Benchmarks'
@@ -73,6 +77,17 @@ AXPLBenchmark >> runs: anInteger [
 ]
 
 { #category : 'accessing' }
+AXPLBenchmark >> minimumBatchTime [
+	"In milliseconds: how long a batch of repetitions lasts at least."
+	^ minimumBatchTime ifNil: [ 50 ]
+]
+
+{ #category : 'accessing' }
+AXPLBenchmark >> minimumBatchTime: aNumber [
+	minimumBatchTime := aNumber
+]
+
+{ #category : 'accessing' }
 AXPLBenchmark >> modificationCount [
 	^ modificationCount ifNil: [ 1000 ]
 ]
@@ -117,10 +132,13 @@ AXPLBenchmark >> measureSize: aSize [
 		preparedBy: [ nil ]).
 	result at: #interface put: (self
 		medianTimeOf: [ :app | app levelDropList selectItem: AXPLFormBuilder mostPrivilegedLevel ]
-		preparedBy: [ AXPLFormApp new targetObject: class new; yourself ]).
+		preparedFreshBy: [ AXPLFormApp new targetObject: class new; yourself ]).
+	"Renaming there and back can be repeated: one application is two modifications."
 	result at: #modification put: (self
-		medianTimeOf: [ :pair | pair key relabelDescription: pair value to: 'Champ renommé' ]
-		preparedBy: [ (AXPLFramework for: class new) psiEngine -> ('Champ ' , (aSize // 2) printString) ]).
+		medianTimeOf: [ :pair |
+			pair key relabelDescription: pair value to: 'Champ renommé'.
+			pair key relabelDescription: 'Champ renommé' to: pair value ]
+		preparedBy: [ (AXPLFramework for: class new) psiEngine -> ('Champ ' , (aSize // 2) printString) ]) / 2.
 	explained := self frameworkWithShortHistory: class.
 	result at: #explanation put: (self explanationTimeOf: explained key field: explained value).
 	self measureFilesOf: explained key into: result keys: #( #save #reload #dossierSize #customizationSize ).
@@ -220,18 +238,55 @@ AXPLBenchmark >> modify: aDescription with: anEngine step: anIndex [
 
 { #category : 'measuring' }
 AXPLBenchmark >> medianTimeOf: aBlock preparedBy: aSetupBlock [
-	"The median, in milliseconds, of aBlock applied to what aSetupBlock answers (not
-	measured), after a warm-up."
-	| times |
-	aBlock value: aSetupBlock value.
+	"The median, in milliseconds, of one application of aBlock to what aSetupBlock
+	answers (not measured), after a warm-up. aBlock must do the same work when
+	applied again to the same subject: each run times enough applications in a
+	row and divides, because on Windows the clock only advances by 1 ms."
+	| subject count times |
+	subject := aSetupBlock value.
+	aBlock value: subject.
+	count := self repetitionsFor: [ :n |
+		self millisecondsFor: [ n timesRepeat: [ aBlock value: subject ] ] ].
 	times := (1 to: self runs) collect: [ :run |
-		| subject start |
-		subject := aSetupBlock value.
-		Smalltalk garbageCollect.
-		start := Time microsecondClockValue.
-		aBlock value: subject.
-		(Time microsecondClockValue - start) / 1000.0 ].
+		| each |
+		each := aSetupBlock value.
+		(self millisecondsFor: [ count timesRepeat: [ aBlock value: each ] ]) / count ].
 	^ self median: times
+]
+
+{ #category : 'measuring' }
+AXPLBenchmark >> medianTimeOf: aBlock preparedFreshBy: aSetupBlock [
+	"Like medianTimeOf:preparedBy:, for a block that cannot be applied twice to
+	the same subject: every application gets its own, all prepared before the
+	clock starts."
+	| batch count times |
+	aBlock value: aSetupBlock value.
+	batch := [ :n |
+		| subjects |
+		subjects := (1 to: n) collect: [ :i | aSetupBlock value ].
+		self millisecondsFor: [ subjects do: aBlock ] ].
+	count := self repetitionsFor: batch.
+	times := (1 to: self runs) collect: [ :run | (batch value: count) / count ].
+	^ self median: times
+]
+
+{ #category : 'measuring' }
+AXPLBenchmark >> repetitionsFor: aBatchBlock [
+	"Doubles the number of applications until a batch (aBatchBlock answers its
+	duration) lasts at least minimumBatchTime."
+	| count |
+	count := 1.
+	[ (aBatchBlock value: count) < self minimumBatchTime ] whileTrue: [ count := count * 2 ].
+	^ count
+]
+
+{ #category : 'measuring' }
+AXPLBenchmark >> millisecondsFor: aBlock [
+	| start |
+	Smalltalk garbageCollect.
+	start := Time microsecondClockValue.
+	aBlock value.
+	^ (Time microsecondClockValue - start) / 1000.0
 ]
 
 { #category : 'measuring' }
@@ -254,6 +309,9 @@ AXPLBenchmark >> report [
 			nextPutAll: ' · '; nextPutAll: Smalltalk os platformName asString;
 			nextPutAll: ' · médiane de '; print: self runs;
 			nextPutAll: ' exécutions, après un échauffement.'; lf.
+		s nextPutAll: 'Les opérations rapides sont répétées pendant au moins ';
+			print: self minimumBatchTime;
+			nextPutAll: ' ms, puis la durée est divisée par le nombre de répétitions.'; lf.
 		s nextPutAll: 'L''interface est construite sans être affichée à l''écran.'; lf; lf.
 		self writeTable: self class measures on: s.
 		s lf; nextPutAll: '## Après '; print: self modificationCount; nextPutAll: ' modifications'; lf; lf.
@@ -276,7 +334,9 @@ AXPLBenchmark >> writeTable: someMeasures on: aStream [
 
 { #category : 'reporting' }
 AXPLBenchmark >> format: aNumber [
-	"Always written the same way: 3 decimals under 1, 1 above 100."
+	"Always written the same way: 3 decimals under 1, 1 above 100. A value too
+	small for 3 decimals is not written as zero."
+	aNumber < 0.001 ifTrue: [ ^ '< 0.001' ].
 	aNumber < 1 ifTrue: [ ^ aNumber printShowingDecimalPlaces: 3 ].
 	aNumber < 100 ifTrue: [ ^ aNumber printShowingDecimalPlaces: 2 ].
 	^ aNumber printShowingDecimalPlaces: 1

@@ -15,6 +15,7 @@ AXPLBenchmarkTest >> benchmark [
 	^ AXPLBenchmark new
 		sizes: #( 10 );
 		runs: 1;
+		minimumBatchTime: 2;
 		modificationCount: 40;
 		directory: FileSystem memory / 'mesures';
 		yourself
@@ -59,6 +60,37 @@ AXPLBenchmarkTest >> testChaqueModificationAjouteUnEvenementEtSeRejoue [
 		(f metaContainer children collect: [ :each |
 			{ each label. each level. each isRequired. each isHiddenByPsi } ]) asArray ].
 	self assert: (snapshot value: reloaded) equals: (snapshot value: framework)
+]
+
+{ #category : 'tests' }
+AXPLBenchmarkTest >> testLesRepetitionsDoublentJusquALaDureeMinimale [
+	self
+		assert: (self benchmark minimumBatchTime: 50; repetitionsFor: [ :n | n * 10 ])
+		equals: 8
+]
+
+{ #category : 'tests' }
+AXPLBenchmarkTest >> testUneOperationRapideNeDonnePasZero [
+	| count time |
+	count := 0.
+	time := self benchmark
+		medianTimeOf: [ :x | count := count + 1 ]
+		preparedBy: [ nil ].
+	self assert: count > 100.
+	self assert: time > 0.
+	self assert: time < 1.
+	self assert: (self benchmark format: 0.0000004) equals: '< 0.001'
+]
+
+{ #category : 'tests' }
+AXPLBenchmarkTest >> testUneOperationNonRepetableRecoitUnSujetNeuf [
+	| seen |
+	seen := OrderedCollection new.
+	self benchmark
+		medianTimeOf: [ :subject | seen add: subject ]
+		preparedFreshBy: [ Object new ].
+	self assert: seen size > 1.
+	self assert: seen asIdentitySet size equals: seen size
 ]
 
 { #category : 'tests' }
