@@ -46,7 +46,9 @@ BaselineOfAXPL >> baseline: spec [
         jamais d'eux, c'est l'inverse (AXPL-Examples ne requiert
         qu'AXPL-Descriptions).
         AXPL-Scenarios (scénario réflexif exécutable) utilise le framework
-        ET les exemples : il est donc à part, au-dessus des deux."
+        ET les exemples : il est donc à part, au-dessus des deux.
+        AXPL-Benchmarks (mesures sur des formulaires générés) est au-dessus
+        de la fenêtre, qu'elle mesure aussi."
         spec
             package: 'AXPL-Descriptions' with: [ spec requires: #('SimpleRene') ];
             package: 'AXPL-Core' with: [ spec requires: #('AXPL-Descriptions') ];
@@ -55,11 +57,12 @@ BaselineOfAXPL >> baseline: spec [
             package: 'AXPL-UI' with: [ spec requires: #('AXPL-Core' 'AXPL-SpecForm') ];
             package: 'AXPL-Json' with: [ spec requires: #('AXPL-Core') ];
             package: 'AXPL-Scenarios' with: [ spec requires: #('AXPL-UI' 'AXPL-Examples') ];
-            package: 'AXPL-Tests' with: [ spec requires: #('AXPL-Core' 'AXPL-UI' 'AXPL-Json' 'AXPL-Examples' 'AXPL-Scenarios') ];
+            package: 'AXPL-Benchmarks' with: [ spec requires: #('AXPL-Core' 'AXPL-UI') ];
+            package: 'AXPL-Tests' with: [ spec requires: #('AXPL-Core' 'AXPL-UI' 'AXPL-Json' 'AXPL-Examples' 'AXPL-Scenarios' 'AXPL-Benchmarks') ];
             package: 'AXPL-SpecForm-Tests' with: [ spec requires: #('AXPL-SpecForm' 'AXPL-Examples') ].
 
         "Un simple `load` charge #default = #core : tout le projet."
         spec
-            group: 'core' with: #('AXPL-SpecForm' 'AXPL-UI' 'AXPL-Json' 'AXPL-Examples' 'AXPL-Scenarios' 'AXPL-Tests' 'AXPL-SpecForm-Tests');
+            group: 'core' with: #('AXPL-SpecForm' 'AXPL-UI' 'AXPL-Json' 'AXPL-Examples' 'AXPL-Scenarios' 'AXPL-Benchmarks' 'AXPL-Tests' 'AXPL-SpecForm-Tests');
             group: 'default' with: #('core') ]
 ]

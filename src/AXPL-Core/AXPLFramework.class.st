@@ -225,8 +225,12 @@ AXPLFramework >> savedValuesById [
 AXPLFramework >> restoreValuesById: aDictionary [
 	"Couche 3 : chaque valeur va au champ de cet identifiant, si elle est
 	valide ; une valeur sans champ (personnalisation qui l'a retiré) est notée."
+	| byId |
+	"Un index des champs : les chercher un par un coûtait le carré de leur nombre."
+	byId := Dictionary new.
+	metaContainer children do: [ :each | byId at: each axplId put: each ].
 	aDictionary keysAndValuesDo: [ :id :value |
-		(psiEngine descriptionWithId: id)
+		(byId at: id asSymbol ifAbsent: [ nil ])
 			ifNil: [ self noteNotCarried: (psiEngine lastLabelOfId: id) ]
 			ifNotNil: [ :desc |
 				(desc validationMessageFor: value)
