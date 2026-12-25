@@ -18,10 +18,15 @@ presenter Spec2 pour ses fabriques de widgets). La façade s'arrête donc
 💾 Sauvegarde STON (saveTo: / loadFrom:, stonString / fromStonString:) :
 un dossier = la classe de l'objet, ses valeurs lues PAR LES DESCRIPTIONS
 (label → valeur ; les mots de passe ne sont jamais écrits en clair), les
-modifications Ψ actives (psiEngine changes) et la trace. Au chargement,
-les modifications Ψ sont rejouées sur un metaContainer neuf, puis chaque
-valeur est réécrite par sa description — seulement si elle est valide.
-Aucun bloc n'est sérialisé : le fichier reste lisible et modifiable à la main.""
+toute l'histoire des modifications Ψ (psiEngine events : chaque
+modification avec sa date, son auteur, l'ancienne et la nouvelle valeur,
+et les annulations). La trace n'est pas écrite à part : elle se recalcule
+à partir de ces événements. Au chargement, les modifications encore
+actives sont rejouées sur un metaContainer neuf, puis chaque valeur est
+réécrite par sa description — seulement si elle est valide.
+Format 2 depuis l'explication recalculée ; un fichier au format 1 (#psi +
+#trace en texte) se lit toujours. Aucun bloc n'est sérialisé : le fichier
+reste lisible et modifiable à la main.""
 "
 Class {
 	#name : 'AXPLFramework',
@@ -94,7 +99,15 @@ AXPLFramework >> visibleFieldsAt: aLevelSymbol [
 
 { #category : 'persistence' }
 AXPLFramework class >> formatVersion [
-	^ 1
+	"2 : les modifications sont des événements complets (#events) dont la
+	trace est calculée. 1 : modifications actives (#psi) et trace en texte
+	(#trace), toujours lisible."
+	^ 2
+]
+
+{ #category : 'persistence' }
+AXPLFramework class >> readableVersions [
+	^ #( 1 2 )
 ]
 
 { #category : 'persistence' }
@@ -107,7 +120,7 @@ AXPLFramework class >> fromStonString: aString [
 		do: [ :err | Error signal: 'Fichier illisible : ' , err messageText ].
 	((data isKindOf: Dictionary) and: [ (data at: #format ifAbsent: [ nil ]) = 'AXPL' ])
 		ifFalse: [ Error signal: 'Ce fichier n''est pas une sauvegarde AXPL.' ].
-	(data at: #version ifAbsent: [ nil ]) = self formatVersion
+	(self readableVersions includes: (data at: #version ifAbsent: [ nil ]))
 		ifFalse: [ Error signal: 'Version de sauvegarde non prise en charge : '
 			, (data at: #version ifAbsent: [ nil ]) printString ].
 	class := Smalltalk globals at: (data at: #class) asSymbol ifAbsent: [ nil ].
@@ -126,8 +139,12 @@ AXPLFramework class >> loadFrom: aFileReference [
 
 { #category : 'persistence' }
 AXPLFramework >> restoreFrom: aDictionary [
-	psiEngine replayChanges: (aDictionary at: #psi).
-	psiEngine restoreTrace: (aDictionary at: #trace).
+	(aDictionary at: #version ifAbsent: [ 1 ]) = 1
+		ifTrue: [
+			psiEngine
+				restoreChanges: (aDictionary at: #psi ifAbsent: [ #() ])
+				legacyTrace: (aDictionary at: #trace ifAbsent: [ #() ]) ]
+		ifFalse: [ psiEngine restoreEvents: (aDictionary at: #events ifAbsent: [ #() ]) ].
 	(aDictionary at: #values) keysAndValuesDo: [ :label :value |
 		(psiEngine readDescription: label) ifNotNil: [ :desc |
 			(desc validationMessageFor: value) ifNil: [ desc write: value to: targetObject ] ] ]
@@ -164,8 +181,7 @@ AXPLFramework >> snapshot [
 		at: #version put: self class formatVersion;
 		at: #class put: targetObject class name;
 		at: #values put: self savedValues;
-		at: #psi put: psiEngine changes;
-		at: #trace put: (psiEngine traceLog collect: [ :each | { each key. each value } ]) asArray;
+		at: #events put: psiEngine events;
 		yourself
 ]
 

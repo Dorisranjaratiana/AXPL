@@ -25,6 +25,24 @@ SRDescription >> axplExplanation: anExplanationOrNil [
 ]
 
 { #category : '*AXPL-Descriptions' }
+SRDescription >> axplId [
+	"② L'identifiant fixe du champ, ou nil s'il n'en a pas encore : le
+	moteur Ψ le pose sur chaque champ (sélecteur de l'accessor pour un
+	champ déclaré, clé de #properties pour un champ créé par Ψ). Il ne
+	change jamais, même quand le label change : les modifications et leur
+	rejeu s'en servent pour retrouver le champ."
+
+	^ self propertyAt: #axplId ifAbsent: [ nil ]
+]
+
+{ #category : '*AXPL-Descriptions' }
+SRDescription >> axplId: aSymbol [
+	"Peut aussi être posé dans descriptionForAXPL, pour choisir l'identifiant."
+
+	self propertyAt: #axplId put: aSymbol asSymbol
+]
+
+{ #category : '*AXPL-Descriptions' }
 SRDescription >> commentFor: aLevel [
 	"② Explicabilité (X) : le texte à montrer à ce niveau. Ordre de
 	recherche : l'explication AXPL du niveau, puis l'explication AXPL

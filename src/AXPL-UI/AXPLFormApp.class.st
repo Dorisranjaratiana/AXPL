@@ -737,7 +737,9 @@ AXPLFormApp >> runPsiChangeLevel: aLabel [
     (self runDialog: dialog) ifFalse: [ ^ self ].
     nouveauNiveau := dialog valueAt: #level.
     nouveauNiveau = desc level ifTrue: [ ^ self ].
-    self psiEngine setLevel: nouveauNiveau ofDescription: aLabel.
+    [ self psiEngine setLevel: nouveauNiveau ofDescription: aLabel ]
+        on: Error
+        do: [ :err | ^ self tell: err messageText title: 'Ψ refusé' ].
     self updateInterface.
 ]
 
@@ -769,7 +771,9 @@ AXPLFormApp >> runPsiToggleRequired: aLabel [
         confirm: 'Rendre « ' , aLabel , ' » ' , etat , ' ?'
         title: 'Ψ — ' , aLabel
         okLabel: 'Rendre ' , etat) ifFalse: [ ^ self ].
-    self psiEngine setRequired: nouvelEtat ofDescription: aLabel.
+    [ self psiEngine setRequired: nouvelEtat ofDescription: aLabel ]
+        on: Error
+        do: [ :err | ^ self tell: err messageText title: 'Ψ refusé' ].
     self updateInterface.
 ]
 
@@ -847,11 +851,33 @@ AXPLFormApp >> canSave [
     invalides := self invalidFields.
     invalides isEmpty ifTrue: [ ^ true ].
     self
-        tell: 'Impossible d''enregistrer, champs invalides :'
-            , String cr
-            , ((invalides collect: [ :d | '- ' , d label ]) inject: '' into: [ :acc :line | acc , line , String cr ])
+        tell: (self invalidFieldsText: invalides)
         title: 'Enregistrement impossible'.
     ^ false
+]
+
+{ #category : 'updating' }
+AXPLFormApp >> invalidFieldsText: aCollectionOfDescriptions [
+    "⑧ La liste des champs invalides. Un champ invalide que l'utilisateur
+    ne voit pas (cas d'un ancien dossier : champ obligatoire caché à ce
+    niveau) est signalé comme masqué, avec la raison et ce qu'en dit la
+    trace : sans cela, il ne saurait pas quoi corriger."
+    | context |
+    context := self currentContext.
+    ^ aCollectionOfDescriptions
+        inject: 'Impossible d''enregistrer, champs invalides :' , String cr
+        into: [ :acc :d |
+            acc , '- ' , d label
+                , ((context accepts: d)
+                    ifTrue: [ '' ]
+                    ifFalse: [
+                        | story |
+                        story := self hidingStoryOf: d in: context.
+                        ' — masqué dans « ' , context label , ' » ('
+                            , (context reasonForHiding: d)
+                            , (story ifNil: [ '' ] ifNotNil: [ ', ' , story ])
+                            , ') : affichez-le pour le remplir' ])
+                , String cr ]
 ]
 
 { #category : 'actions' }
@@ -886,17 +912,34 @@ AXPLFormApp >> hiddenFieldsExplanationText: aCollectionOfDescriptions [
     pourquoi le champ était caché ni comment le voir."
     "La raison vient du contexte qui masque le champ (niveau
     insuffisant, ou champ facultatif en « obligatoires seulement »)."
+    "⑦ Puis ce que la trace en dit : depuis quand et pourquoi il est masqué
+    (« masqué depuis le … car son niveau est passé de Simple à Expert »)."
     | context |
     context := self currentContext.
     ^ aCollectionOfDescriptions
         inject: 'Champs masqués — ' , context label , ' :' , String cr
         into: [ :acc :d |
-            | required expl |
+            | required expl story |
             required := AXPLFormBuilder requiredLevelFor: d.
             expl := d commentFor: required.
+            story := self hidingStoryOf: d in: context.
             acc , '- ' , d label , ' — ' , (context reasonForHiding: d)
+                , (story ifNil: [ '' ] ifNotNil: [ ' (' , story , ')' ])
                 , (expl isEmpty ifTrue: [ '' ] ifFalse: [ ' : ' , expl ])
                 , String cr ]
+]
+
+{ #category : 'updating' }
+AXPLFormApp >> hidingStoryOf: aDescription in: aContext [
+    "⑦ Ce que la trace dit du masquage de ce champ dans ce contexte, ou nil
+    s'il est masqué depuis sa déclaration. Masqué par le niveau : le
+    dernier changement de niveau (ou sa création par Ψ). Masqué parce que
+    facultatif : depuis quand il l'est."
+    | level |
+    level := aContext explanationLevel.
+    (level notNil and: [ ((AXPLContext level: level) accepts: aDescription) not ])
+        ifTrue: [ ^ self psiEngine hiddenSinceText: aDescription atLevel: level ].
+    ^ self psiEngine optionalSinceText: aDescription
 ]
 
 { #category : 'updating' }
@@ -918,12 +961,12 @@ AXPLFormApp >> parseOptions: aString [
 AXPLFormApp >> showTrace [
     "Affiche le log Ψ horodaté et l'exporte aussi vers un fichier texte,
     pour garder une trace consultable en dehors de l'image Pharo."
-    | log text path |
-    log := self psiEngine traceLog.
-    log isEmpty
+    "Chaque ligne est recalculée à partir des événements : texte court,
+    phrase datée et auteur."
+    | text path |
+    self psiEngine traceLog isEmpty
         ifTrue: [ ^ self tell: 'Aucune modification Ψ enregistrée.' title: 'Trace Ψ' ].
-    text := log inject: '' into: [ :acc :each |
-        acc , each key printString , ' — ' , each value , String cr ].
+    text := self psiEngine traceText.
     path := FileLocator workingDirectory / ('axpl-trace-' , (DateAndTime now printString copyReplaceAll: ':' with: '-') , '.txt').
     path writeStreamDo: [ :stream | stream nextPutAll: text ].
     ^ self tell: text , String cr , 'Exportée vers : ' , path fullName title: 'Trace Ψ'

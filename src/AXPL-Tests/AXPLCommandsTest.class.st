@@ -155,6 +155,10 @@ AXPLCommandsTest >> testLesCommandesDependentDeLaDescription [
 AXPLCommandsTest >> testRendreObligatoireParPsi [
 	| engine |
 	engine := app psiEngine.
+	"⑧ Allergies n'est visible qu'au niveau Expert : obligatoire, il
+	bloquerait Simple et Base. Le refus le dit ; on le passe d'abord en Simple."
+	self should: [ engine setRequired: true ofDescription: 'Allergies' ] raise: AXPLRefusal.
+	engine setLevel: #simple ofDescription: 'Allergies'.
 	engine setRequired: true ofDescription: 'Allergies'.
 	self assert: (engine readDescription: 'Allergies') isRequired.
 	self assert: ((app framework visibleFieldsIn: (AXPLContext level: #expert) & AXPLContext requiredOnly)
@@ -162,7 +166,7 @@ AXPLCommandsTest >> testRendreObligatoireParPsi [
 	self assert: engine lastUndoableChange equals: 'Obligatoire : Allergies'.
 	"Déjà dans cet état : rien de plus n'est tracé."
 	engine setRequired: true ofDescription: 'Allergies'.
-	self assert: engine changes size equals: 1.
+	self assert: engine changes size equals: 2.
 	engine undoLast.
 	self deny: (engine readDescription: 'Allergies') isRequired.
 	"La commande du menu porte le nouveau nom une fois le champ obligatoire."
@@ -185,6 +189,7 @@ AXPLCommandsTest >> testModifierLesOptionsParPsi [
 { #category : 'tests - description' }
 AXPLCommandsTest >> testObligatoireEtOptionsRejouesDepuisUneSauvegarde [
 	| autre |
+	app psiEngine setLevel: #simple ofDescription: 'Allergies'.
 	app psiEngine setRequired: true ofDescription: 'Allergies'.
 	app psiEngine setOptions: #( 'F' 'M' ) ofDescription: 'Sexe'.
 	autre := AXPLFramework for: ClientHopital new.

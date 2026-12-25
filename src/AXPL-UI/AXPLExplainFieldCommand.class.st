@@ -1,7 +1,9 @@
 "
 ② « Pourquoi ce champ ? » : ce que le méta-modèle dit du champ — type,
 obligatoire ou non, niveau requis, origine (déclaré ou créé par Ψ) et
-explication au niveau affiché.
+explication au niveau affiché —, puis son histoire : les modifications Ψ
+encore actives, en phrases recalculées depuis la trace (renommé de X en
+Y le …, passé du niveau Simple au niveau Expert le …).
 "
 Class {
 	#name : 'AXPLExplainFieldCommand',
@@ -39,11 +41,12 @@ AXPLExplainFieldCommand >> execute [
 
 { #category : 'accessing' }
 AXPLExplainFieldCommand >> explanationText [
-	| level explanation |
+	| level explanation history |
 	level := self app currentContext
 		ifNil: [ AXPLFormBuilder requiredLevelFor: self field ]
 		ifNotNil: [ :context | context explanationLevel ifNil: [ AXPLFormBuilder requiredLevelFor: self field ] ].
 	explanation := self field commentFor: level.
+	history := self app psiEngine historySentencesOf: self field.
 	^ String streamContents: [ :stream |
 		stream
 			nextPutAll: self field label;
@@ -65,7 +68,11 @@ AXPLExplainFieldCommand >> explanationText [
 				nextPutAll: 'Explication (';
 				nextPutAll: level asString capitalized;
 				nextPutAll: ') : ';
-				nextPutAll: explanation ] ]
+				nextPutAll: explanation ].
+		history isEmpty ifFalse: [
+			stream cr; nextPutAll: 'Histoire du champ :'.
+			history do: [ :sentence |
+				stream cr; nextPutAll: '- '; nextPutAll: sentence capitalized ] ] ]
 ]
 
 { #category : 'initialization' }

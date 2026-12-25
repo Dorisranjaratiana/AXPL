@@ -378,7 +378,7 @@ AXPLReflexivityEngineTest >> testAnnulationsSuccessivesDansLOrdreInverse [
     desc := engine createField: 'Note interne' type: SRStringDescription level: #expert.
     engine relabelDescription: 'Note interne' to: 'Note clinique'.
     engine setLevel: #simple ofDescription: 'Note clinique'.
-    self assert: engine lastUndoableChange equals: 'Level: Note clinique → simple'.
+    self assert: engine lastUndoableChange equals: 'Niveau : Note clinique → simple'.
     engine undoLast.
     self assert: desc level equals: #expert.
     self assert: desc label equals: 'Note clinique'.
@@ -396,7 +396,7 @@ AXPLReflexivityEngineTest >> testAnnulationTracee [
     engine undoLast.
     self assert: engine traceLog size equals: 2.
     self assert: (engine traceLog last key isKindOf: DateAndTime).
-    self assert: engine traceLog last value equals: 'Annulation : Rename: Nom → Identifiant'.
+    self assert: engine traceLog last value equals: 'Annulation : Renommage : Nom → Identifiant'.
 ]
 
 { #category : 'tests - annulation' }
