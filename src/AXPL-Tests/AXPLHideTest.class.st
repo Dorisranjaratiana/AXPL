@@ -113,7 +113,7 @@ AXPLHideTest >> testLesChampsMasquesDisentPourquoi [
 	engine hide: 'Sexe'.
 	app levelDropList selectItem: #expert.
 	text := app hiddenFieldsExplanationText: (app framework hiddenFieldsIn: app currentContext).
-	self assert: (text includesSubstring: '- Sexe — masqué à la demande (depuis le 14/03/2027 à 09:05 par Doris)')
+	self assert: (text includesSubstring: '- Sexe - masqué à la demande (depuis le 14/03/2027 à 09:05 par Doris)')
 ]
 
 { #category : 'tests' }

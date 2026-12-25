@@ -370,7 +370,7 @@ AXPLFormApp >> resetInterface [
 
 { #category : 'aide' }
 AXPLFormApp >> guideText [
-	^ 'AXΨL — Guide d''utilisation
+	^ 'AXΨL - Guide d''utilisation
 
 1. Choisir un niveau
    La liste en haut à droite : Simple, Base ou Expert. Le formulaire ne
@@ -390,11 +390,11 @@ AXPLFormApp >> guideText [
    après confirmation. Fermer.
 
 4. Champs
-   Un sous-menu par champ affiché, avec ses commandes — les mêmes qu''au
+   Un sous-menu par champ affiché, avec ses commandes - les mêmes qu''au
    clic droit sur le champ. Elles sont générées depuis la description
    du champ.
 
-5. Ψ — réflexivité (niveau Expert seulement)
+5. Ψ - réflexivité (niveau Expert seulement)
    Nouveau champ… (Shift+Ctrl+N), Afficher un champ masqué…,
    Annuler Ψ (Shift+Ctrl+U), Trace Ψ… (Shift+Ctrl+T).
    Au clic droit sur un champ : le renommer, changer son niveau, le rendre obligatoire ou facultatif,
@@ -411,7 +411,7 @@ Aide : ce guide (F1) et « À propos d''AXΨL ».'
 
 { #category : 'aide' }
 AXPLFormApp >> aboutText [
-	^ 'AXΨL — Framework {A, X, Ψ, L}
+	^ 'AXΨL - Framework {A, X, Ψ, L}
 
 A  adaptatif : le formulaire suit le niveau de l''utilisateur
 X  explicable : chaque champ dit pourquoi il est là, ou caché
@@ -423,7 +423,7 @@ Pharo 13 · SimpleRene · Spec · Spec-Form · Commander'
 
 { #category : 'aide' }
 AXPLFormApp >> openGuide [
-    ^ self showText: self guideText title: 'AXΨL — Guide d''utilisation' extent: 520 @ 460
+    ^ self showText: self guideText title: 'AXΨL - Guide d''utilisation' extent: 520 @ 460
 ]
 
 { #category : 'aide' }
@@ -618,7 +618,7 @@ AXPLFormApp >> newFieldDialog [
     "The « Nouveau champ » window. Créer stays greyed out as long as the name is
     empty; Options is only active for a choice field."
     | dialog options |
-    dialog := (self newDialog: 'Ψ — Nouveau champ')
+    dialog := (self newDialog: 'Ψ - Nouveau champ')
         addText: 'Nom du champ' key: #label initial: '';
         addChoice: 'Type' key: #type
             from: (self class newFieldTypes collect: [ :each | each key ])
@@ -704,7 +704,7 @@ AXPLFormApp >> runPsiEditExplanation: aLabel [
     window: changing the level shows its explanation there."
     | cibles dialog explanation index |
     cibles := self explanationTargets.
-    dialog := self newDialog: 'Ψ — Explication de « ' , aLabel , ' »'.
+    dialog := self newDialog: 'Ψ - Explication de « ' , aLabel , ' »'.
     dialog
         addChoice: 'Pour le niveau' key: #target from: cibles
             initial: (levelDropList selectedItem ifNil: [ cibles first ] ifNotNil: [ :each | each asString ])
@@ -733,7 +733,7 @@ AXPLFormApp >> runPsiChangeLevel: aLabel [
     | desc dialog nouveauNiveau |
     desc := self psiEngine readDescription: aLabel.
     desc ifNil: [ ^ self ].
-    dialog := (self newDialog: 'Ψ — Niveau de « ' , aLabel , ' »')
+    dialog := (self newDialog: 'Ψ - Niveau de « ' , aLabel , ' »')
         addChoice: 'Nouveau niveau' key: #level
             from: AXPLFormBuilder levels
             initial: desc level
@@ -755,7 +755,7 @@ AXPLFormApp >> runPsiRelabel: aLabel [
     | nouveauLabel |
     nouveauLabel := self
         ask: 'Nouveau nom'
-        title: 'Ψ — Renommer « ' , aLabel , ' »'
+        title: 'Ψ - Renommer « ' , aLabel , ' »'
         initial: aLabel
         okLabel: 'Renommer'.
     (nouveauLabel isNil or: [ nouveauLabel isEmpty or: [ nouveauLabel = aLabel ] ]) ifTrue: [ ^ self ].
@@ -775,7 +775,7 @@ AXPLFormApp >> runPsiToggleRequired: aLabel [
     etat := nouvelEtat ifTrue: [ 'obligatoire' ] ifFalse: [ 'facultatif' ].
     (self
         confirm: 'Rendre « ' , aLabel , ' » ' , etat , ' ?'
-        title: 'Ψ — ' , aLabel
+        title: 'Ψ - ' , aLabel
         okLabel: 'Rendre ' , etat) ifFalse: [ ^ self ].
     [ self psiEngine setRequired: nouvelEtat ofDescription: aLabel ]
         on: Error
@@ -791,7 +791,7 @@ AXPLFormApp >> runPsiEditOptions: aLabel [
     desc ifNil: [ ^ self ].
     texte := self
         ask: 'Options (A, B, C)'
-        title: 'Ψ — Options de « ' , aLabel , ' »'
+        title: 'Ψ - Options de « ' , aLabel , ' »'
         initial: (', ' join: (desc options collect: [ :each | each asString ]))
         okLabel: 'Enregistrer'.
     texte ifNil: [ ^ self ].
@@ -859,7 +859,7 @@ AXPLFormApp >> runPsiReviewExplanation: aLabel [
             nextPutAll: 'Ce texte est-il encore juste ? Sinon, annulez puis modifiez l''explication.' ].
     (self
         confirm: question
-        title: 'Ψ — Revoir l''explication de « ' , aLabel , ' »'
+        title: 'Ψ - Revoir l''explication de « ' , aLabel , ' »'
         okLabel: 'Texte juste') ifFalse: [ ^ self ].
     self psiEngine markReviewed: aLabel.
     self updateInterface
@@ -913,7 +913,7 @@ AXPLFormApp >> runPsiRemoveField: aLabel [
     "⑥ Ψ removes a whole field from the metaContainer."
     (self
         confirm: 'Supprimer le champ « ' , aLabel , ' » ?'
-        title: 'Ψ — Supprimer'
+        title: 'Ψ - Supprimer'
         okLabel: 'Supprimer') ifFalse: [ ^ self ].
     self psiEngine removeField: aLabel.
     self updateInterface.
@@ -962,7 +962,7 @@ AXPLFormApp >> invalidFieldsText: aCollectionOfDescriptions [
                     ifFalse: [
                         | story |
                         story := self hidingStoryOf: d in: context.
-                        ' — masqué dans « ' , context label , ' » ('
+                        ' - masqué dans « ' , context label , ' » ('
                             , (context reasonForHiding: d)
                             , (story ifNil: [ '' ] ifNotNil: [ ', ' , story ])
                             , ') : affichez-le pour le remplir' ])
@@ -1006,13 +1006,13 @@ AXPLFormApp >> hiddenFieldsExplanationText: aCollectionOfDescriptions [
     | context |
     context := self currentContext.
     ^ aCollectionOfDescriptions
-        inject: 'Champs masqués — ' , context label , ' :' , String cr
+        inject: 'Champs masqués - ' , context label , ' :' , String cr
         into: [ :acc :d |
             | required expl story |
             required := AXPLFormBuilder requiredLevelFor: d.
             expl := d commentFor: required.
             story := self hidingStoryOf: d in: context.
-            acc , '- ' , d label , ' — ' , (context reasonForHiding: d)
+            acc , '- ' , d label , ' - ' , (context reasonForHiding: d)
                 , (story ifNil: [ '' ] ifNotNil: [ ' (' , story , ')' ])
                 , (expl isEmpty ifTrue: [ '' ] ifFalse: [ ' : ' , expl ])
                 , String cr ]
@@ -1194,7 +1194,7 @@ AXPLFormApp >> formLayoutHeight: aFormHeight hidden: hiddenDescriptions [
     hiddenDescriptions notEmpty ifTrue: [
         layout add: (self newButton
             icon: (self iconNamed: #help);
-            label: hiddenDescriptions size printString , ' champ(s) masqué(s) dans ce contexte — pourquoi ?';
+            label: hiddenDescriptions size printString , ' champ(s) masqué(s) dans ce contexte - pourquoi ?';
             action: [ self showHiddenFieldsExplanation: hiddenDescriptions ])
             expand: false ].
     ^ layout
@@ -1258,14 +1258,14 @@ AXPLFormApp >> showStatus: aString [
 
 { #category : 'updating' }
 AXPLFormApp >> windowTitle [
-    "« ClientHopital — AXΨL · Expert — patient1 »: the title always says the level
+    "« ClientHopital - AXΨL · Expert - patient1 »: the title always says the level
     and the open record."
     | title |
     targetObject ifNil: [ ^ 'Framework {A,X,Ψ,L}' ].
-    title := targetObject class name , ' — AXΨL'.
+    title := targetObject class name , ' - AXΨL'.
     levelDropList selectedItem ifNotNil: [ :level |
         title := title , ' · ' , level asString capitalized ].
-    currentDossierName ifNotNil: [ :name | title := title , ' — ' , name ].
+    currentDossierName ifNotNil: [ :name | title := title , ' - ' , name ].
     ^ title
 ]
 
@@ -1296,7 +1296,7 @@ AXPLFormApp >> validationOf: aDescription changedTo: messageOrNil [
             self pendingErrors
                 ifEmpty: [ '' ]
                 ifNotEmpty: [ :errors | '⚠ ' , errors size printString , ' saisie(s) refusée(s)' ] ]
-        ifNotNil: [ '⚠ ' , aDescription label , ' : saisie refusée — survolez le champ' ])
+        ifNotNil: [ '⚠ ' , aDescription label , ' : saisie refusée - survolez le champ' ])
 ]
 
 { #category : 'dossiers' }
@@ -1406,7 +1406,7 @@ AXPLFormApp >> openDossier: aName [
     targetObject := loaded targetObject.
     currentDossierName := aName trimBoth.
     levelDropList selectedItem
-        ifNil: [ self showStatus: 'Dossier « ' , currentDossierName , ' » ouvert — choisissez un niveau.' ]
+        ifNil: [ self showStatus: 'Dossier « ' , currentDossierName , ' » ouvert - choisissez un niveau.' ]
         ifNotNil: [ self updateInterface ].
     (self openingNoteFor: loaded) ifNotNil: [ :note | self showStatus: note ]
 ]
@@ -1421,7 +1421,7 @@ AXPLFormApp >> openingNoteFor: aFramework [
     aFramework notCarriedLabels ifNotEmpty: [ :labels |
         parts add: 'valeurs non reprises, faute de champ : ' , (', ' join: labels) ].
     parts ifEmpty: [ ^ nil ].
-    ^ 'Dossier « ' , currentDossierName , ' » — ' , ('. ' join: parts) , '.'
+    ^ 'Dossier « ' , currentDossierName , ' » - ' , ('. ' join: parts) , '.'
 ]
 
 { #category : 'dossiers' }

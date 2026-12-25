@@ -560,7 +560,7 @@ AXPLReflexivityEngine >> traceText [
     "[t] The complete trace in sentences, one line per event, with its author."
     ^ String streamContents: [ :s |
         (events reject: [ :each | each at: #fromV1 ifAbsent: [ false ] ]) do: [ :each |
-            s nextPutAll: (self titleOf: each); nextPutAll: ' — '; nextPutAll: (self sentenceFor: each).
+            s nextPutAll: (self titleOf: each); nextPutAll: ' - '; nextPutAll: (self sentenceFor: each).
             (each at: #author ifAbsent: [ nil ]) ifNotNil: [ :who | s nextPutAll: ' (' , who asString , ')' ].
             s cr ] ]
 ]

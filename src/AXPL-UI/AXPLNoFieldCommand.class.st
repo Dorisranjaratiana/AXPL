@@ -24,6 +24,6 @@ AXPLNoFieldCommand >> execute [
 AXPLNoFieldCommand >> initialize [
 	super initialize.
 	self
-		name: 'Aucun champ — choisissez d''abord un niveau';
+		name: 'Aucun champ - choisissez d''abord un niveau';
 		description: 'Choisissez un niveau dans la liste en haut à droite pour afficher les champs.'
 ]

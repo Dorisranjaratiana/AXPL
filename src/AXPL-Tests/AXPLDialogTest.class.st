@@ -95,7 +95,7 @@ AXPLDialogTest >> testNouveauChampEnUneSeuleFenetre [
 			(dialog presenterAt: #level) selectItem: #base.
 			dialog valueAt: #explanation put: 'Poids en kilogrammes.'.
 			dialog accept ].
-	self assert: seen asArray equals: #( 'Ψ — Nouveau champ' ).
+	self assert: seen asArray equals: #( 'Ψ - Nouveau champ' ).
 	self assert: (app psiEngine readDescription: 'Poids') level equals: #base.
 	self assert: ((app psiEngine readDescription: 'Poids') isKindOf: SRNumberDescription).
 	"No « Ψ : champ créé » message: the field appears, that is enough."

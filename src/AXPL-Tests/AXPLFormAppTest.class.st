@@ -83,8 +83,8 @@ AXPLFormAppTest >> testExplicationDesChampsMasquesDonneLeNiveauRequis [
     app levelDropList selectItem: #simple.
     hidden := (AXPLFramework for: client) hiddenFieldsAt: #simple.
     text := app hiddenFieldsExplanationText: hidden.
-    self assert: (text includesSubstring: 'Allergies — visible à partir du niveau Expert').
-    self assert: (text includesSubstring: 'Médecin Référent — visible à partir du niveau Base').
+    self assert: (text includesSubstring: 'Allergies - visible à partir du niveau Expert').
+    self assert: (text includesSubstring: 'Médecin Référent - visible à partir du niveau Base').
 ]
 
 { #category : 'tests' }

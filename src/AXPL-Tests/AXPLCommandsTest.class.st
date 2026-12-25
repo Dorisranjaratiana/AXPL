@@ -278,7 +278,7 @@ AXPLCommandsTest >> testLesMenusPsiEtAide [
 AXPLCommandsTest >> testLeGuideSOuvreDansUneFenetre [
 	| window |
 	window := app openGuide.
-	[ self assert: window title equals: 'AXΨL — Guide d''utilisation'.
+	[ self assert: window title equals: 'AXΨL - Guide d''utilisation'.
 	self assert: (window presenter text includesSubstring: 'Choisir un niveau') ]
 		ensure: [ window close ]
 ]
@@ -300,7 +300,7 @@ AXPLCommandsTest >> testEnregistrerNeRedemandePasLeNom [
 	self assert: ((app dossiersDirectory / 'patient1.ston') contents includesSubstring: 'Durand').
 	[ app saveAs ] valueSupplyingAnswer: 'patient2'.
 	self assert: app dossierNames asSet equals: #( 'patient1' 'patient2' ) asSet.
-	self assert: (app windowTitle endsWith: '— patient2')
+	self assert: (app windowTitle endsWith: '- patient2')
 ]
 
 { #category : 'tests - raccourcis' }

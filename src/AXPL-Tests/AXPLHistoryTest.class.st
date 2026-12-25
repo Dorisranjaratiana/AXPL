@@ -346,10 +346,10 @@ AXPLHistoryTest >> testLesChampsMasquesSontExpliquesParLaTrace [
 	engine createField: 'Note' type: SRStringDescription level: #base.
 	app levelDropList selectItem: #simple.
 	text := app hiddenFieldsExplanationText: (app framework hiddenFieldsIn: app currentContext).
-	self assert: (text includesSubstring: 'Sexe — visible à partir du niveau Expert (masqué depuis le 14/03/2027 à 09:05 car son niveau est passé de Simple à Expert)').
-	self assert: (text includesSubstring: 'Note — visible à partir du niveau Base (masqué depuis sa création pendant l''utilisation le 14/03/2027 à 09:05, au niveau Base)').
+	self assert: (text includesSubstring: 'Sexe - visible à partir du niveau Expert (masqué depuis le 14/03/2027 à 09:05 car son niveau est passé de Simple à Expert)').
+	self assert: (text includesSubstring: 'Note - visible à partir du niveau Base (masqué depuis sa création pendant l''utilisation le 14/03/2027 à 09:05, au niveau Base)').
 	"A field hidden since its declaration has no history."
-	self assert: (text includesSubstring: 'Allergies — visible à partir du niveau Expert :').
+	self assert: (text includesSubstring: 'Allergies - visible à partir du niveau Expert :').
 	"Optional and hidden by « obligatoires seulement »: since when."
 	engine setRequired: false ofDescription: 'Prénom'.
 	self
@@ -429,7 +429,7 @@ AXPLHistoryTest >> testCanSaveSignaleUnChampInvalideMasque [
 	client nom: 'Rakoto'; prenom: 'Jean'; age: 40.
 	app levelDropList selectItem: #simple.
 	messages := self messagesDuring: [ self deny: app canSave ].
-	self assert: (messages last includesSubstring: '- Statut de Sortie — masqué dans « Niveau Simple » (visible à partir du niveau Expert) : affichez-le pour le remplir').
+	self assert: (messages last includesSubstring: '- Statut de Sortie - masqué dans « Niveau Simple » (visible à partir du niveau Expert) : affichez-le pour le remplir').
 	"At Expert level, it is visible: nothing more to say than its name."
 	app levelDropList selectItem: #expert.
 	messages := self messagesDuring: [ self deny: app canSave ].

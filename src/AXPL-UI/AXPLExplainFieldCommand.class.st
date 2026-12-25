@@ -51,7 +51,7 @@ AXPLExplainFieldCommand >> explanationText [
 	^ String streamContents: [ :stream |
 		stream
 			nextPutAll: self field label;
-			nextPutAll: ' — ';
+			nextPutAll: ' - ';
 			nextPutAll: (self field isRequired ifTrue: [ 'champ obligatoire' ] ifFalse: [ 'champ facultatif' ]);
 			nextPutAll: ' (';
 			nextPutAll: self field class name;

@@ -123,7 +123,7 @@ AXPLReflexiveScenario >> simpleLabels [
 { #category : 'steps' }
 AXPLReflexiveScenario >> step1Introspection [
 	initialSimpleCount := self simpleLabels size.
-	self say: '1. Introspection — l''infirmière (Simple) voit ' , initialSimpleCount printString
+	self say: '1. Introspection - l''infirmière (Simple) voit ' , initialSimpleCount printString
 		, ' champs : ' , (', ' join: self simpleLabels) , '.'.
 	self say: '   « Allergies » est un champ ' , (self psi typeOf: 'Allergies') name
 		, ' du niveau ' , (self psi levelOf: 'Allergies') , ' : l''infirmière ne le voit pas.'
@@ -140,13 +140,13 @@ AXPLReflexiveScenario >> step2CreateField [
 		updateExplanation: 'Statut infectieux'
 		forLevel: #expert
 		with: 'Test PCR de moins de 48 h ; Positif impose l''isolement (protocole épidémie).'.
-	self say: '2. Intercession ⑥ — le médecin-chef crée « Statut infectieux » (niveau Simple), avec son explication ②.'
+	self say: '2. Intercession ⑥ - le médecin-chef crée « Statut infectieux » (niveau Simple), avec son explication ②.'
 ]
 
 { #category : 'steps' }
 AXPLReflexiveScenario >> step3ChangeLevel [
 	self psi setLevel: #simple ofDescription: 'Allergies'.
-	self say: '3. Intercession ⑨ — « Allergies » devient visible dès le niveau Simple.'
+	self say: '3. Intercession ⑨ - « Allergies » devient visible dès le niveau Simple.'
 ]
 
 { #category : 'steps' }
@@ -156,7 +156,7 @@ AXPLReflexiveScenario >> step4Rename [
 		updateExplanation: 'Risques allergiques'
 		forLevel: #simple
 		with: 'Signalez toute allergie connue : médicaments, latex, aliments.'.
-	self say: '4. Intercession ④⑤ — « Allergies » est renommé « Risques allergiques », son explication Simple est adaptée.'
+	self say: '4. Intercession ④⑤ - « Allergies » est renommé « Risques allergiques », son explication Simple est adaptée.'
 ]
 
 { #category : 'steps' }
@@ -165,7 +165,7 @@ AXPLReflexiveScenario >> step5NurseSeesTheNewForm [
 	patient := framework targetObject.
 	(self psi readDescription: 'Statut infectieux') write: 'Positif' to: patient.
 	(self psi readDescription: 'Risques allergiques') write: 'Pénicilline' to: patient.
-	self say: '5. Effet ① — sans redémarrer, l''infirmière voit ' , self simpleLabels size printString
+	self say: '5. Effet ① - sans redémarrer, l''infirmière voit ' , self simpleLabels size printString
 		, ' champs (' , initialSimpleCount printString , ' avant) et saisit « Positif » et « Pénicilline ».'.
 	self say: '   Au survol de « Statut infectieux », elle lit : '
 		, (self psi explanationOf: 'Statut infectieux' forLevel: #simple)
@@ -173,7 +173,7 @@ AXPLReflexiveScenario >> step5NurseSeesTheNewForm [
 
 { #category : 'steps' }
 AXPLReflexiveScenario >> step6Trace [
-	self say: '6. Trace [t] — ' , self psi traceLog size printString , ' intercessions horodatées :'.
+	self say: '6. Trace [t] - ' , self psi traceLog size printString , ' intercessions horodatées :'.
 	self psi traceLog do: [ :entry |
 		self say: '   ' , entry key asTime printString , '  ' , entry value ]
 ]
@@ -181,7 +181,7 @@ AXPLReflexiveScenario >> step6Trace [
 { #category : 'steps' }
 AXPLReflexiveScenario >> step7SaveAndReload [
 	reloaded := AXPLFramework fromStonString: framework stonString.
-	self say: '7. Sauvegarde 💾 — le dossier rechargé a ' , (reloaded visibleFieldsAt: #simple) size printString
+	self say: '7. Sauvegarde 💾 - le dossier rechargé a ' , (reloaded visibleFieldsAt: #simple) size printString
 		, ' champs au niveau Simple ; Statut infectieux = '
 		, ((reloaded psiEngine readDescription: 'Statut infectieux') read: reloaded targetObject) , '.'
 ]
@@ -197,7 +197,7 @@ AXPLReflexiveScenario >> step8WhyThisField [
 	command := AXPLExplainFieldCommand on: (reloaded psiEngine readDescription: 'Risques allergiques').
 	command context: app.
 	whyText := command explanationText.
-	self say: '8. Explication ② — dans le dossier rouvert, l''infirmière demande « Pourquoi ce champ ? » sur « Risques allergiques » :'.
+	self say: '8. Explication ② - dans le dossier rouvert, l''infirmière demande « Pourquoi ce champ ? » sur « Risques allergiques » :'.
 	whyText lines do: [ :line | self say: '   ' , line ]
 ]
 
@@ -208,6 +208,6 @@ AXPLReflexiveScenario >> step9EndOfEpidemic [
 	[ self psi canUndo ] whileTrue: [
 		self psi undoLast.
 		count := count + 1 ].
-	self say: '9. Annulation ↶ — fin de l''épidémie : ' , count printString
+	self say: '9. Annulation ↶ - fin de l''épidémie : ' , count printString
 		, ' intercessions annulées, l''infirmière revoit ' , self simpleLabels size printString , ' champs.'
 ]

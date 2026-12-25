@@ -6,7 +6,7 @@ centred under the menus, never larger than it.
 
 Example:
 	dialog := AXPLDialog new
-		title: 'Ψ — Nouveau champ';
+		title: 'Ψ - Nouveau champ';
 		addText: 'Nom du champ' key: #label initial: '';
 		addChoice: 'Type' key: #type from: #('Texte' 'Nombre') initial: 'Texte';
 		require: #label;
