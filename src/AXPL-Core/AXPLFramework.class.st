@@ -181,7 +181,7 @@ AXPLFramework >> applyCustomizationString: aString [
 AXPLFramework >> customizationSnapshot [
 	^ Dictionary new
 		at: #format put: self class customizationFormat;
-		at: #version put: 1;
+		at: #version put: 2;
 		at: #class put: targetObject class name;
 		at: #events put: psiEngine events;
 		yourself

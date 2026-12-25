@@ -16,6 +16,7 @@ command is the AXPLFormApp window.
 	     ├─ AXPLToggleRequiredFieldCommand   Rendre obligatoire / facultatif (Ψ)   except check boxes
 	     ├─ AXPLEditOptionsFieldCommand      Modifier les options… (Ψ)             choice fields
 	     ├─ AXPLEditExplanationFieldCommand  Modifier l'explication… (Ψ)
+	     ├─ AXPLReviewExplanationFieldCommand Marquer comme revu (Ψ)               greyed if nothing to review
 	     └─ AXPLRemoveFieldCommand           Supprimer (Ψ)
 
 The same commands are used everywhere, and Spec builds each place where they

@@ -48,6 +48,7 @@ The Ψ commands are available at the **Expert** level, from the Ψ menu or by ri
 | Make a field required or optional | Rendre obligatoire / facultatif (Ψ) |
 | Change the options of a choice field | Modifier les options… (Ψ) |
 | Change an explanation, for one level or all of them | Modifier l'explication… (Ψ) |
+| Confirm that an explanation is still right after a change | Marquer comme revu (Ψ) |
 | Move a field up or down | Monter (Ψ), Descendre (Ψ) |
 | Hide a field, show it again | Masquer (Ψ), Afficher un champ masqué… |
 | Undo the last modification | Annuler Ψ |
@@ -58,7 +59,7 @@ One rule protects data entry: **a required field must stay visible**. Ψ refuses
 
 Every modification is recorded as an **event**: the operation, the field, the old value, the new value, the date and the author. Each field has a fixed identifier (`#axplId`), so its history follows it through renames.
 
-Explanations are not stored as text. They are **recalculated from these events** each time they are asked for:
+The explanation of a field has two parts. The **written text** (one per level, or a common one) is stored as text. The **facts and the history** are **recalculated from these events** each time they are asked for:
 
 - **« Pourquoi ce champ ? »** (*why this field?*) gives the current state of the field (required or optional, type, level, origin, explanation), then its history, one sentence per modification still in force, for example:
 
@@ -69,6 +70,8 @@ Explanations are not stored as text. They are **recalculated from these events**
 
 The same events give the same text before and after a reload. An undone modification disappears from the history of the field.
 
+**Texts that may be out of date are flagged.** When a field is renamed, or its options, level or obligation change, after its text was written, « Pourquoi ce champ ? » and the explanation window say « Attention : texte non revu depuis : … » with the changes. The flag goes away when the text is rewritten, when an Expert chooses « Marquer comme revu » (itself an event, which can be undone), or when the change is undone. Events are compared by their number, not by their date. The program does not understand the sentence: it only says that it should be read again.
+
 ## Files
 
 Saving writes two files into `axpl-dossiers/`, next to the image, in [STON](https://github.com/svenvc/ston).
@@ -78,7 +81,7 @@ Saving writes two files into `axpl-dossiers/`, next to the image, in [STON](http
 ```
 {
 	#format : 'AXPL-personnalisation',
-	#version : 1,
+	#version : 2,
 	#class : #ClientHopital,
 	#events : [
 		{
@@ -151,7 +154,7 @@ The framework combines four dimensions around a single description of each field
 
 ## Tests
 
-**261 tests.** In the *Test Runner*, run the `AXPL-Tests` and `AXPL-SpecForm-Tests` packages. The CI runs them on every push to `main` in a fresh Pharo 13.
+**276 tests.** In the *Test Runner*, run the `AXPL-Tests` and `AXPL-SpecForm-Tests` packages. The CI runs them on every push to `main` in a fresh Pharo 13.
 
 ## Measurements
 

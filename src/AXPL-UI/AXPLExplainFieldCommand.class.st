@@ -1,7 +1,8 @@
 "
 ② « Pourquoi ce champ ? » (why this field?): what the meta-model says about the
 field (type, required or not, required level, origin (declared or created by Ψ)
-and explanation at the displayed level), then its history: the Ψ modifications
+and explanation at the displayed level), a warning if that text is older than a
+change of the field, then its history: the Ψ modifications
 still in force, as sentences recalculated from the trace (renamed from X to Y
 on …, moved from level Simple to level Expert on …).
 "
@@ -41,7 +42,7 @@ AXPLExplainFieldCommand >> execute [
 
 { #category : 'accessing' }
 AXPLExplainFieldCommand >> explanationText [
-	| level explanation history |
+	| level explanation history unreviewed |
 	level := self app currentContext
 		ifNil: [ AXPLFormBuilder requiredLevelFor: self field ]
 		ifNotNil: [ :context | context explanationLevel ifNil: [ AXPLFormBuilder requiredLevelFor: self field ] ].
@@ -69,6 +70,16 @@ AXPLExplainFieldCommand >> explanationText [
 				nextPutAll: level asString capitalized;
 				nextPutAll: ') : ';
 				nextPutAll: explanation ].
+		"At the Ψ level, every level whose text is older than a change; elsewhere,
+		only the text being read."
+		unreviewed := self app isPsiAvailable
+			ifTrue: [ self app psiEngine unreviewedLevelsOf: self field ]
+			ifFalse: [
+				(self app psiEngine unreviewedChangesOf: self field forLevel: level)
+					ifEmpty: [ #() ]
+					ifNotEmpty: [ { level } ] ].
+		unreviewed isEmpty ifFalse: [
+			stream cr; nextPutAll: (self app unreviewedWarningFor: self field levels: unreviewed) ].
 		history isEmpty ifFalse: [
 			stream cr; nextPutAll: 'Histoire du champ :'.
 			history do: [ :sentence |

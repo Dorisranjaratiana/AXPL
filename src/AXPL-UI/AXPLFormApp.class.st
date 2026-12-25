@@ -399,7 +399,9 @@ AXPLFormApp >> guideText [
    Annuler Ψ (Shift+Ctrl+U), Trace Ψ… (Shift+Ctrl+T).
    Au clic droit sur un champ : le renommer, changer son niveau, le rendre obligatoire ou facultatif,
    modifier ses options ou son explication, le monter ou le descendre,
-   le masquer, le supprimer. Un champ masqué garde sa valeur ; un champ
+   le masquer, le supprimer. Après un changement de nom, de niveau, de
+   choix ou d''obligation, l''explication est signalée « texte non
+   revu » : la modifier, ou « Marquer comme revu » si elle reste juste. Un champ masqué garde sa valeur ; un champ
    obligatoire ne peut pas être masqué. Chaque modification est tracée,
    annulable et enregistrée dans la personnalisation du formulaire,
    commune à tous les dossiers.
@@ -712,6 +714,10 @@ AXPLFormApp >> runPsiEditExplanation: aLabel [
         target ifNotNil: [
             explanation text: (self currentExplanationOf: aLabel forTarget: (cibles indexOf: target)) ] ].
     explanation text: (self currentExplanationOf: aLabel forTarget: (cibles indexOf: (dialog valueAt: #target))).
+    (self psiEngine readDescription: aLabel) ifNotNil: [ :desc |
+        | levels |
+        levels := self psiEngine unreviewedLevelsOf: desc.
+        levels ifNotEmpty: [ dialog message: (self unreviewedWarningFor: desc levels: levels) ] ].
     dialog okLabel: 'Enregistrer'.
     (self runDialog: dialog) ifFalse: [ ^ self ].
     index := cibles indexOf: (dialog valueAt: #target).
@@ -826,6 +832,58 @@ AXPLFormApp >> runPsiShow [
     label ifNil: [ ^ self ].
     self psiEngine show: label.
     self updateInterface.
+]
+
+{ #category : 'psi' }
+AXPLFormApp >> runPsiReviewExplanation: aLabel [
+    "② Shows the texts that are older than a modification, and the modifications;
+    if the user confirms they are still right, records the review."
+    | desc levels question |
+    desc := self psiEngine readDescription: aLabel.
+    desc ifNil: [ ^ self ].
+    levels := self psiEngine unreviewedLevelsOf: desc.
+    levels ifEmpty: [ ^ self ].
+    question := String streamContents: [ :stream |
+        | texts |
+        texts := levels collect: [ :level | desc commentFor: level ].
+        (texts withIndexSelect: [ :text :index | (texts indexOf: text) = index ]) do: [ :text |
+            stream
+                nextPutAll: 'Explication (';
+                nextPutAll: (self psiEngine namesOfLevels: (levels select: [ :level | (desc commentFor: level) = text ]));
+                nextPutAll: ') : ';
+                nextPutAll: text;
+                cr ].
+        stream
+            nextPutAll: (self unreviewedWarningFor: desc levels: levels);
+            cr;
+            nextPutAll: 'Ce texte est-il encore juste ? Sinon, annulez puis modifiez l''explication.' ].
+    (self
+        confirm: question
+        title: 'Ψ — Revoir l''explication de « ' , aLabel , ' »'
+        okLabel: 'Texte juste') ifFalse: [ ^ self ].
+    self psiEngine markReviewed: aLabel.
+    self updateInterface
+]
+
+{ #category : 'private' }
+AXPLFormApp >> unreviewedWarningFor: aDescription levels: aCollection [
+    "② « Texte non revu », with every modification made after one of these texts."
+    | changes |
+    changes := OrderedCollection new.
+    aCollection do: [ :level |
+        (self psiEngine unreviewedChangesOf: aDescription forLevel: level) do: [ :each |
+            (changes includes: each) ifFalse: [ changes add: each ] ] ].
+    changes sort: [ :a :b | (a at: #seq) <= (b at: #seq) ].
+    ^ String streamContents: [ :stream |
+        stream nextPutAll: 'Attention : texte non revu'.
+        self isPsiAvailable ifTrue: [
+            stream
+                nextPutAll: ' (';
+                nextPutAll: (self psiEngine namesOfLevels: aCollection);
+                nextPutAll: ')' ].
+        stream nextPutAll: ' depuis :'.
+        changes do: [ :each |
+            stream cr; nextPutAll: '- '; nextPutAll: (self psiEngine sentenceFor: each) capitalized ] ]
 ]
 
 { #category : 'psi' }

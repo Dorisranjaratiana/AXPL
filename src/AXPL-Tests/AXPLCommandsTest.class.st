@@ -44,7 +44,7 @@ AXPLCommandsTest >> testDesCommandesGenereesPourChaqueDescription [
 	self
 		assert: (commands collect: [ :each | each class ]) asArray
 		equals: { AXPLExplainFieldCommand. AXPLRelabelFieldCommand. AXPLChangeLevelFieldCommand.
-			AXPLToggleRequiredFieldCommand. AXPLEditExplanationFieldCommand.
+			AXPLToggleRequiredFieldCommand. AXPLEditExplanationFieldCommand. AXPLReviewExplanationFieldCommand.
 			AXPLMoveUpFieldCommand. AXPLMoveDownFieldCommand. AXPLHideFieldCommand. AXPLRemoveFieldCommand }.
 	self assert: (commands allSatisfy: [ :each | each field == nom ]).
 	self assert: (commands allSatisfy: [ :each | each isKindOf: CmCommand ]).
@@ -72,7 +72,7 @@ AXPLCommandsTest >> testLeMenuChampsSuitLesChampsAffiches [
 	self
 		assert: (self namesIn: self menu / 'Champs' / 'Nom')
 		equals: #( 'Pourquoi ce champ ?' 'Renommer… (Ψ)' 'Changer le niveau… (Ψ)'
-			'Rendre facultatif (Ψ)' 'Modifier l''explication… (Ψ)' 'Monter (Ψ)' 'Descendre (Ψ)' 'Masquer (Ψ)' 'Supprimer (Ψ)' ).
+			'Rendre facultatif (Ψ)' 'Modifier l''explication… (Ψ)' 'Marquer comme revu (Ψ)' 'Monter (Ψ)' 'Descendre (Ψ)' 'Masquer (Ψ)' 'Supprimer (Ψ)' ).
 ]
 
 { #category : 'tests' }

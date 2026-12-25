@@ -26,6 +26,7 @@ INTERCESSION ④⑤⑥⑨: modifying the meta-model at run time
   moveUp: / moveDown: aLabel                           ⑬ reorder: move up or down one place
   hide: / show: aLabel                                 ⑭ hide an optional field, then show it again
   updateExplanation:forLevel:with: / updateExplanation:with:   ⑤② change the explanation
+  markReviewed: aLabel                                 ② the text was read again and is still right
 Guarantees: an unknown level is refused, a duplicate label is refused, an
 unknown field has no effect; a required field is never hidden from the lower
 levels (AXPLRefusal, with the reason); a created field has no instance
@@ -40,6 +41,8 @@ Dictionary of plain data: #op, #seq (its number), #id (the field, by its
 Everything else is calculated from it:
   traceLog                             date → short text of each event
   sentenceFor: anEvent                 the sentence of an event (« renommé de X en Y le … »)
+  unreviewedChangesOf: aDesc forLevel:  the changes made after the text of a level was written
+  unreviewedLevelsOf: aDesc             the levels whose text has such changes
   historyOf: anId                      the modifications of a field still in force, in order
   canUndo, lastUndoableChange, undoLast   undo, from the most recent to the oldest
   changes, replayChanges:              the modifications in force, to replay them
@@ -585,6 +588,55 @@ AXPLReflexivityEngine >> historyOf: anId [
 ]
 
 { #category : 'history' }
+AXPLReflexivityEngine >> unreviewedChangesOf: aDescription forLevel: aLevel [
+    "② The modifications still in force that are more recent than the text shown
+    at aLevel: the text was written before them, so it may no longer be true.
+    Empty if there is no text, or if the level does not see the field."
+    ^ self
+        changesAfterTextOf: aDescription
+        forLevel: aLevel
+        in: (self historyOfDescription: aDescription)
+]
+
+{ #category : 'history' }
+AXPLReflexivityEngine >> unreviewedLevelsOf: aDescription [
+    "② The levels whose text is older than a modification of the field."
+    | history |
+    history := self historyOfDescription: aDescription.
+    ^ (AXPLFormBuilder levels select: [ :level |
+        (self changesAfterTextOf: aDescription forLevel: level in: history) isNotEmpty ]) asArray
+]
+
+{ #category : 'private' }
+AXPLReflexivityEngine >> changesAfterTextOf: aDescription forLevel: aLevel in: aHistory [
+    "Events are ordered by their number (#seq), not by their date: two dates can
+    be equal, or unknown. A text declared in descriptionForAXPL was written
+    before every event."
+    | levels written |
+    levels := AXPLFormBuilder levels.
+    (levels indexOf: aLevel) < (levels indexOf: (AXPLFormBuilder requiredLevelFor: aDescription))
+        ifTrue: [ ^ #() ].
+    (aDescription commentFor: aLevel) isEmpty ifTrue: [ ^ #() ].
+    written := aHistory inject: 0 into: [ :last :each |
+        (self event: each coversTextOf: aLevel)
+            ifTrue: [ last max: (each at: #seq) ]
+            ifFalse: [ last ] ].
+    ^ aHistory select: [ :each |
+        (each at: #seq) > written
+            and: [ #( #relabel #options #required #level ) includes: (each at: #op) ] ]
+]
+
+{ #category : 'private' }
+AXPLReflexivityEngine >> event: anEvent coversTextOf: aLevel [
+    "Does this event write, or confirm, the text shown at aLevel?"
+    (anEvent at: #op) = #explain ifTrue: [
+        | level |
+        level := anEvent at: #level ifAbsent: [ nil ].
+        ^ level isNil or: [ level = aLevel ] ].
+    ^ (anEvent at: #op) = #review and: [ (anEvent at: #levels) includes: aLevel ]
+]
+
+{ #category : 'history' }
 AXPLReflexivityEngine >> lastLabelOfId: anId [
     "The last known label of a field, even one removed from the form: that of its
     last modification, otherwise its identifier."
@@ -680,6 +732,11 @@ AXPLReflexivityEngine >> sentenceFor: anEvent [
         ^ ((anEvent at: #level ifAbsent: [ nil ])
             ifNil: [ 'explication commune changée ' ]
             ifNotNil: [ :level | 'explication du niveau ' , (self class levelName: level) , ' changée ' ]) , when ].
+    op = #review ifTrue: [
+        ^ ((anEvent at: #levels) size = 1
+            ifTrue: [ 'explication du niveau ' ]
+            ifFalse: [ 'explication des niveaux ' ])
+            , (self namesOfLevels: (anEvent at: #levels)) , ' relue ' , when ].
     op = #move ifTrue: [
         ^ ((anEvent at: #direction) = #up
             ifTrue: [ 'monté d''une place, avant « ' ]
@@ -716,6 +773,7 @@ AXPLReflexivityEngine >> titleOf: anEvent [
     op = #explain ifTrue: [
         ^ 'Explication : ' , label , ' ['
             , ((anEvent at: #level ifAbsent: [ nil ]) ifNil: [ 'tous niveaux' ] ifNotNil: [ :l | l asString ]) , ']' ].
+    op = #review ifTrue: [ ^ 'Explication relue : ' , label ].
     op = #move ifTrue: [
         ^ ((anEvent at: #direction) = #up ifTrue: [ 'Monté : ' ] ifFalse: [ 'Descendu : ' ]) , label ].
     op = #hide ifTrue: [ ^ 'Masqué : ' , label ].
@@ -763,6 +821,32 @@ AXPLReflexivityEngine >> updateExplanation: aLabel with: aText [
         as: (self newChange: #explain of: desc
             old: (desc commentFor: (AXPLFormBuilder requiredLevelFor: desc)) new: aText
             with: { #level -> nil. #text -> aText })
+]
+
+{ #category : 'intercession' }
+AXPLReflexivityEngine >> markReviewed: aLabel [
+    "② The explanation of the field was read again and is still right: records it,
+    so that the warning goes away. It covers the levels whose text is flagged and
+    those showing the same text. Nothing to review, or unknown field: no effect."
+    | desc texts |
+    desc := self readDescription: aLabel.
+    desc ifNil: [ ^ self ].
+    texts := (self unreviewedLevelsOf: desc) collect: [ :level | desc commentFor: level ].
+    texts ifEmpty: [ ^ self ].
+    self
+        recordReviewOf: desc
+        levels: (AXPLFormBuilder levels select: [ :level | texts includes: (desc commentFor: level) ]) asArray
+]
+
+{ #category : 'private' }
+AXPLReflexivityEngine >> recordReviewOf: aDescription levels: aCollection [
+    "Changes nothing in the form: the event alone says the text was reviewed, and
+    undoing it removes it from the history."
+    self
+        record: (self newChange: #review of: aDescription
+            old: nil new: nil
+            with: { #levels -> aCollection })
+        undo: [ ]
 ]
 
 { #category : 'private' }
@@ -962,6 +1046,8 @@ AXPLReflexivityEngine >> replay: op of: aLabel with: aChange [
     op = #level ifTrue: [ ^ self setLevel: (aChange at: #level) ofDescription: aLabel ].
     op = #required ifTrue: [ ^ self setRequired: (aChange at: #required) ofDescription: aLabel ].
     op = #options ifTrue: [ ^ self setOptions: (aChange at: #options) ofDescription: aLabel ].
+    op = #review ifTrue: [
+        ^ self recordReviewOf: (self readDescription: aLabel) levels: (aChange at: #levels) ].
     op = #hide ifTrue: [ ^ self hide: aLabel ].
     op = #show ifTrue: [ ^ self show: aLabel ].
     op = #move ifTrue: [
