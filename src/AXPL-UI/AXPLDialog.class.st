@@ -30,7 +30,8 @@ Class {
 		'window',
 		'okButton',
 		'preferredWidth',
-		'longTextHeight'
+		'longTextHeight',
+		'longInputs'
 	],
 	#category : 'AXPL-UI',
 	#package : 'AXPL-UI',
@@ -44,6 +45,7 @@ AXPLDialog >> initialize [
 	message := ''.
 	rows := OrderedCollection new.
 	inputs := Dictionary new.
+	longInputs := OrderedCollection new.
 	required := OrderedCollection new.
 	okLabel := 'OK'.
 	cancelLabel := 'Annuler'.
@@ -123,6 +125,26 @@ AXPLDialog >> addText: aLabel key: aKey initial: aString [
 		input: (self newTextInput
 			text: aString asString;
 			yourself)
+]
+
+{ #category : 'rows' }
+AXPLDialog >> addLongText: aLabel key: aKey initial: aString [
+	"Une ligne : un nom et une zone de saisie de plusieurs lignes, où le texte
+	revient à la ligne pour être vu en entier. La fenêtre est élargie, et la
+	zone grandit avec elle."
+	| input |
+	input := self newText
+		beWrapWord;
+		text: aString asString;
+		yourself.
+	longInputs add: input.
+	preferredWidth := preferredWidth max: 560.
+	^ self addRow: aLabel key: aKey input: input
+]
+
+{ #category : 'rows' }
+AXPLDialog >> isLongInput: aPresenter [
+	^ longInputs includes: aPresenter
 ]
 
 { #category : 'rows' }
@@ -234,14 +256,22 @@ AXPLDialog >> buildLayout [
 			ifTrue: [ box add: self messagePresenter ]
 			ifFalse: [ box add: self messagePresenter expand: false ] ].
 	rows do: [ :row |
-		box
-			add: (SpBoxLayout newLeftToRight
-				spacing: 12;
-				vAlignCenter;
-				add: row key width: self labelWidth;
-				add: row value;
-				yourself)
-			withConstraints: [ :c | c height: 28; expand: false ] ].
+		(self isLongInput: row value)
+			ifTrue: [
+				box add: (SpBoxLayout newLeftToRight
+					spacing: 12;
+					add: row key width: self labelWidth;
+					add: row value;
+					yourself) ]
+			ifFalse: [
+				box
+					add: (SpBoxLayout newLeftToRight
+						spacing: 12;
+						vAlignCenter;
+						add: row key width: self labelWidth;
+						add: row value;
+						yourself)
+					withConstraints: [ :c | c height: 28; expand: false ] ] ].
 	self layout: box
 ]
 
@@ -260,7 +290,14 @@ AXPLDialog >> preferredHeight [
 	height := 30 + 56 + 24.
 	message ifNotEmpty: [
 		height := height + (self hasLongMessage ifTrue: [ longTextHeight ] ifFalse: [ 24 ]) + 10 ].
-	^ height + (rows size * 38)
+	^ rows inject: height into: [ :total :row |
+		total + ((self isLongInput: row value) ifTrue: [ self longInputHeight + 10 ] ifFalse: [ 38 ]) ]
+]
+
+{ #category : 'layout' }
+AXPLDialog >> longInputHeight [
+	"Environ six lignes de texte."
+	^ 130
 ]
 
 { #category : 'layout' }

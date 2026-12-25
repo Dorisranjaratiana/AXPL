@@ -128,6 +128,29 @@ AXPLDialogTest >> testAnnulerNeCreeRien [
 ]
 
 { #category : 'tests' }
+AXPLDialogTest >> testLExplicationSeSaisitDansUneGrandeZone [
+	"La zone d'explication a plusieurs lignes et revient à la ligne : un long
+	texte s'y voit en entier, et il est enregistré tel quel."
+	| long |
+	long := 'Variable prioritaire pilotant l''ordonnancement de la file d''attente : un patient urgent passe avant les autres, et le médecin référent est prévenu dès son admission.'.
+	app levelDropList selectItem: #expert.
+	self
+		during: [ app runPsiEditExplanation: 'Urgent' ]
+		do: [ :dialog |
+			| zone |
+			zone := dialog presenterAt: #explanation.
+			self assert: (dialog isLongInput: zone).
+			self assert: zone isWrapWord.
+			self currentWorld doOneCycle.
+			self assert: zone adapter widget height >= 100.
+			dialog valueAt: #explanation put: long.
+			dialog accept ].
+	self
+		assert: ((app psiEngine readDescription: 'Urgent') commentFor: #expert)
+		equals: long
+]
+
+{ #category : 'tests' }
 AXPLDialogTest >> testToutesLesFenetresDeSaisieRestentDansLaFenetreAXPL [
 	app levelDropList selectItem: #expert.
 	client nom: 'Dupont'; prenom: 'Jean'; age: 40.

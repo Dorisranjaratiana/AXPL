@@ -637,7 +637,7 @@ AXPLFormApp >> newFieldDialog [
     options := dialog addText: 'Options' key: #options initial: ''.
     options placeholder: 'Pour un champ Choix : A, B, C'.
     options enabled: false.
-    (dialog addText: 'Explication' key: #explanation initial: '')
+    (dialog addLongText: 'Explication' key: #explanation initial: '')
         placeholder: 'Facultative : aide affichée au survol'.
     (dialog presenterAt: #type) whenSelectedItemChangedDo: [ :type |
         options enabled: type = 'Choix' ].
@@ -715,7 +715,7 @@ AXPLFormApp >> runPsiEditExplanation: aLabel [
         addChoice: 'Pour le niveau' key: #target from: cibles
             initial: (levelDropList selectedItem ifNil: [ cibles first ] ifNotNil: [ :each | each asString ])
             display: [ :each | each capitalized ].
-    explanation := dialog addText: 'Explication' key: #explanation initial: ''.
+    explanation := dialog addLongText: 'Explication' key: #explanation initial: ''.
     (dialog presenterAt: #target) whenSelectedItemChangedDo: [ :target |
         target ifNotNil: [
             explanation text: (self currentExplanationOf: aLabel forTarget: (cibles indexOf: target)) ] ].
