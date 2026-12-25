@@ -14,11 +14,16 @@ nouveau formulaire. À la fin de l'épidémie, tout est annulé.
   5. Effet ①            : l'infirmière voit 2 champs de plus et saisit (valeurs validées par SimpleRene)
   6. Trace [t]          : chaque intercession est horodatée
   7. Sauvegarde 💾      : le dossier rechargé a le même formulaire et les mêmes valeurs
-  8. Annulation ↶       : fin de l'épidémie, le formulaire redevient celui du code
+  8. Explication ②      : dans le dossier rouvert, « Pourquoi ce champ ? » sur
+                          « Risques allergiques » raconte, depuis la trace, qu'il a
+                          changé de niveau et de nom, et quand
+  9. Annulation ↶       : fin de l'épidémie, le formulaire redevient celui du code
 
 Exécuter et lire le récit :
 	AXPLReflexiveScenario run log.
-Voir le résultat dans la fenêtre (étapes 1 à 7, puis ouverture au niveau Simple) :
+Voir le résultat dans la fenêtre (étapes 1 à 8, puis ouverture du dossier
+rouvert au niveau Simple ; « Pourquoi ce champ ? » sur « Risques allergiques »
+y montre la même explication) :
 	AXPLReflexiveScenario demo.
 "
 Class {
@@ -27,7 +32,9 @@ Class {
 	#instVars : [
 		'framework',
 		'log',
-		'initialSimpleCount'
+		'initialSimpleCount',
+		'reloaded',
+		'whyText'
 	],
 	#category : 'AXPL-Scenarios',
 	#package : 'AXPL-Scenarios'
@@ -41,7 +48,7 @@ AXPLReflexiveScenario class >> demo [
 	scenario := self new.
 	scenario runEpidemic.
 	scenario log do: [ :line | Transcript show: line; cr ].
-	^ AXPLFormApp openOn: scenario framework level: #simple
+	^ AXPLFormApp openOn: scenario reloaded level: #simple
 ]
 
 { #category : 'running' }
@@ -58,12 +65,25 @@ AXPLReflexiveScenario >> framework [
 AXPLReflexiveScenario >> initialize [
 	super initialize.
 	framework := AXPLFramework for: ClientHopital new.
+	framework psiEngine author: 'médecin-chef'.
 	log := OrderedCollection new
 ]
 
 { #category : 'accessing' }
 AXPLReflexiveScenario >> log [
 	^ log
+]
+
+{ #category : 'accessing' }
+AXPLReflexiveScenario >> reloaded [
+	"Le dossier enregistré puis rouvert à l'étape 7."
+	^ reloaded
+]
+
+{ #category : 'accessing' }
+AXPLReflexiveScenario >> whyText [
+	"Ce que « Pourquoi ce champ ? » répond à l'étape 8, dans le dossier rouvert."
+	^ whyText
 ]
 
 { #category : 'accessing' }
@@ -74,7 +94,7 @@ AXPLReflexiveScenario >> psi [
 { #category : 'running' }
 AXPLReflexiveScenario >> run [
 	self runEpidemic.
-	self step8EndOfEpidemic
+	self step9EndOfEpidemic
 ]
 
 { #category : 'running' }
@@ -86,7 +106,8 @@ AXPLReflexiveScenario >> runEpidemic [
 		step4Rename;
 		step5NurseSeesTheNewForm;
 		step6Trace;
-		step7SaveAndReload
+		step7SaveAndReload;
+		step8WhyThisField
 ]
 
 { #category : 'private' }
@@ -159,20 +180,34 @@ AXPLReflexiveScenario >> step6Trace [
 
 { #category : 'steps' }
 AXPLReflexiveScenario >> step7SaveAndReload [
-	| copy |
-	copy := AXPLFramework fromStonString: framework stonString.
-	self say: '7. Sauvegarde 💾 — le dossier rechargé a ' , (copy visibleFieldsAt: #simple) size printString
+	reloaded := AXPLFramework fromStonString: framework stonString.
+	self say: '7. Sauvegarde 💾 — le dossier rechargé a ' , (reloaded visibleFieldsAt: #simple) size printString
 		, ' champs au niveau Simple ; Statut infectieux = '
-		, ((copy psiEngine readDescription: 'Statut infectieux') read: copy targetObject) , '.'
+		, ((reloaded psiEngine readDescription: 'Statut infectieux') read: reloaded targetObject) , '.'
 ]
 
 { #category : 'steps' }
-AXPLReflexiveScenario >> step8EndOfEpidemic [
+AXPLReflexiveScenario >> step8WhyThisField [
+	"② L'explication n'est pas écrite à part : « Pourquoi ce champ ? » la
+	recalcule à partir des événements rechargés, avec leurs dates d'origine."
+	| app command |
+	app := AXPLFormApp new.
+	app framework: reloaded.
+	app levelDropList selectItem: #simple.
+	command := AXPLExplainFieldCommand on: (reloaded psiEngine readDescription: 'Risques allergiques').
+	command context: app.
+	whyText := command explanationText.
+	self say: '8. Explication ② — dans le dossier rouvert, l''infirmière demande « Pourquoi ce champ ? » sur « Risques allergiques » :'.
+	whyText lines do: [ :line | self say: '   ' , line ]
+]
+
+{ #category : 'steps' }
+AXPLReflexiveScenario >> step9EndOfEpidemic [
 	| count |
 	count := 0.
 	[ self psi canUndo ] whileTrue: [
 		self psi undoLast.
 		count := count + 1 ].
-	self say: '8. Annulation ↶ — fin de l''épidémie : ' , count printString
+	self say: '9. Annulation ↶ — fin de l''épidémie : ' , count printString
 		, ' intercessions annulées, l''infirmière revoit ' , self simpleLabels size printString , ' champs.'
 ]

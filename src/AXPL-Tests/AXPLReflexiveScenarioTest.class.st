@@ -60,10 +60,35 @@ AXPLReflexiveScenarioTest >> testFinDeLEpidemieToutEstAnnule [
 ]
 
 { #category : 'tests' }
-AXPLReflexiveScenarioTest >> testLeRecitRaconteLesHuitEtapes [
+AXPLReflexiveScenarioTest >> testLeRecitRaconteLesNeufEtapes [
     scenario run.
-    1 to: 8 do: [ :step |
+    1 to: 9 do: [ :step |
         self assert: (scenario log anySatisfy: [ :line | line beginsWith: step printString , '. ' ]) ].
+]
+
+{ #category : 'tests' }
+AXPLReflexiveScenarioTest >> testLExplicationEstRecalculeeDansLeDossierRouvert [
+    "Étape 8 : renommer, changer le niveau, enregistrer, rouvrir, puis
+    « Pourquoi ce champ ? ». L'histoire vient de la trace rechargée."
+    | text original |
+    scenario runEpidemic.
+    text := scenario whyText.
+    self assert: (text includesSubstring: 'Risques allergiques').
+    self assert: (text includesSubstring: 'Visible à partir du niveau Simple').
+    self assert: (text includesSubstring: 'Histoire du champ :').
+    self assert: (text includesSubstring: '- Passé du niveau Expert au niveau Simple le ').
+    self assert: (text includesSubstring: '- Renommé de « Allergies » en « Risques allergiques » le ').
+    self assert: (text includesSubstring: '- Explication du niveau Simple changée le ').
+    self
+        assert: (text indexOfSubCollection: 'Passé du niveau')
+        < (text indexOfSubCollection: 'Renommé de').
+    "Le même texte que dans le dossier d'avant l'enregistrement."
+    original := (AXPLExplainFieldCommand on: (scenario psi readDescription: 'Risques allergiques'))
+        context: (AXPLFormApp new framework: scenario framework; yourself);
+        yourself.
+    original app levelDropList selectItem: #simple.
+    self assert: original explanationText equals: text.
+    self assert: (scenario log anySatisfy: [ :line | line includesSubstring: 'Renommé de « Allergies »' ])
 ]
 
 { #category : 'tests' }
