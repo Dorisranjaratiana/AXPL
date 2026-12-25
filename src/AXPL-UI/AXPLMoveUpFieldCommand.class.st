@@ -1,6 +1,6 @@
 "
-Ψ ⑬ : monter ce champ dune place dans le formulaire.
-Grisée quand le champ est déjà en tête.
+Ψ ⑬: move this field up one place in the form.
+Greyed out when the field is already first.
 "
 Class {
 	#name : 'AXPLMoveUpFieldCommand',

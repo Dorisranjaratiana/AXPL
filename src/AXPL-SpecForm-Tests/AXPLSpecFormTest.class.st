@@ -1,8 +1,8 @@
 "
-Essai de réutilisation de Spec-Form (pharo-spec/Spec-Form) pour dessiner
-les formulaires AXΨL : Spec-Form se charge avec Pharo 13 et la version de
-SimpleRene épinglée par AXΨL, et respecte le niveau ①, l'explicabilité ②,
-les champs Ψ et la validation de SimpleRene. Aucune fenêtre n'est ouverte.
+Trial of reusing Spec-Form (pharo-spec/Spec-Form) to draw the AXΨL forms:
+Spec-Form loads with Pharo 13 and the SimpleRene version pinned by AXΨL, and
+respects the level ①, explainability ②, Ψ fields and SimpleRene validation. No
+window is opened.
 "
 Class {
 	#name : 'AXPLSpecFormTest',
@@ -24,14 +24,14 @@ AXPLSpecFormTest >> setUp [
 
 { #category : 'private' }
 AXPLSpecFormTest >> widgetsOf: aPresenter [
-	"La grille alterne label (SpLabelPresenter) et widget."
+	"The grid alternates label (SpLabelPresenter) and widget."
 	^ (self cellsOf: aPresenter) reject: [ :each | each isKindOf: SpLabelPresenter ]
 ]
 
 { #category : 'helpers' }
 AXPLSpecFormTest >> cellsOf: aPresenter [
-	"Les cellules de la grille, sans les boîtes qui centrent verticalement
-	un label ou une case à cocher."
+	"The cells of the grid, without the boxes that vertically centre a label or a
+	check box."
 	^ aPresenter layout presenters collect: [ :each |
 		(each class = SpPresenter and: [ each layout presenters size = 1 ])
 			ifTrue: [ each layout presenters first ]
@@ -60,7 +60,7 @@ AXPLSpecFormTest >> testLesLabelsMarquentLesChampsRequis [
 
 { #category : 'tests' }
 AXPLSpecFormTest >> testLAideEstLExplicationDuNiveau [
-	"② Spec-Form seul afficherait le #comment de SimpleRene (vide ici)."
+	"② Spec-Form alone would display SimpleRene's #comment (empty here)."
 	| nom |
 	nom := framework psiEngine readDescription: 'Nom'.
 	#( #simple #expert ) do: [ :lvl |
@@ -71,8 +71,8 @@ AXPLSpecFormTest >> testLAideEstLExplicationDuNiveau [
 
 { #category : 'tests' }
 AXPLSpecFormTest >> testLeChampDateEstAffiche [
-	"Spec-Form n'a pas de visitDateDescription: : sans AXPLSpecFormBuilder,
-	« Date d'Admission » disparaissait du formulaire."
+	"Spec-Form has no visitDateDescription:: without AXPLSpecFormBuilder, « Date
+	d'Admission » disappeared from the form."
 	self assert: ((self widgetsOf: (framework specFormPresenterAt: #base))
 		anySatisfy: [ :w | w isKindOf: SpDatePresenter ]).
 ]
@@ -91,9 +91,9 @@ AXPLSpecFormTest >> testUnChampCreeParPsiApparait [
 
 { #category : 'tests' }
 AXPLSpecFormTest >> testChaqueSaisieEstValideeAvantDEtreEcrite [
-	"Une valeur refusée par SimpleRene n'est pas écrite : l'infobulle du
-	champ l'indique et l'application est prévenue ; une valeur correcte
-	est écrite tout de suite et l'explication revient."
+	"A value refused by SimpleRene is not written: the field's tooltip says so and
+	the application is notified; a correct value is written at once and the
+	explanation returns."
 	| refus presenter ageInput age |
 	refus := Dictionary new.
 	presenter := AXPLSpecFormPresenter
@@ -116,7 +116,7 @@ AXPLSpecFormTest >> testChaqueSaisieEstValideeAvantDEtreEcrite [
 { #category : 'tests' }
 AXPLSpecFormTest >> testSaveVerifieToutLeFormulaire [
 	| presenter |
-	"Un âge négatif écrit hors du formulaire (bePositive) est détecté."
+	"A negative age written outside the form (bePositive) is detected."
 	client nom: 'Ranjaratiana'; prenom: 'Doris'; age: -5.
 	presenter := framework specFormPresenterAt: #simple.
 	self assert: presenter save notNil.
@@ -126,10 +126,9 @@ AXPLSpecFormTest >> testSaveVerifieToutLeFormulaire [
 
 { #category : 'tests' }
 AXPLSpecFormTest >> testLaFenetreSOuvreAChaqueNiveau [
-	"Régression, constatée dans une vraie image : le newDropDown de
-	Spec-Form n'a pas d'adaptateur Morphic (« No binding for
-	DropDownAdapter found »). Les autres tests ne construisent que les
-	presenters ; celui-ci ouvre vraiment la fenêtre."
+	"Regression, observed in a real image: Spec-Form's newDropDown has no Morphic
+	adapter (« No binding for DropDownAdapter found »). The other tests only
+	build the presenters; this one really opens the window."
 	AXPLFormBuilder levels do: [ :lvl |
 		| window |
 		window := (framework specFormPresenterAt: lvl) open.
@@ -148,8 +147,8 @@ AXPLSpecFormTest >> testLeChampAChoixGardeSaValeur [
 
 { #category : 'tests' }
 AXPLSpecFormTest >> testLeLabelPorteLExplicationDuNiveau [
-	"Régression, constatée dans une vraie image : avec les labels String de
-	Spec-Form, plus aucune infobulle d'explication au survol."
+	"Regression, observed in a real image: with Spec-Form's String labels, no more
+	explanation tooltip on hover."
 	| nom |
 	nom := framework psiEngine readDescription: 'Nom'.
 	#( #simple #expert ) do: [ :lvl |

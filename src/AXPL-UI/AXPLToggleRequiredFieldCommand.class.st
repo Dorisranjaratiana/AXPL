@@ -1,9 +1,8 @@
 "
-Ψ : rendre ce champ obligatoire, ou facultatif s'il l'est déjà — la règle
-beRequired de SimpleRene, que lisent la validation et le contexte
-« Obligatoires seulement ». Le nom de la commande suit
-l'état de la description ; elle n'existe pas pour une case à cocher, qui
-a toujours une valeur.
+Ψ: make this field required, or optional if it already is: SimpleRene's
+beRequired rule, read by validation and by the « Obligatoires seulement »
+context. The name of the command follows the state of the description; it does
+not exist for a check box, which always has a value.
 "
 Class {
 	#name : 'AXPLToggleRequiredFieldCommand',

@@ -1,47 +1,46 @@
 "
-""Façade d'entrée du framework AXPL. Cache l'assemblage manuel de ① et Ψ
-qu'un utilisateur du framework devait jusqu'ici refaire à la main à
-chaque point d'intégration (AXPLFormApp, les tests...) :
-dériver le metaContainer depuis targetObject class descriptionForAXPL,
-construire un AXPLFormBuilder pour filtrer par niveau, et créer UNE
-instance d'AXPLReflexivityEngine par cible — jamais recréée entre les
-re-rendus, comme le veut le commentaire de classe d'AXPLReflexivityEngine
-lui-même (jusqu'ici un vœu pieux : rien ne l'imposait vraiment).
+""Entry facade of the AXPL framework. It hides the manual assembly of ① and Ψ
+that a user of the framework used to redo by hand at every integration point
+(AXPLFormApp, the tests...):
+deriving the metaContainer from targetObject class descriptionForAXPL,
+building an AXPLFormBuilder to filter by level, and creating ONE instance of
+AXPLReflexivityEngine per target, never recreated between redraws, as the
+class comment of AXPLReflexivityEngine asks (until then only a wish: nothing
+really enforced it).
 
-Ne construit PAS le visiteur à la place de l'appelant : tous les
-visiteurs se créent par AXPLVisitor class >> on:level:, mais chaque cible
-peut demander en plus ce qui lui est propre (AXPLSpecVisitor : un
-presenter Spec2 pour ses fabriques de widgets). La façade s'arrête donc
-à visibleFieldsAt:, qui renvoie une Collection de descriptions prête à
-être passée à visit: sur n'importe quel AXPLVisitor concret.
+It does NOT build the visitor in place of the caller: all visitors are
+created by AXPLVisitor class >> on:level:, but each target may also ask for
+what it needs itself (AXPLSpecVisitor: a Spec2 presenter for its widget
+factories). The facade therefore stops at visibleFieldsAt:, which returns a
+Collection of descriptions ready to be passed to visit: on any concrete
+AXPLVisitor.
 
-💾 Sauvegarde STON (saveTo: / loadFrom:, stonString / fromStonString:) :
-un dossier = la classe de l'objet, ses valeurs lues PAR LES DESCRIPTIONS
-(label → valeur ; les mots de passe ne sont jamais écrits en clair), les
-toute l'histoire des modifications Ψ (psiEngine events : chaque
-modification avec sa date, son auteur, l'ancienne et la nouvelle valeur,
-et les annulations). La trace n'est pas écrite à part : elle se recalcule
-à partir de ces événements. Au chargement, les modifications encore
-actives sont rejouées sur un metaContainer neuf, puis chaque valeur est
-réécrite par sa description — seulement si elle est valide.
-Format 2 depuis l'explication recalculée ; un fichier au format 1 (#psi +
-#trace en texte) se lit toujours. Aucun bloc n'est sérialisé : le fichier
-reste lisible et modifiable à la main.
+💾 STON saving (saveTo: / loadFrom:, stonString / fromStonString:):
+a record = the class of the object, its values read THROUGH THE DESCRIPTIONS
+(label → value; passwords are never written in clear), and the whole history
+of Ψ modifications (psiEngine events: each modification with its date, its
+author, the old and the new value, and the undos). The trace is not written
+separately: it is recalculated from these events. On loading, the
+modifications still in force are replayed on a fresh metaContainer, then each
+value is written back through its description, only if it is valid.
+Format 2 since explanations are recalculated; a format 1 file (#psi + a text
+#trace) is still read. No block is serialized: the file stays readable and
+editable by hand.
 
-💾 Deux fichiers, trois couches (personnalisation et dossier séparés) :
-  1. le modèle du concepteur : descriptionForAXPL de la classe ;
-  2. la personnalisation du formulaire : les modifications Ψ (events),
-     commune à tous les dossiers de cette classe
-     (customizationStonString / applyCustomizationString:) ;
-  3. le dossier : les valeurs seules, rangées par identifiant fixe du
-     champ (#axplId → valeur), format 3 (dossierStonString).
-On charge dans cet ordre (for:customization: puis les valeurs :
-fromDossierString:customization:). Un ancien dossier (formats 1 et 2,
-tout dans un fichier) est repris : sans personnalisation enregistrée, ses
-modifications Ψ deviennent la personnalisation ; sinon, la personnalisation
-enregistrée l'emporte et ses valeurs sont reprises par identifiant
-(notCarriedLabels : celles qui n'ont plus de champ). stonString reste
-l'export complet en un seul fichier (format 2).""
+💾 Two files, three layers (customization and record kept apart):
+  1. the designer's model: descriptionForAXPL of the class;
+  2. the form customization: the Ψ modifications (events), shared by all
+     records of this class
+     (customizationStonString / applyCustomizationString:);
+  3. the record: the values only, keyed by the field's fixed identifier
+     (#axplId → value), format 3 (dossierStonString).
+Loading follows this order (for:customization: then the values:
+fromDossierString:customization:). An old record (formats 1 and 2, all in
+one file) is taken over: with no saved customization, its Ψ modifications
+become the customization; otherwise the saved customization wins and its
+values are carried over by identifier (notCarriedLabels: those that have no
+field any more). stonString remains the full export into a single file
+(format 2).""
 "
 Class {
 	#name : 'AXPLFramework',
@@ -64,8 +63,8 @@ AXPLFramework class >> for: anObject [
 
 { #category : 'instance creation' }
 AXPLFramework class >> for: anObject customization: aStringOrNil [
-	"Couches 1 et 2 : le modèle du concepteur, puis la personnalisation
-	enregistrée (nil : aucune)."
+	"Layers 1 and 2: the designer's model, then the saved customization
+	(nil: none)."
 	| framework |
 	framework := self for: anObject.
 	aStringOrNil ifNotNil: [ framework applyCustomizationString: aStringOrNil ].
@@ -79,7 +78,7 @@ AXPLFramework class >> customizationFormat [
 
 { #category : 'persistence' }
 AXPLFramework class >> dossierFormatVersion [
-	"3 : le dossier ne contient que les valeurs, par identifiant de champ."
+	"3: the record holds only the values, keyed by field identifier."
 	^ 3
 ]
 
@@ -101,9 +100,9 @@ AXPLFramework class >> classNamed: aName [
 
 { #category : 'persistence' }
 AXPLFramework class >> fromDossierString: aDossierString customization: aCustomizationStringOrNil [
-	"💾 Ouvre un dossier dans l'ordre des couches : modèle du concepteur,
-	personnalisation, puis valeurs. Un dossier au format 1 ou 2 (tout dans
-	un fichier) est repris (voir le commentaire de classe) ; migrated le dit."
+	"💾 Opens a record in layer order: designer's model, customization, then
+	values. A format 1 or 2 record (all in one file) is taken over (see the
+	class comment); migrated says so."
 	| data class framework |
 	data := self parse: aDossierString.
 	((data isKindOf: Dictionary) and: [ (data at: #format ifAbsent: [ nil ]) = 'AXPL' ])
@@ -118,10 +117,10 @@ AXPLFramework class >> fromDossierString: aDossierString customization: aCustomi
 
 { #category : 'persistence' }
 AXPLFramework class >> migrate: anOldDossierString customization: aCustomizationStringOrNil [
-	"Reprise d'un dossier au format 1 ou 2. Sans personnalisation, ses
-	propres modifications Ψ la deviennent. Avec une personnalisation, elle
-	l'emporte : chaque valeur va au champ de même identifiant ; celles dont
-	le champ n'existe plus, ou qu'il refuse, sont notées (notCarriedLabels)."
+	"Takes over a format 1 or 2 record. With no customization, its own Ψ
+	modifications become it. With a customization, the latter wins: each value
+	goes to the field with the same identifier; those whose field no longer
+	exists, or refuses them, are noted (notCarriedLabels)."
 	| old framework |
 	old := self fromStonString: anOldDossierString.
 	aCustomizationStringOrNil ifNil: [ ^ old beMigrated; yourself ].
@@ -146,7 +145,7 @@ AXPLFramework >> beMigrated [
 
 { #category : 'persistence' }
 AXPLFramework >> isMigrated [
-	"Vrai si ce dossier vient d'un ancien fichier (formats 1 ou 2)."
+	"True if this record comes from an old file (formats 1 or 2)."
 	^ migrated = true
 ]
 
@@ -158,14 +157,14 @@ AXPLFramework >> noteNotCarried: aLabel [
 
 { #category : 'persistence' }
 AXPLFramework >> notCarriedLabels [
-	"Les champs d'un ancien dossier dont la valeur n'a pas pu être reprise."
+	"The fields of an old record whose value could not be carried over."
 	^ (notCarriedLabels ifNil: [ #() ]) asArray
 ]
 
 { #category : 'persistence' }
 AXPLFramework >> applyCustomizationString: aString [
-	"Couche 2 : rejoue la personnalisation sur le modèle du concepteur. Elle
-	doit venir avant toute autre modification et viser la même classe."
+	"Layer 2: replays the customization on the designer's model. It must come
+	before any other modification and target the same class."
 	| data |
 	data := self class parse: aString.
 	((data isKindOf: Dictionary) and: [ (data at: #format ifAbsent: [ nil ]) = self class customizationFormat ])
@@ -190,7 +189,7 @@ AXPLFramework >> customizationSnapshot [
 
 { #category : 'persistence' }
 AXPLFramework >> customizationStonString [
-	"💾 La personnalisation du formulaire : les modifications Ψ, sans valeur."
+	"💾 The form customization: the Ψ modifications, without values."
 	^ STON toStringPretty: self customizationSnapshot
 ]
 
@@ -206,13 +205,13 @@ AXPLFramework >> dossierSnapshot [
 
 { #category : 'persistence' }
 AXPLFramework >> dossierStonString [
-	"💾 Le dossier : les valeurs seules, par identifiant de champ."
+	"💾 The record: the values only, keyed by field identifier."
 	^ STON toStringPretty: self dossierSnapshot
 ]
 
 { #category : 'persistence' }
 AXPLFramework >> savedValuesById [
-	"#axplId → valeur : un renommage du champ ne perd pas sa valeur."
+	"#axplId → value: renaming the field does not lose its value."
 	| values |
 	values := Dictionary new.
 	metaContainer children do: [ :desc |
@@ -223,10 +222,10 @@ AXPLFramework >> savedValuesById [
 
 { #category : 'persistence' }
 AXPLFramework >> restoreValuesById: aDictionary [
-	"Couche 3 : chaque valeur va au champ de cet identifiant, si elle est
-	valide ; une valeur sans champ (personnalisation qui l'a retiré) est notée."
+	"Layer 3: each value goes to the field with this identifier, if it is valid;
+	a value without a field (removed by the customization) is noted."
 	| byId |
-	"Un index des champs : les chercher un par un coûtait le carré de leur nombre."
+	"An index of the fields: looking them up one by one cost the square of their number."
 	byId := Dictionary new.
 	metaContainer children do: [ :each | byId at: each axplId put: each ].
 	aDictionary keysAndValuesDo: [ :id :value |
@@ -255,8 +254,8 @@ AXPLFramework >> metaContainer [
 
 { #category : 'accessing' }
 AXPLFramework >> psiEngine [
-	"Ψ — une seule instance par cible, créée une fois dans targetObject:
-	et jamais recréée entre deux appels à visibleFieldsAt:."
+	"Ψ: a single instance per target, created once in targetObject: and never
+	recreated between two calls to visibleFieldsAt:."
 	^ psiEngine
 ]
 
@@ -285,8 +284,8 @@ AXPLFramework >> builderAt: aLevelSymbol [
 
 { #category : 'building' }
 AXPLFramework >> hiddenFieldsAt: aLevelSymbol [
-	"② — le complément exact de visibleFieldsAt: : les champs masqués à ce
-	niveau, pour pouvoir expliquer à l'utilisateur ce qu'il ne voit pas."
+	"② The exact complement of visibleFieldsAt:: the fields hidden at this level,
+	to be able to explain to the user what they do not see."
 	| builder |
 	builder := self builderAt: aLevelSymbol.
 	^ metaContainer children reject: [ :d | builder canUserSee: d ]
@@ -294,17 +293,17 @@ AXPLFramework >> hiddenFieldsAt: aLevelSymbol [
 
 { #category : 'building' }
 AXPLFramework >> visibleFieldsAt: aLevelSymbol [
-	"① — la liste filtrée de descriptions visibles à ce niveau, prête à
-	être passée à visit: sur n'importe quel AXPLVisitor concret (Spec2,
-	JSON, ou un futur visiteur)."
+	"① The filtered list of descriptions visible at this level, ready to be
+	passed to visit: on any concrete AXPLVisitor (Spec2, JSON, or a future
+	visitor)."
 	^ (self builderAt: aLevelSymbol) build
 ]
 
 { #category : 'persistence' }
 AXPLFramework class >> formatVersion [
-	"2 : les modifications sont des événements complets (#events) dont la
-	trace est calculée. 1 : modifications actives (#psi) et trace en texte
-	(#trace), toujours lisible."
+	"2: the modifications are complete events (#events) from which the trace is
+	calculated. 1: modifications in force (#psi) and a text trace (#trace),
+	still readable."
 	^ 2
 ]
 
@@ -315,9 +314,9 @@ AXPLFramework class >> readableVersions [
 
 { #category : 'persistence' }
 AXPLFramework class >> fromStonString: aString [
-	"💾 Reconstruit une façade (objet + formulaire modifié par Ψ) depuis
-	une sauvegarde produite par #stonString. Un dossier au format 3
-	(valeurs seules) se lit aussi, sur le modèle du concepteur."
+	"💾 Rebuilds a facade (object + form modified by Ψ) from a save produced by
+	#stonString. A format 3 record (values only) is read too, on the
+	designer's model."
 	| data class framework |
 	data := self parse: aString.
 	((data isKindOf: Dictionary) and: [ (data at: #version ifAbsent: [ nil ]) = self dossierFormatVersion ])
@@ -356,16 +355,16 @@ AXPLFramework >> restoreFrom: aDictionary [
 
 { #category : 'persistence' }
 AXPLFramework >> saveTo: aFileReference [
-	"💾 Écrit le dossier (remplace le fichier s'il existe)."
+	"💾 Writes the record (replaces the file if it exists)."
 	| file |
 	^ self class write: self stonString to: aFileReference
 ]
 
 { #category : 'persistence' }
 AXPLFramework >> savedValues [
-	"label → valeur, pour chaque champ décrit ayant une valeur. Passer
-	par les descriptions (et pas par les variables d'instance) couvre
-	aussi les champs créés par Ψ, rangés dans #properties."
+	"label → value, for each described field that has a value. Going through the
+	descriptions (and not the instance variables) also covers the fields
+	created by Ψ, stored in #properties."
 	| values |
 	values := Dictionary new.
 	metaContainer children do: [ :desc |
@@ -392,14 +391,14 @@ AXPLFramework >> stonString [
 
 { #category : 'building' }
 AXPLFramework >> hiddenFieldsIn: anAXPLContext [
-	"② Les champs masqués dans ce contexte (complément de visibleFieldsIn:) ;
-	anAXPLContext reasonForHiding: dit pourquoi."
+	"② The fields hidden in this context (complement of visibleFieldsIn:);
+	anAXPLContext reasonForHiding: says why."
 	^ anAXPLContext hidden: metaContainer children
 ]
 
 { #category : 'building' }
 AXPLFramework >> visibleFieldsIn: anAXPLContext [
-	"Les champs montrés dans ce contexte (AXPLContext et ses
-	sous-classes), dans l'ordre du formulaire, champs Ψ compris."
+	"The fields shown in this context (AXPLContext and its subclasses), in form
+	order, Ψ fields included."
 	^ anAXPLContext filter: metaContainer children
 ]

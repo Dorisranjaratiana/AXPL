@@ -1,29 +1,29 @@
 "
-Scénario d'action réflexive (Ψ), exécutable.
+Reflexive action (Ψ) scenario, executable.
 
-Situation : le dossier patient ClientHopital est en service. Une épidémie
-se déclare. Le médecin-chef (niveau Expert) adapte le formulaire PENDANT
-que l'application tourne — sans toucher au code de ClientHopital, sans
-recompiler ni redémarrer. L'infirmière (niveau Simple) voit aussitôt le
-nouveau formulaire. À la fin de l'épidémie, tout est annulé.
+Situation: the ClientHopital patient record is in service. An epidemic breaks
+out. The head physician (Expert level) adapts the form WHILE the application is
+running, without touching the code of ClientHopital, without recompiling or
+restarting. The nurse (Simple level) sees the new form at once. At the end of
+the epidemic, everything is undone.
 
-  1. Introspection ③    : que voit l'infirmière ? à quel niveau est « Allergies » ?
-  2. Intercession ⑥②    : créer « Statut infectieux » (Simple), avec une explication par niveau
-  3. Intercession ⑨     : rendre « Allergies » visible dès le niveau Simple
-  4. Intercession ④⑤    : la renommer « Risques allergiques » et adapter son explication
-  5. Effet ①            : l'infirmière voit 2 champs de plus et saisit (valeurs validées par SimpleRene)
-  6. Trace [t]          : chaque intercession est horodatée
-  7. Sauvegarde 💾      : le dossier rechargé a le même formulaire et les mêmes valeurs
-  8. Explication ②      : dans le dossier rouvert, « Pourquoi ce champ ? » sur
-                          « Risques allergiques » raconte, depuis la trace, qu'il a
-                          changé de niveau et de nom, et quand
-  9. Annulation ↶       : fin de l'épidémie, le formulaire redevient celui du code
+  1. Introspection ③    : what does the nurse see? at what level is « Allergies »?
+  2. Intercession ⑥②    : create « Statut infectieux » (Simple), with one explanation per level
+  3. Intercession ⑨     : make « Allergies » visible from the Simple level
+  4. Intercession ④⑤    : rename it « Risques allergiques » and adapt its explanation
+  5. Effect ①           : the nurse sees 2 more fields and types (values validated by SimpleRene)
+  6. Trace [t]          : each intercession is timestamped
+  7. Saving 💾          : the reloaded record has the same form and the same values
+  8. Explanation ②      : in the reopened record, « Pourquoi ce champ ? » on
+                          « Risques allergiques » tells, from the trace, that it
+                          changed level and name, and when
+  9. Undo ↶             : end of the epidemic, the form is again that of the code
 
-Exécuter et lire le récit :
+Run it and read the story:
 	AXPLReflexiveScenario run log.
-Voir le résultat dans la fenêtre (étapes 1 à 8, puis ouverture du dossier
-rouvert au niveau Simple ; « Pourquoi ce champ ? » sur « Risques allergiques »
-y montre la même explication) :
+See the result in the window (steps 1 to 8, then opening the reopened record at
+the Simple level; « Pourquoi ce champ ? » on « Risques allergiques » shows the
+same explanation there):
 	AXPLReflexiveScenario demo.
 "
 Class {
@@ -42,8 +42,8 @@ Class {
 
 { #category : 'running' }
 AXPLReflexiveScenario class >> demo [
-	"Joue l'épidémie (sans l'annuler), écrit le récit dans le Transcript et
-	ouvre la fenêtre au niveau Simple : on voit le formulaire modifié."
+	"Plays the epidemic (without undoing it), writes the story in the Transcript and
+	opens the window at the Simple level: the modified form is visible."
 	| scenario |
 	scenario := self new.
 	scenario runEpidemic.
@@ -76,13 +76,13 @@ AXPLReflexiveScenario >> log [
 
 { #category : 'accessing' }
 AXPLReflexiveScenario >> reloaded [
-	"Le dossier enregistré puis rouvert à l'étape 7."
+	"The record saved then reopened at step 7."
 	^ reloaded
 ]
 
 { #category : 'accessing' }
 AXPLReflexiveScenario >> whyText [
-	"Ce que « Pourquoi ce champ ? » répond à l'étape 8, dans le dossier rouvert."
+	"What « Pourquoi ce champ ? » answers at step 8, in the reopened record."
 	^ whyText
 ]
 
@@ -188,8 +188,8 @@ AXPLReflexiveScenario >> step7SaveAndReload [
 
 { #category : 'steps' }
 AXPLReflexiveScenario >> step8WhyThisField [
-	"② L'explication n'est pas écrite à part : « Pourquoi ce champ ? » la
-	recalcule à partir des événements rechargés, avec leurs dates d'origine."
+	"② The explanation is not written separately: « Pourquoi ce champ ? »
+	recalculates it from the reloaded events, with their original dates."
 	| app command |
 	app := AXPLFormApp new.
 	app framework: reloaded.

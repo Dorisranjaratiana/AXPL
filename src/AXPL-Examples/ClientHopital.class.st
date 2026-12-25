@@ -1,10 +1,10 @@
 "
-""Objet métier exemple démontrant la généricité du framework.
-Contient 13 variables d'instance couvrant un dossier médical complet.
-descriptionForAXPL : méthode de classe qui déclare les descriptions graduelles
-avec une explication #simple/#base/#expert pour chaque champ (explanation:).
-Peut être remplacé par n'importe quel objet métier (Etudiant, Produit, etc.)
-sans modifier une seule ligne du framework.""
+""Example business object demonstrating the genericity of the framework.
+Holds 13 instance variables covering a complete medical record.
+descriptionForAXPL: class method declaring the gradual descriptions with a
+#simple/#base/#expert explanation for each field (explanation:).
+It can be replaced by any business object (Etudiant, Produit, etc.) without
+modifying a single line of the framework.""
 "
 Class {
 	#name : 'ClientHopital',
@@ -37,7 +37,7 @@ ClientHopital class >> descriptionForAXPL [
 	| container |
 	container := SRPriorityContainer new label: 'Dossier Médical Unifié AXPL'.
 	
-	"=== SECTION 1 : IDENTITÉ DU PATIENT (Niveau Simple) ==="
+	"=== SECTION 1: PATIENT IDENTITY (Simple level) ==="
 	
 	container add: (SRStringDescription new
 		label: 'Nom';
@@ -67,7 +67,7 @@ ClientHopital class >> descriptionForAXPL [
 		label: 'Âge';
 		accessor: #age;
 		priority: 30;
-		level: #simple; "Passé en simple car essentiel à l'identité"
+		level: #simple; "Moved to simple because essential to identity"
 		beRequired;
 		bePositive;
 		explanation: (Dictionary new 
@@ -88,7 +88,7 @@ ClientHopital class >> descriptionForAXPL [
 			at: #expert put: 'Indicateur métabolique pilotant les algorithmes de pharmacocinétique.';
 			yourself)).
 
-	"=== SECTION 2 : ÉTAT CLINIQUE & URGENCE (Niveau Expert/Base) ==="
+	"=== SECTION 2: CLINICAL STATE & EMERGENCY (Expert/Base level) ==="
 
 	container add: (SRBooleanDescription new
 		label: 'Urgent';
@@ -143,7 +143,7 @@ ClientHopital class >> descriptionForAXPL [
 			at: #expert put: 'Historique clinique utilisé pour l''interprétation des symptômes actuels.';
 			yourself)).
 
-	"=== SECTION 3 : SUIVI HOSPITALIER (Niveau Base) ==="
+	"=== SECTION 3: HOSPITAL FOLLOW-UP (Base level) ==="
 
 	container add: (SRSingleOptionDescription new
 		label: 'Médecin Référent';
@@ -177,7 +177,7 @@ ClientHopital class >> descriptionForAXPL [
 			at: #expert put: 'Donnée de localisation pour la traçabilité des soins de proximité.';
 			yourself)).
 
-	"=== SECTION 4 : ADMINISTRATIF & CONTACT (Niveau Base/Expert) ==="
+	"=== SECTION 4: ADMINISTRATIVE & CONTACT (Base/Expert level) ==="
 
 	container add: (SRStringDescription new
 		label: 'Téléphone';
@@ -376,9 +376,8 @@ ClientHopital >> numeroChambre: anObject [
 
 { #category : 'accessing' }
 ClientHopital >> properties [
-	"Dictionnaire des champs créés dynamiquement par Ψ (⑥) : ne porte
-	aucune variable d'instance dédiée, contrairement aux champs déclarés
-	dans descriptionForAXPL."
+	"Dictionary of the fields created dynamically by Ψ (⑥): they have no dedicated
+	instance variable, unlike the fields declared in descriptionForAXPL."
 	^ properties ifNil: [ properties := Dictionary new ]
 ]
 

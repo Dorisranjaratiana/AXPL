@@ -1,14 +1,14 @@
 "
-""Moteur de filtrage adaptatif. Implémente la relation ① (A → Méta).
-Reçoit : targetObject, userLevel, metaContainer.
-build : retourne uniquement les descriptions visibles selon le niveau.
-canUserSee: : filtrage par rang — un niveau voit les champs de son rang
-et de tous les rangs inférieurs ; le niveau le plus privilégié voit tout.
-Ne recrée jamais le container — travaille toujours sur le metaContainer partagé.
+""Adaptive filtering engine. Implements relation ① (A → Meta).
+Receives: targetObject, userLevel, metaContainer.
+build: returns only the descriptions visible at the level.
+canUserSee:: filtering by rank; a level sees the fields of its own rank and
+of all lower ranks; the most privileged level sees everything.
+Never recreates the container: always works on the shared metaContainer.
 
-Les niveaux sont configurables sans modifier le framework :
+Levels can be configured without modifying the framework:
     AXPLFormBuilder levels: #(#visiteur #simple #base #expert).
-    AXPLFormBuilder resetLevels.    ""retour à #(#simple #base #expert)""
+    AXPLFormBuilder resetLevels.    ""back to #(#simple #base #expert)""
 ""
 "
 Class {
@@ -33,8 +33,8 @@ AXPLFormBuilder class >> defaultLevels [
 
 { #category : 'accessing' }
 AXPLFormBuilder class >> levels [
-	"Source unique des niveaux reconnus par tout le framework (filtrage ①,
-	validation Ψ, listes de l'UI), du moins au plus privilégié."
+	"Single source of the levels known to the whole framework (filtering ①,
+	Ψ validation, lists of the UI), from least to most privileged."
 	^ levels ifNil: [ self defaultLevels ]
 ]
 
@@ -49,15 +49,15 @@ AXPLFormBuilder class >> levels: anArrayOfSymbols [
 
 { #category : 'accessing' }
 AXPLFormBuilder class >> mostPrivilegedLevel [
-	"Le niveau qui voit tout — c'est aussi celui qui a accès à Ψ dans l'UI."
+	"The level that sees everything; it is also the one with access to Ψ in the UI."
 	^ self levels last
 ]
 
 { #category : 'querying' }
 AXPLFormBuilder class >> requiredLevelFor: aDescription [
-	"② Le niveau minimal qui débloque ce champ — c'est la réponse à
-	'pourquoi ce champ est-il masqué ?'. Un niveau non reconnu n'est vu
-	que par le niveau le plus privilégié (cf. canUserSee:)."
+	"② The lowest level that unlocks this field: the answer to ""why is this
+	field hidden?"". A field with an unknown level is seen only by the most
+	privileged level (see canUserSee:)."
 	^ (self levels includes: aDescription level)
 		ifTrue: [ aDescription level ]
 		ifFalse: [ self mostPrivilegedLevel ]
@@ -78,11 +78,11 @@ AXPLFormBuilder >> build [
 
 { #category : 'testing' }
 AXPLFormBuilder >> canUserSee: aDescription [
-    "Visible si le rang du champ est inférieur ou égal à celui de
-    l'utilisateur. Un champ dont le niveau n'est pas reconnu (faute de
-    frappe dans descriptionForAXPL) n'est vu que par le niveau le plus
-    privilégié, comme avant — jamais exposé aux autres par erreur."
-    "⑭ Un champ masqué par Ψ n'est vu à aucun niveau."
+    "Visible if the field's rank is lower than or equal to the user's. A field
+    whose level is unknown (a typo in descriptionForAXPL) is seen only by
+    the most privileged level, as before; never exposed to others by
+    mistake."
+    "⑭ A field hidden by Ψ is seen at no level."
     | levels userRank fieldRank |
     aDescription isHiddenByPsi ifTrue: [ ^ false ].
     levels := self class levels.
@@ -99,7 +99,7 @@ AXPLFormBuilder >> metaContainer: aContainer [
 
 { #category : 'accessing' }
 AXPLFormBuilder >> targetObject: anObject [
-	"L'objet métier à décrire (n'importe quelle classe implémentant descriptionForAXPL)"
+	"The business object to describe (any class implementing descriptionForAXPL)"
 	targetObject := anObject
 ]
 
@@ -110,9 +110,9 @@ AXPLFormBuilder >> userLevel [
 
 { #category : 'accessing' }
 AXPLFormBuilder >> userLevel: aSymbol [
-	"Un niveau invalide était auparavant traité silencieusement comme le
-	plus bas — dangereux dès que ce niveau vient de l'extérieur (fichier,
-	saisie, autre programme)."
+	"An invalid level used to be silently treated as the lowest one, which is
+	dangerous as soon as the level comes from outside (file, input, another
+	program)."
 	(self class levels includes: aSymbol) ifFalse: [
 		Error signal: 'Niveau invalide : ' , aSymbol printString ,
 			' (attendu l''un de ' , self class levels printString , ')' ].

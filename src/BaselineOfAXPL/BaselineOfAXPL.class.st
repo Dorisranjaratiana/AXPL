@@ -1,5 +1,5 @@
 "
-Une baseline définit les packages du projet, leurs dépendances mutuelles et vis-à-vis des projets externes, ainsi que les sous-groupes indépendants pouvant être chargés.
+A baseline defines the project's packages, their dependencies on each other and on external projects, and the independent subgroups that can be loaded.
 "
 Class {
 	#name : 'BaselineOfAXPL',
@@ -12,10 +12,10 @@ Class {
 BaselineOfAXPL >> baseline: spec [
     <baseline>
     spec for: #common do: [
-        "Dépendance externe : AXPL étend le vrai framework SimpleRene au lieu
-        d'en réimplémenter une version simplifiée.
-        Épinglé sur un commit précis (plutôt que la branche master mobile)
-        pour la reproductibilité du build."
+        "External dependency: AXPL extends the real SimpleRene framework instead
+        of reimplementing a simplified version of it.
+        Pinned to a precise commit (rather than the moving master branch)
+        so that the build is reproducible."
         spec
             baseline: 'SimpleRene'
             with: [
@@ -23,12 +23,12 @@ BaselineOfAXPL >> baseline: spec [
                     repository: 'github://pharo-contributions/SimpleRene:de059fc2e3732594fc6e0320e25c966b58a7ba64/src';
                     loads: #( Core ) ].
 
-        "Spec-Form (pharo-spec/Spec-Form, E. Lorenzano) : générateur de
-        formulaires Spec2 construit sur SimpleRene. Chargé comme PACKAGE, depuis son dépôt et
-        épinglé sur un commit, plutôt que par sa baseline : celle-ci
-        demande SimpleRene sans version, ce qui remplacerait la version
-        épinglée ci-dessus. C'est lui qui dessine les formulaires de la
-        fenêtre AXPLFormApp (via AXPL-SpecForm)."
+        "Spec-Form (pharo-spec/Spec-Form, E. Lorenzano): a Spec2 form generator
+        built on SimpleRene. Loaded as a PACKAGE, from its repository and
+        pinned to a commit, rather than through its baseline: that baseline
+        asks for SimpleRene without a version, which would replace the version
+        pinned above. It draws the forms of the AXPLFormApp window
+        (through AXPL-SpecForm)."
         spec
             package: 'Spec-Form'
             with: [
@@ -36,19 +36,18 @@ BaselineOfAXPL >> baseline: spec [
                     repository: 'github://pharo-spec/Spec-Form:e05db156ea52b1f49e4b0189126488c3bad797a7/src';
                     requires: #('SimpleRene') ].
 
-        "Packages du projet dans l'ordre de dépendance.
-        AXPL-UI (Spec2, la fenêtre AXPLFormApp dessinée par Spec-Form) et
-        AXPL-Json (export JSON) sont deux implémentations concrètes
-        d'AXPLVisitor, chacune ne dépendant que d'AXPL-Core — jamais l'une
-        de l'autre.
-        AXPL-Examples (ClientHopital, Etudiant) est séparé du framework :
-        ce sont des objets métier de démonstration ; le framework ne dépend
-        jamais d'eux, c'est l'inverse (AXPL-Examples ne requiert
-        qu'AXPL-Descriptions).
-        AXPL-Scenarios (scénario réflexif exécutable) utilise le framework
-        ET les exemples : il est donc à part, au-dessus des deux.
-        AXPL-Benchmarks (mesures sur des formulaires générés) est au-dessus
-        de la fenêtre, qu'elle mesure aussi."
+        "Project packages in dependency order.
+        AXPL-UI (Spec2, the AXPLFormApp window drawn by Spec-Form) and
+        AXPL-Json (JSON export) are two concrete implementations of
+        AXPLVisitor, each depending only on AXPL-Core, never on the other.
+        AXPL-Examples (ClientHopital, Etudiant) is kept apart from the
+        framework: these are demonstration business objects; the framework
+        never depends on them, it is the other way round (AXPL-Examples only
+        requires AXPL-Descriptions).
+        AXPL-Scenarios (executable reflexive scenario) uses both the framework
+        AND the examples, so it sits apart, above both.
+        AXPL-Benchmarks (measurements on generated forms) sits above the
+        window, which it measures too."
         spec
             package: 'AXPL-Descriptions' with: [ spec requires: #('SimpleRene') ];
             package: 'AXPL-Core' with: [ spec requires: #('AXPL-Descriptions') ];
@@ -61,7 +60,7 @@ BaselineOfAXPL >> baseline: spec [
             package: 'AXPL-Tests' with: [ spec requires: #('AXPL-Core' 'AXPL-UI' 'AXPL-Json' 'AXPL-Examples' 'AXPL-Scenarios' 'AXPL-Benchmarks') ];
             package: 'AXPL-SpecForm-Tests' with: [ spec requires: #('AXPL-SpecForm' 'AXPL-Examples') ].
 
-        "Un simple `load` charge #default = #core : tout le projet."
+        "A plain `load` loads #default = #core: the whole project."
         spec
             group: 'core' with: #('AXPL-SpecForm' 'AXPL-UI' 'AXPL-Json' 'AXPL-Examples' 'AXPL-Scenarios' 'AXPL-Benchmarks' 'AXPL-Tests' 'AXPL-SpecForm-Tests');
             group: 'default' with: #('core') ]

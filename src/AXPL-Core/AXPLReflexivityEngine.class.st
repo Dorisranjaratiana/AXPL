@@ -1,52 +1,52 @@
 "
-Moteur de réflexivité Ψ d'AXPL : le formulaire peut s'observer et se
-modifier lui-même pendant que l'application tourne, sans recompiler ni
-redémarrer. Il agit sur le metaContainer (les descriptions SimpleRene du
-formulaire), jamais sur le code de la classe métier. Une instance par
-formulaire, créée par AXPLFramework (framework psiEngine).
+AXPL's Ψ reflexivity engine: the form can observe itself and modify itself
+while the application is running, without recompiling or restarting. It acts
+on the metaContainer (the SimpleRene descriptions of the form), never on the
+code of the business class. One instance per form, created by AXPLFramework
+(framework psiEngine).
 
-API, en trois familles (catégories de méthodes du même nom) :
+API, in three families (method categories of the same name):
 
-INTROSPECTION ③ — lire le méta-modèle
-  fields, labels                       les champs du formulaire
-  readDescription: aLabel              la description SimpleRene d'un champ (ou nil)
-  descriptionWithId: anId              la même, par son identifiant fixe #axplId
-  levelOf: / typeOf: aLabel            son niveau, sa classe de description
-  explanationOf: aLabel forLevel: aLvl son explication ② à ce niveau
-  psiCreatedLabels                     les champs créés à l'exécution par Ψ
+INTROSPECTION ③: reading the meta-model
+  fields, labels                       the fields of the form
+  readDescription: aLabel              the SimpleRene description of a field (or nil)
+  descriptionWithId: anId              the same, by its fixed identifier #axplId
+  levelOf: / typeOf: aLabel            its level, its description class
+  explanationOf: aLabel forLevel: aLvl its explanation ② at this level
+  psiCreatedLabels                     the fields created at run time by Ψ
 
-INTERCESSION ④⑤⑥⑨ — modifier le méta-modèle à l'exécution
-  createField:type:level:explanation:                  ⑥ nouveau champ (Texte, Nombre, Booléen, Date…)
-  createSelectionField:options:level:explanation:      ⑥ nouveau champ à choix
-  removeField:                                         ⑥ retirer un champ
-  relabelDescription:to:                               ④ renommer (les explications sont gardées)
-  setLevel:ofDescription:                              ⑨ changer le niveau qui voit le champ
-  setRequired:ofDescription:                           rendre un champ obligatoire ou facultatif
-  setOptions:ofDescription:                            changer les options d'un champ à choix
-  moveUp: / moveDown: aLabel                           ⑬ réordonner : monter ou descendre d'une place
-  hide: / show: aLabel                                 ⑭ masquer un champ facultatif, puis le réafficher
-  updateExplanation:forLevel:with: / updateExplanation:with:   ⑤② changer l'explication
-Garanties : niveau inconnu refusé, label en double refusé, champ inconnu
-sans effet ; un champ obligatoire n'est jamais caché aux niveaux
-inférieurs (AXPLRefusal, avec la raison) ; un champ créé n'a pas de
-variable d'instance, sa valeur vit dans le dictionnaire #properties de
-l'objet (SRPluggableAccessor).
+INTERCESSION ④⑤⑥⑨: modifying the meta-model at run time
+  createField:type:level:explanation:                  ⑥ new field (Text, Number, Boolean, Date…)
+  createSelectionField:options:level:explanation:      ⑥ new choice field
+  removeField:                                         ⑥ remove a field
+  relabelDescription:to:                               ④ rename (explanations are kept)
+  setLevel:ofDescription:                              ⑨ change the level that sees the field
+  setRequired:ofDescription:                           make a field required or optional
+  setOptions:ofDescription:                            change the options of a choice field
+  moveUp: / moveDown: aLabel                           ⑬ reorder: move up or down one place
+  hide: / show: aLabel                                 ⑭ hide an optional field, then show it again
+  updateExplanation:forLevel:with: / updateExplanation:with:   ⑤② change the explanation
+Guarantees: an unknown level is refused, a duplicate label is refused, an
+unknown field has no effect; a required field is never hidden from the lower
+levels (AXPLRefusal, with the reason); a created field has no instance
+variable, its value lives in the object's #properties dictionary
+(SRPluggableAccessor).
 
-HISTOIRE [t] ↶ 💾 — garder la trace, annuler, rejouer
-Une seule source : la liste des événements (events). Chaque modification
-y est un Dictionary de données pures : #op, #seq (son numéro), #id (le
-champ, par son #axplId), #label, #old et #new (ancienne et nouvelle
-valeur), #at (DateAndTime) et #author. Une annulation est un événement
-#undo qui désigne le #seq qu'elle défait. Tout le reste en est calculé :
-  traceLog                             date → texte court de chaque événement
-  sentenceFor: anEvent                 la phrase d'un événement (« renommé de X en Y le … »)
-  historyOf: anId                      les modifications encore actives d'un champ, dans l'ordre
-  canUndo, lastUndoableChange, undoLast   annuler, de la plus récente à la plus ancienne
-  changes, replayChanges:              les modifications actives, pour leur rejeu
-  events, restoreEvents:               toute l'histoire, pour la sauvegarde (format 2)
-  restoreChanges:legacyTrace:          relit une sauvegarde au format 1
+HISTORY [t] ↶ 💾: keeping the trace, undoing, replaying
+A single source: the list of events (events). Each modification there is a
+Dictionary of plain data: #op, #seq (its number), #id (the field, by its
+#axplId), #label, #old and #new (old and new value), #at (DateAndTime) and
+#author. An undo is an #undo event pointing to the #seq it reverts.
+Everything else is calculated from it:
+  traceLog                             date → short text of each event
+  sentenceFor: anEvent                 the sentence of an event (« renommé de X en Y le … »)
+  historyOf: anId                      the modifications of a field still in force, in order
+  canUndo, lastUndoableChange, undoLast   undo, from the most recent to the oldest
+  changes, replayChanges:              the modifications in force, to replay them
+  events, restoreEvents:               the whole history, for saving (format 2)
+  restoreChanges:legacyTrace:          reads back a format 1 save
 
-Scénario complet : AXPLReflexiveScenario (package AXPL-Scenarios).
+Full scenario: AXPLReflexiveScenario (package AXPL-Scenarios).
 "
 Class {
 	#name : 'AXPLReflexivityEngine',
@@ -67,9 +67,9 @@ Class {
 
 { #category : 'formatting' }
 AXPLReflexivityEngine class >> formatDate: aDateAndTimeOrNil [
-	"⑤ La seule façon d'écrire une date dans les phrases : « le 14/03/2027
-	à 09:05 ». Une modification relue d'une sauvegarde au format 1 n'a pas
-	de date : on le dit plutôt que d'en inventer une."
+	"⑤ The only way to write a date in the sentences: « le 14/03/2027 à 09:05 ».
+	A modification read back from a format 1 save has no date: we say so
+	rather than invent one."
 	aDateAndTimeOrNil ifNil: [ ^ 'à une date inconnue' ].
 	^ String streamContents: [ :s |
 		s nextPutAll: 'le '.
@@ -84,15 +84,15 @@ AXPLReflexivityEngine class >> formatDate: aDateAndTimeOrNil [
 
 { #category : 'formatting' }
 AXPLReflexivityEngine class >> levelName: aLevel [
-	"Simple, Base, Expert… tel que l'utilisateur le lit."
+	"Simple, Base, Expert… as the user reads it."
 	^ aLevel ifNil: [ '?' ] ifNotNil: [ aLevel asString capitalized ]
 ]
 
 { #category : 'private' }
 AXPLReflexivityEngine >> accessorFor: aKey [
-    "Lit/écrit dans le dictionnaire #properties de l'objet cible plutôt que
-    dans une variable d'instance figée — c'est ce qui permet à Ψ de créer
-    un champ que la classe métier n'a jamais déclaré."
+    "Reads/writes in the #properties dictionary of the target object rather than
+    in a fixed instance variable: this is what lets Ψ create a field that the
+    business class never declared."
     ^ SRPluggableAccessor
         read: [ :model | model properties at: aKey ifAbsent: [ nil ] ]
         write: [ :model :value | model properties at: aKey put: value ]
@@ -100,10 +100,10 @@ AXPLReflexivityEngine >> accessorFor: aKey [
 
 { #category : 'private' }
 AXPLReflexivityEngine >> accessorKeyFor: aLabel [
-    "Dérive une clé stable pour #properties à partir d'un label libre.
-    Le compteur garantit l'unicité même si deux champs créés dans la même
-    session partagent le même label. Au rejeu, la clé d'origine, gardée
-    dans l'événement (#id), est reprise telle quelle."
+    "Derives a stable key for #properties from a free label. The counter
+    guarantees uniqueness even if two fields created in the same session share
+    the same label. On replay, the original key, kept in the event (#id), is
+    reused as is."
     | cleaned |
     (replaying ifNotNil: [ :saved | saved at: #id ifAbsent: [ nil ] ]) ifNotNil: [ :savedKey |
         self noteKeyInUse: savedKey.
@@ -117,7 +117,7 @@ AXPLReflexivityEngine >> accessorKeyFor: aLabel [
 
 { #category : 'private' }
 AXPLReflexivityEngine >> noteKeyInUse: aKey [
-    "Une clé rejouée (note3) : les prochains champs créés iront au-delà."
+    "A replayed key (note3): the next fields created will go beyond it."
     | key index |
     key := aKey asString.
     index := key size.
@@ -128,19 +128,19 @@ AXPLReflexivityEngine >> noteKeyInUse: aKey [
 
 { #category : 'private' }
 AXPLReflexivityEngine >> assertLabelAvailable: aLabel [
-    "readDescription: fait un detect: qui ne renvoie que le PREMIER champ
-    trouvé — un doublon de label rendrait le second champ inaccessible à
-    relabelDescription:/removeField:. On refuse la création plutôt que de
-    laisser ce piège silencieux se produire."
+    "readDescription: does a detect: that only returns the FIRST field found; a
+    duplicate label would make the second field unreachable for
+    relabelDescription:/removeField:. We refuse the creation rather than let
+    this silent trap happen."
     (self readDescription: aLabel) ifNotNil: [
         Error signal: 'Un champ "' , aLabel , '" existe déjà.' ]
 ]
 
 { #category : 'private' }
 AXPLReflexivityEngine >> assertValidLevel: aLevel [
-    "Un niveau inconnu (#inconnu, faute de frappe, chaîne reçue du web...)
-    rendrait le champ invisible à tous les niveaux sauf #expert, sans
-    aucune erreur : on refuse plutôt que de le cacher silencieusement."
+    "An unknown level (#inconnu, a typo, a string received from the web...) would
+    make the field invisible at every level except #expert, with no error: we
+    refuse rather than hide it silently."
     (AXPLFormBuilder levels includes: aLevel) ifFalse: [
         Error signal: 'Niveau invalide : ' , aLevel printString ,
             ' (attendu l''un de ' , AXPLFormBuilder levels printString , ')' ]
@@ -148,7 +148,7 @@ AXPLReflexivityEngine >> assertValidLevel: aLevel [
 
 { #category : 'rules' }
 AXPLReflexivityEngine >> levelsBelow: aLevel [
-    "Les niveaux qui ne voient pas un champ placé à aLevel."
+    "The levels that do not see a field placed at aLevel."
     | levels index |
     levels := AXPLFormBuilder levels.
     index := levels indexOf: aLevel.
@@ -167,9 +167,9 @@ AXPLReflexivityEngine >> namesOfLevels: aCollection [
 
 { #category : 'rules' }
 AXPLReflexivityEngine >> refusalToMove: aDescription to: aLevel [
-    "⑧ La raison pour laquelle ce changement de niveau est refusé, ou nil.
-    Un champ obligatoire caché à un niveau empêcherait ce niveau
-    d'enregistrer : il doit rester visible au niveau le plus bas."
+    "⑧ The reason why this level change is refused, or nil. A required field
+    hidden at a level would prevent that level from saving: it must stay
+    visible at the lowest level."
     | below |
     aDescription isRequired ifFalse: [ ^ nil ].
     below := self levelsBelow: aLevel.
@@ -184,8 +184,8 @@ AXPLReflexivityEngine >> refusalToMove: aDescription to: aLevel [
 
 { #category : 'rules' }
 AXPLReflexivityEngine >> refusalToRequire: aDescription [
-    "⑧ La raison pour laquelle on ne peut pas rendre ce champ obligatoire,
-    ou nil : un niveau qui ne le voit pas ne pourrait plus enregistrer."
+    "⑧ The reason why this field cannot be made required, or nil: a level that
+    does not see it could no longer save."
     | level below |
     aDescription isHiddenByPsi ifTrue: [
         ^ 'Impossible de rendre « ' , aDescription label , ' » obligatoire : il est masqué, et on ne pourrait plus '
@@ -204,15 +204,15 @@ AXPLReflexivityEngine >> refusalToRequire: aDescription [
 
 { #category : 'intercession' }
 AXPLReflexivityEngine >> createField: aLabel type: aDescriptionClass level: aLevel [
-    "⑥ Crée un nouveau champ (String/Number/Boolean/Date) à l'exécution."
+    "⑥ Creates a new field (String/Number/Boolean/Date) at run time."
     ^ self createField: aLabel type: aDescriptionClass level: aLevel explanation: nil
 ]
 
 { #category : 'intercession' }
 AXPLReflexivityEngine >> createField: aLabel type: aDescriptionClass level: aLevel explanation: aTextOrNil [
-    "⑥② Crée un nouveau champ (String/Number/Boolean/Date) à l'exécution,
-    avec son explication dès la naissance : un champ créé par Ψ ne doit
-    pas être le seul du formulaire à rester sans aide pour l'utilisateur."
+    "⑥② Creates a new field (String/Number/Boolean/Date) at run time, with its
+    explanation from the start: a field created by Ψ must not be the only one
+    of the form left without help for the user."
     | desc |
     self assertValidLevel: aLevel.
     self assertLabelAvailable: aLabel.
@@ -222,14 +222,14 @@ AXPLReflexivityEngine >> createField: aLabel type: aDescriptionClass level: aLev
 
 { #category : 'intercession' }
 AXPLReflexivityEngine >> createSelectionField: aLabel options: aCollection level: aLevel [
-    "⑥ Crée un nouveau champ à choix (SRSingleOptionDescription) à l'exécution."
+    "⑥ Creates a new choice field (SRSingleOptionDescription) at run time."
     ^ self createSelectionField: aLabel options: aCollection level: aLevel explanation: nil
 ]
 
 { #category : 'intercession' }
 AXPLReflexivityEngine >> createSelectionField: aLabel options: aCollection level: aLevel explanation: aTextOrNil [
-    "⑥② Crée un nouveau champ à choix (SRSingleOptionDescription) à
-    l'exécution, avec son explication."
+    "⑥② Creates a new choice field (SRSingleOptionDescription) at run time, with
+    its explanation."
     | desc |
     self assertValidLevel: aLevel.
     self assertLabelAvailable: aLabel.
@@ -239,9 +239,9 @@ AXPLReflexivityEngine >> createSelectionField: aLabel options: aCollection level
 
 { #category : 'private' }
 AXPLReflexivityEngine >> register: aDescription labelled: aLabel level: aLevel explanation: aTextOrNil [
-    "Partie commune aux créations ⑥ : accessor vers #properties, identifiant
-    fixe (la même clé), niveau, position en fin de formulaire, explication ②
-    éventuelle, trace [t]."
+    "Common part of the creations ⑥: accessor to #properties, fixed identifier
+    (the same key), level, position at the end of the form, optional
+    explanation ②, trace [t]."
     | key |
     key := self accessorKeyFor: aLabel.
     aDescription
@@ -279,7 +279,7 @@ AXPLReflexivityEngine >> initialize [
 
 { #category : 'private' }
 AXPLReflexivityEngine >> nextPriority [
-    "Place un nouveau champ après tous les champs existants."
+    "Places a new field after all the existing fields."
     ^ (metaContainer children
         ifEmpty: [ 0 ]
         ifNotEmpty: [ :children | (children collect: [ :d | d priority ]) max ]) + 10
@@ -287,13 +287,13 @@ AXPLReflexivityEngine >> nextPriority [
 
 { #category : 'intercession' }
 AXPLReflexivityEngine >> removeField: aLabel [
-    "⑥ Retire un champ entier du metaContainer à l'exécution."
+    "⑥ Removes a whole field from the metaContainer at run time."
     | desc |
     desc := self readDescription: aLabel.
     desc ifNotNil: [
         metaContainer remove: desc.
-        "Remis dans le container trié par priorité, le champ retrouve sa
-        place, son accessor (donc sa valeur) et ses explications."
+        "Put back into the container sorted by priority, the field gets back its
+        place, its accessor (hence its value) and its explanations."
         self
             record: (self newChange: #remove of: desc old: aLabel new: nil with: #())
             undo: [ metaContainer add: desc ] ].
@@ -301,7 +301,7 @@ AXPLReflexivityEngine >> removeField: aLabel [
 
 { #category : 'accessing' }
 AXPLReflexivityEngine >> metaContainer: aContainer [
-    "Chaque champ reçoit son identifiant fixe #axplId, s'il ne l'a pas déjà."
+    "Each field receives its fixed identifier #axplId, if it does not have one yet."
     metaContainer := aContainer.
     metaContainer children do: [ :desc |
         desc axplId ifNil: [ desc axplId: (self declaredIdOf: desc) ] ]
@@ -309,9 +309,9 @@ AXPLReflexivityEngine >> metaContainer: aContainer [
 
 { #category : 'private' }
 AXPLReflexivityEngine >> declaredIdOf: aDescription [
-    "② L'identifiant d'un champ déclaré dans descriptionForAXPL : le
-    sélecteur de son accessor (#nom, #allergies…), qui ne change pas quand
-    Ψ renomme le champ. À défaut, son label au moment de la déclaration."
+    "② The identifier of a field declared in descriptionForAXPL: the selector of
+    its accessor (#nom, #allergies…), which does not change when Ψ renames the
+    field. Failing that, its label at declaration time."
     | accessor |
     accessor := aDescription accessor.
     ((accessor isKindOf: SRSelectorAccessor) and: [ accessor readSelector notNil ])
@@ -328,7 +328,7 @@ AXPLReflexivityEngine >> readDescription: aLabel [
 
 { #category : 'introspection' }
 AXPLReflexivityEngine >> descriptionWithId: anId [
-    "② Le champ par son identifiant fixe, quel que soit son label actuel."
+    "② The field by its fixed identifier, whatever its current label."
     anId ifNil: [ ^ nil ].
     ^ metaContainer children
         detect: [ :d | d axplId = anId asSymbol ]
@@ -337,9 +337,9 @@ AXPLReflexivityEngine >> descriptionWithId: anId [
 
 { #category : 'intercession' }
 AXPLReflexivityEngine >> relabelDescription: oldLabel to: newLabel [
-    "④ Ne touche QU'AU label : les explications graduées par niveau (②)
-    décrivent toujours le même champ et doivent survivre au renommage.
-    L'identifiant #axplId ne change pas : l'histoire suit le champ."
+    "④ Touches ONLY the label: the explanations graded by level (②) still describe
+    the same field and must survive the renaming. The identifier #axplId does
+    not change: the history follows the field."
     | desc |
     desc := self readDescription: oldLabel.
     desc ifNil: [ ^ self ].
@@ -355,8 +355,8 @@ AXPLReflexivityEngine >> relabelDescription: oldLabel to: newLabel [
 
 { #category : 'intercession' }
 AXPLReflexivityEngine >> setLevel: aNewLevel ofDescription: aLabel [
-    "⑨ Change le niveau qui voit le champ. ⑧ Refusé (AXPLRefusal, avec la
-    raison) s'il cacherait un champ obligatoire aux niveaux inférieurs."
+    "⑨ Changes the level that sees the field. ⑧ Refused (AXPLRefusal, with the
+    reason) if it would hide a required field from the lower levels."
     | desc oldLevel |
     self assertValidLevel: aNewLevel.
     desc := self readDescription: aLabel.
@@ -374,11 +374,11 @@ AXPLReflexivityEngine >> setLevel: aNewLevel ofDescription: aLabel [
 
 { #category : 'intercession' }
 AXPLReflexivityEngine >> setRequired: aBoolean ofDescription: aLabel [
-    "Rend un champ obligatoire (true) ou facultatif (false) — la règle
-    beRequired de SimpleRene, lue par la validation et par le contexte
-    AXPLRequiredOnlyContext. Champ inconnu ou déjà dans cet état : sans
-    effet ; sinon tracé, annulable et rejoué depuis une sauvegarde.
-    ⑧ Refusé (AXPLRefusal) pour un champ que le niveau le plus bas ne voit pas."
+    "Makes a field required (true) or optional (false): SimpleRene's beRequired
+    rule, read by validation and by the AXPLRequiredOnlyContext context.
+    Unknown field or already in this state: no effect; otherwise traced,
+    undoable and replayed from a save.
+    ⑧ Refused (AXPLRefusal) for a field that the lowest level does not see."
     | desc oldValue |
     desc := self readDescription: aLabel.
     desc ifNil: [ ^ self ].
@@ -394,9 +394,9 @@ AXPLReflexivityEngine >> setRequired: aBoolean ofDescription: aLabel [
 
 { #category : 'intercession' }
 AXPLReflexivityEngine >> setOptions: aCollection ofDescription: aLabel [
-    "Remplace les options d'un champ à choix (SROptionDescription de
-    SimpleRene). Refusé pour un autre type de champ ou une liste vide ;
-    champ inconnu sans effet ; tracé, annulable et rejoué."
+    "Replaces the options of a choice field (SimpleRene's SROptionDescription).
+    Refused for another type of field or an empty list; unknown field has no
+    effect; traced, undoable and replayed."
     | desc options oldOptions |
     desc := self readDescription: aLabel.
     desc ifNil: [ ^ self ].
@@ -416,27 +416,27 @@ AXPLReflexivityEngine >> setOptions: aCollection ofDescription: aLabel [
 
 { #category : 'intercession' }
 AXPLReflexivityEngine >> moveUp: aLabel [
-    "⑬ Monte le champ d'une place dans le formulaire (avant son voisin du
-    dessus). Déjà en tête, ou champ inconnu : sans effet."
+    "⑬ Moves the field up one place in the form (before its neighbour above).
+    Already first, or unknown field: no effect."
     ^ self move: aLabel by: -1
 ]
 
 { #category : 'intercession' }
 AXPLReflexivityEngine >> moveDown: aLabel [
-    "⑬ Descend le champ d'une place (après son voisin du dessous)."
+    "⑬ Moves the field down one place (after its neighbour below)."
     ^ self move: aLabel by: 1
 ]
 
 { #category : 'testing' }
 AXPLReflexivityEngine >> canMove: aLabel by: aStep [
-    "Le champ existe et a un voisin dans cette direction."
+    "The field exists and has a neighbour in this direction."
     ^ (self neighborIndexOf: aLabel by: aStep) notNil
 ]
 
 { #category : 'private' }
 AXPLReflexivityEngine >> neighborIndexOf: aLabel by: aStep [
-    "La place du premier champ non masqué dans cette direction, ou nil : les
-    champs masqués sont enjambés, pour que le déplacement se voie."
+    "The position of the first field not hidden in this direction, or nil: hidden
+    fields are stepped over, so that the move is visible."
     | fields index |
     fields := self fields.
     index := fields indexOf: (self readDescription: aLabel).
@@ -449,9 +449,9 @@ AXPLReflexivityEngine >> neighborIndexOf: aLabel by: aStep [
 
 { #category : 'intercession' }
 AXPLReflexivityEngine >> hide: aLabel [
-    "⑭ Masque un champ à tous les niveaux, sans le retirer : sa valeur et
-    son histoire restent. Champ inconnu ou déjà masqué : sans effet.
-    ⑧ Refusé (AXPLRefusal) pour un champ obligatoire."
+    "⑭ Hides a field at every level, without removing it: its value and history
+    remain. Unknown or already hidden field: no effect.
+    ⑧ Refused (AXPLRefusal) for a required field."
     | desc |
     desc := self readDescription: aLabel.
     (desc isNil or: [ desc isHiddenByPsi ]) ifTrue: [ ^ self ].
@@ -462,7 +462,7 @@ AXPLReflexivityEngine >> hide: aLabel [
 
 { #category : 'intercession' }
 AXPLReflexivityEngine >> show: aLabel [
-    "⑭ Réaffiche un champ masqué. Champ inconnu ou visible : sans effet."
+    "⑭ Shows a hidden field again. Unknown or visible field: no effect."
     | desc |
     desc := self readDescription: aLabel.
     (desc isNil or: [ desc isHiddenByPsi not ]) ifTrue: [ ^ self ].
@@ -485,13 +485,13 @@ AXPLReflexivityEngine >> refusalToHide: aDescription [
 
 { #category : 'introspection' }
 AXPLReflexivityEngine >> hiddenLabels [
-    "Les champs masqués à la demande, dans l'ordre du formulaire."
+    "The fields hidden on request, in form order."
     ^ (self fields select: [ :each | each isHiddenByPsi ]) collect: [ :each | each label ]
 ]
 
 { #category : 'history' }
 AXPLReflexivityEngine >> hiddenByPsiSinceText: aDescription [
-    "⑭ Pour un champ masqué à la demande : depuis quand et par qui, ou nil."
+    "⑭ For a field hidden on request: since when and by whom, or nil."
     | event |
     event := self lastActiveEventOf: aDescription ops: #( #hide ).
     event ifNil: [ ^ nil ].
@@ -500,12 +500,12 @@ AXPLReflexivityEngine >> hiddenByPsiSinceText: aDescription [
 
 { #category : 'private' }
 AXPLReflexivityEngine >> move: aLabel by: aStep [
-    "Échange la place du champ avec celle de son voisin. L'ordre d'affichage
-    est la priority des descriptions (SimpleRene) : on renumérote d'abord
-    les champs de 10 en 10 dans l'ordre affiché (un champ créé par Ψ peut
-    partager sa priorité avec un autre), puis on échange les deux. Tracé,
-    annulable et rejoué comme les autres intercessions ; l'événement garde
-    l'ancienne et la nouvelle place, et le voisin."
+    "Swaps the field with its neighbour. The display order is the priority of the
+    descriptions (SimpleRene): the fields are first renumbered in steps of 10
+    in the displayed order (a field created by Ψ may share its priority with
+    another), then the two are swapped. Traced, undoable and replayed like the
+    other intercessions; the event keeps the old and new positions, and the
+    neighbour."
     | fields desc index otherIndex other oldPriorities |
     otherIndex := self neighborIndexOf: aLabel by: aStep.
     otherIndex ifNil: [ ^ self ].
@@ -529,9 +529,9 @@ AXPLReflexivityEngine >> move: aLabel by: aStep [
 
 { #category : 'private' }
 AXPLReflexivityEngine >> applyOrder: someDescriptions [
-    "Donne aux champs des priorités croissantes dans cet ordre (sauf pour
-    l'annulation, qui a déjà remis les anciennes), puis met le conteneur
-    dans cet ordre, qu'il trie par priorité (SRPriorityContainer) ou non."
+    "Gives the fields increasing priorities in this order (except for undo, which
+    has already restored the old ones), then puts the container in this order,
+    whether it sorts by priority (SRPriorityContainer) or not."
     | ordered |
     ordered := someDescriptions asArray.
     ((1 to: ordered size - 1) allSatisfy: [ :i | (ordered at: i) priority < (ordered at: i + 1) priority ])
@@ -543,10 +543,10 @@ AXPLReflexivityEngine >> applyOrder: someDescriptions [
 
 { #category : 'history' }
 AXPLReflexivityEngine >> traceLog [
-    "[t] Date → texte court de chaque événement, dans l'ordre, annulations
-    comprises. Calculé à partir des événements : il n'est plus tenu à part.
-    Les modifications relues d'un fichier au format 1 n'y figurent pas une
-    seconde fois : les lignes de leur ancienne trace y sont déjà."
+    "[t] Date → short text of each event, in order, undos included. Calculated
+    from the events: it is no longer kept separately. Modifications read back
+    from a format 1 file do not appear a second time: the lines of their old
+    trace are already there."
     ^ ((events reject: [ :each | each at: #fromV1 ifAbsent: [ false ] ])
         collect: [ :each | Association key: (each at: #at ifAbsent: [ nil ]) value: (self titleOf: each) ])
             asOrderedCollection
@@ -554,7 +554,7 @@ AXPLReflexivityEngine >> traceLog [
 
 { #category : 'history' }
 AXPLReflexivityEngine >> traceText [
-    "[t] La trace complète en phrases, une ligne par événement, avec son auteur."
+    "[t] The complete trace in sentences, one line per event, with its author."
     ^ String streamContents: [ :s |
         (events reject: [ :each | each at: #fromV1 ifAbsent: [ false ] ]) do: [ :each |
             s nextPutAll: (self titleOf: each); nextPutAll: ' — '; nextPutAll: (self sentenceFor: each).
@@ -564,21 +564,21 @@ AXPLReflexivityEngine >> traceText [
 
 { #category : 'history' }
 AXPLReflexivityEngine >> events [
-    "💾 Toute l'histoire, annulées et annulations comprises, en données pures."
+    "💾 The whole history, undone events and undos included, as plain data."
     ^ (events collect: [ :each | each copy ]) asArray
 ]
 
 { #category : 'history' }
 AXPLReflexivityEngine >> activeEvents [
-    "Les modifications encore en vigueur, de la plus ancienne à la plus récente."
+    "The modifications still in force, from the oldest to the most recent."
     ^ undoLog collect: [ :each | each first ]
 ]
 
 { #category : 'history' }
 AXPLReflexivityEngine >> historyOf: anId [
-    "④ Les modifications encore actives du champ (par son #axplId), dans
-    l'ordre : une modification annulée n'y est plus, un renommage ne fait
-    pas perdre la suite."
+    "④ The modifications of the field (by its #axplId) still in force, in order:
+    an undone modification is no longer there, a renaming does not lose what
+    follows."
     | id |
     id := anId ifNotNil: [ anId asSymbol ].
     ^ (self activeEvents select: [ :each | (each at: #id ifAbsent: [ nil ]) = id ]) asArray
@@ -586,8 +586,8 @@ AXPLReflexivityEngine >> historyOf: anId [
 
 { #category : 'history' }
 AXPLReflexivityEngine >> lastLabelOfId: anId [
-    "Le dernier label connu d'un champ, même retiré du formulaire : celui
-    de sa dernière modification, sinon son identifiant."
+    "The last known label of a field, even one removed from the form: that of its
+    last modification, otherwise its identifier."
     | id |
     id := anId asSymbol.
     (self descriptionWithId: id) ifNotNil: [ :desc | ^ desc label ].
@@ -605,13 +605,13 @@ AXPLReflexivityEngine >> historyOfDescription: aDescription [
 
 { #category : 'history' }
 AXPLReflexivityEngine >> historySentencesOf: aDescription [
-    "⑥ L'histoire du champ en phrases, une par modification encore active."
+    "⑥ The history of the field in sentences, one per modification still in force."
     ^ (self historyOfDescription: aDescription) collect: [ :each | self sentenceFor: each ]
 ]
 
 { #category : 'history' }
 AXPLReflexivityEngine >> lastActiveEventOf: aDescription ops: aCollectionOfOps [
-    "La plus récente modification encore active de ce champ parmi ces opérations, ou nil."
+    "The most recent modification of this field still in force among these operations, or nil."
     ^ (self historyOfDescription: aDescription) reverse
         detect: [ :each | aCollectionOfOps includes: (each at: #op) ]
         ifNone: [ nil ]
@@ -619,9 +619,9 @@ AXPLReflexivityEngine >> lastActiveEventOf: aDescription ops: aCollectionOfOps [
 
 { #category : 'history' }
 AXPLReflexivityEngine >> hiddenSinceText: aDescription atLevel: aLevel [
-    "⑦ Pourquoi la trace dit que ce champ est masqué à ce niveau, ou nil
-    s'il est caché depuis sa déclaration. Ex. : « masqué depuis le 14/03/2027
-    à 09:05 car son niveau est passé de Simple à Expert »."
+    "⑦ Why the trace says this field is hidden at this level, or nil if it has
+    been hidden since its declaration. E.g. « masqué depuis le 14/03/2027 à
+    09:05 car son niveau est passé de Simple à Expert »."
     | event |
     event := self lastActiveEventOf: aDescription ops: #( #level #create ).
     event ifNil: [ ^ nil ].
@@ -636,7 +636,7 @@ AXPLReflexivityEngine >> hiddenSinceText: aDescription atLevel: aLevel [
 
 { #category : 'history' }
 AXPLReflexivityEngine >> optionalSinceText: aDescription [
-    "⑦ Pour un champ masqué parce que facultatif : depuis quand il l'est, ou nil."
+    "⑦ For a field hidden because it is optional: since when it has been, or nil."
     | event |
     event := self lastActiveEventOf: aDescription ops: #( #required ).
     (event isNil or: [ (event at: #new) ]) ifTrue: [ ^ nil ].
@@ -645,7 +645,7 @@ AXPLReflexivityEngine >> optionalSinceText: aDescription [
 
 { #category : 'templates' }
 AXPLReflexivityEngine >> sinceOf: anEvent [
-    "« depuis le 14/03/2027 à 09:05 », ou « depuis une date inconnue »."
+    "« depuis le 14/03/2027 à 09:05 », or « depuis une date inconnue »."
     ^ (anEvent at: #at ifAbsent: [ nil ])
         ifNil: [ 'depuis une date inconnue' ]
         ifNotNil: [ :at | 'depuis ' , (self class formatDate: at) ]
@@ -658,9 +658,9 @@ AXPLReflexivityEngine >> whenOf: anEvent [
 
 { #category : 'templates' }
 AXPLReflexivityEngine >> sentenceFor: anEvent [
-    "⑤ Un gabarit de phrase par opération, avec la date toujours écrite de
-    la même façon (formatDate:). La phrase ne dépend que de l'événement :
-    la même trace donne le même texte, avant et après un rechargement."
+    "⑤ One sentence template per operation, with the date always written the same
+    way (formatDate:). The sentence depends only on the event: the same trace
+    gives the same text, before and after a reload."
     | op when |
     op := anEvent at: #op.
     when := self whenOf: anEvent.
@@ -702,7 +702,7 @@ AXPLReflexivityEngine >> optionsText: aCollectionOrNil [
 
 { #category : 'templates' }
 AXPLReflexivityEngine >> titleOf: anEvent [
-    "[t] Le texte court d'un événement, celui de la trace et du menu Annuler."
+    "[t] The short text of an event, as shown in the trace and the Undo menu."
     | op label |
     op := anEvent at: #op.
     label := anEvent at: #label ifAbsent: [ '' ].
@@ -735,10 +735,10 @@ AXPLReflexivityEngine >> titleOfSeq: aSeq [
 
 { #category : 'intercession' }
 AXPLReflexivityEngine >> updateExplanation: aLabel forLevel: aLevel with: aText [
-    "⑤② Change l'explication d'un champ pour UN niveau (décorateur
-    AXPLExplanation, dans les propriétés de la description) ; celles des
-    autres niveaux, et l'aide commune, sont conservées. Comme les autres intercessions :
-    niveau inconnu refusé, champ inconnu sans effet, changement tracé."
+    "⑤② Changes the explanation of a field for ONE level (AXPLExplanation
+    decorator, in the description's properties); those of the other levels,
+    and the common help, are kept. Like the other intercessions: unknown level
+    refused, unknown field has no effect, change traced."
     | desc |
     self assertValidLevel: aLevel.
     desc := self readDescription: aLabel.
@@ -753,7 +753,7 @@ AXPLReflexivityEngine >> updateExplanation: aLabel forLevel: aLevel with: aText 
 
 { #category : 'intercession' }
 AXPLReflexivityEngine >> updateExplanation: aLabel with: aText [
-    "⑤② Donne à un champ la même explication à tous les niveaux."
+    "⑤② Gives a field the same explanation at every level."
     | desc |
     desc := self readDescription: aLabel.
     desc ifNil: [ ^ self ].
@@ -767,9 +767,9 @@ AXPLReflexivityEngine >> updateExplanation: aLabel with: aText [
 
 { #category : 'private' }
 AXPLReflexivityEngine >> changeExplanationOf: aDescription by: aBlock as: aChange [
-    "Le décorateur d'explication est modifié EN PLACE : on en garde une
-    copie (ou nil s'il n'y en avait pas) pour le remettre tel quel. Le
-    #comment de SimpleRene n'est jamais touché."
+    "The explanation decorator is modified IN PLACE: a copy is kept (or nil if
+    there was none) to put it back as it was. SimpleRene's #comment is never
+    touched."
     | oldExplanation |
     oldExplanation := aDescription axplExplanation copy.
     aBlock value.
@@ -778,9 +778,9 @@ AXPLReflexivityEngine >> changeExplanationOf: aDescription by: aBlock as: aChang
 
 { #category : 'private' }
 AXPLReflexivityEngine >> newChange: anOp of: aDescription old: anOldValue new: aNewValue with: someAssociations [
-    "① Une modification en données : l'opération, le champ (son identifiant
-    fixe et son label du moment), l'ancienne et la nouvelle valeur, plus ce
-    qu'il faut pour la rejouer. record:undo: y ajoute la date et l'auteur."
+    "① A modification as data: the operation, the field (its fixed identifier and
+    its label at that moment), the old and new value, plus what is needed to
+    replay it. record:undo: adds the date and the author."
     | change |
     change := Dictionary new.
     change
@@ -795,9 +795,9 @@ AXPLReflexivityEngine >> newChange: anOp of: aDescription old: anOldValue new: a
 
 { #category : 'private' }
 AXPLReflexivityEngine >> record: aChange undo: anUndoBlock [
-    "[t] + ↶ + 💾 : toute intercession passe par ici. La modification reçoit
-    son numéro, sa date et son auteur, entre dans la liste des événements
-    (la seule source de la trace) et devient annulable."
+    "[t] + ↶ + 💾: every intercession goes through here. The modification receives
+    its number, date and author, enters the list of events (the only source of
+    the trace) and becomes undoable."
     self stamp: aChange.
     events add: aChange.
     undoLog add: { aChange. anUndoBlock }.
@@ -806,7 +806,7 @@ AXPLReflexivityEngine >> record: aChange undo: anUndoBlock [
 
 { #category : 'private' }
 AXPLReflexivityEngine >> stamp: anEvent [
-    "Au rejeu, l'événement garde le numéro, la date et l'auteur d'origine."
+    "On replay, the event keeps its original number, date and author."
     | seq |
     replaying
         ifNil: [
@@ -827,8 +827,8 @@ AXPLReflexivityEngine >> stamp: anEvent [
 
 { #category : 'accessing' }
 AXPLReflexivityEngine >> author [
-    "① L'auteur des modifications : celui donné par author:, sinon le nom
-    d'auteur de l'image Pharo, sinon « inconnu »."
+    "① The author of the modifications: the one given by author:, otherwise the
+    Pharo image's author name, otherwise « inconnu »."
     author ifNotNil: [ ^ author ].
     ^ [ (Smalltalk at: #Author) uniqueInstance fullNamePrimitive ifEmpty: [ 'inconnu' ] ]
         on: Error
@@ -842,7 +842,7 @@ AXPLReflexivityEngine >> author: aString [
 
 { #category : 'accessing' }
 AXPLReflexivityEngine >> clock: aBlock [
-    "Pour les tests et les démonstrations : un bloc qui rend la date à poser."
+    "For tests and demonstrations: a block answering the date to record."
     clock := aBlock
 ]
 
@@ -858,17 +858,16 @@ AXPLReflexivityEngine >> canUndo [
 
 { #category : 'history' }
 AXPLReflexivityEngine >> lastUndoableChange [
-    "Texte de l'intercession qu'undoLast annulerait (nil s'il n'y en a pas),
-    pour la montrer à l'utilisateur avant de confirmer."
+    "Text of the intercession that undoLast would undo (nil if there is none), to
+    show it to the user before confirming."
     ^ undoLog ifEmpty: [ nil ] ifNotEmpty: [ self titleOf: undoLog last first ]
 ]
 
 { #category : 'history' }
 AXPLReflexivityEngine >> undoLast [
-    "↶ Défait la dernière intercession encore active et renvoie son texte.
-    L'annulation n'est pas elle-même annulable (pas de « rétablir »), mais
-    elle entre dans les événements : la trace la montre, l'histoire du
-    champ ne montre plus la modification défaite."
+    "↶ Undoes the last intercession still in force and returns its text. The undo
+    cannot itself be undone (no ""redo""), but it enters the events: the trace
+    shows it, the field's history no longer shows the undone modification."
     | entry undone |
     undoLog ifEmpty: [ ^ Error signal: 'Aucune modification Ψ à annuler.' ].
     entry := undoLog removeLast.
@@ -885,28 +884,26 @@ AXPLReflexivityEngine >> undoLast [
 
 { #category : 'persistence' }
 AXPLReflexivityEngine >> changes [
-    "💾 Les intercessions encore actives (les annulées n'y sont plus), dans
-    l'ordre, en données pures."
+    "💾 The intercessions still in force (undone ones are no longer there), in
+    order, as plain data."
     ^ (self activeEvents collect: [ :each | each copy ]) asArray
 ]
 
 { #category : 'persistence' }
 AXPLReflexivityEngine >> replayChanges: aCollection [
-    "💾 Rejoue des intercessions sauvegardées par #changes, dans l'ordre,
-    par les mêmes méthodes publiques — mêmes vérifications (niveau connu,
-    label libre), et elles restent annulables. Chacune garde sa date et son
-    auteur d'origine."
+    "💾 Replays intercessions saved by #changes, in order, through the same public
+    methods: same checks (known level, free label), and they remain undoable.
+    Each keeps its original date and author."
     aCollection do: [ :each | self replayChange: each ]
 ]
 
 { #category : 'persistence' }
 AXPLReflexivityEngine >> restoreEvents: aCollection [
-    "💾 Format 2 : remet toute l'histoire. Les modifications encore actives
-    sont rejouées (elles retrouvent leur effet et restent annulables) ; les
-    annulées, les annulations et les lignes d'une ancienne trace sont
-    reprises telles quelles. Les événements reviennent dans le même ordre,
-    avec les mêmes numéros, dates et auteurs : la trace et les phrases
-    sont identiques à celles d'avant l'enregistrement."
+    "💾 Format 2: restores the whole history. The modifications still in force are
+    replayed (they take effect again and remain undoable); the undone ones,
+    the undos and the lines of an old trace are taken over as they are. The
+    events come back in the same order, with the same numbers, dates and
+    authors: the trace and the sentences are identical to those before saving."
     | saved undone |
     saved := aCollection collect: [ :each | each copy ].
     undone := (saved
@@ -923,11 +920,11 @@ AXPLReflexivityEngine >> restoreEvents: aCollection [
 
 { #category : 'persistence' }
 AXPLReflexivityEngine >> restoreChanges: aCollectionOfChanges legacyTrace: aCollectionOfPairs [
-    "💾 Format 1 : la trace n'était que du texte ({horodatage. texte}) et
-    les modifications n'avaient ni date ni ancienne valeur. Les lignes de
-    trace deviennent des événements #legacy, montrés tels quels ; les
-    modifications sont rejouées sur le modèle d'origine, ce qui retrouve
-    leurs anciennes valeurs, mais leur date reste inconnue."
+    "💾 Format 1: the trace was only text ({timestamp. text}) and the
+    modifications had neither date nor old value. The trace lines become
+    #legacy events, shown as they are; the modifications are replayed on the
+    original model, which recovers their old values, but their date remains
+    unknown."
     aCollectionOfPairs do: [ :pair |
         lastSeq := lastSeq + 1.
         events add: (Dictionary new
@@ -945,10 +942,10 @@ AXPLReflexivityEngine >> restoreChanges: aCollectionOfChanges legacyTrace: aColl
 
 { #category : 'persistence' }
 AXPLReflexivityEngine >> replayChange: aChange [
-    "Rejoue une modification sauvegardée. Le champ est retrouvé par son
-    identifiant fixe (#id) et non par son label, qui a pu changer depuis ;
-    un fichier au format 1, sans #id, est relu par label. Les règles ⑧ ne
-    s'appliquent pas au rejeu : un ancien dossier doit rester lisible."
+    "Replays a saved modification. The field is found by its fixed identifier
+    (#id) and not by its label, which may have changed since; a format 1 file,
+    without #id, is read by label. The ⑧ rules do not apply on replay: an old
+    record must remain readable."
     | op desc |
     op := aChange at: #op.
     op = #create ifTrue: [ ^ self replaying: aChange do: [ self replayCreation: aChange ] ].
@@ -988,8 +985,8 @@ AXPLReflexivityEngine >> replaying: aChange do: aBlock [
 
 { #category : 'persistence' }
 AXPLReflexivityEngine >> replayCreation: aChange [
-    "Le type vient d'un fichier : on n'instancie qu'une vraie classe de
-    description SimpleRene, jamais une classe quelconque nommée dedans."
+    "The type comes from a file: only a real SimpleRene description class is
+    instantiated, never an arbitrary class named in it."
     | type |
     type := Smalltalk globals at: (aChange at: #type) asSymbol ifAbsent: [ nil ].
     (type isClass and: [ type inheritsFrom: SRDescription ]) ifFalse: [
@@ -1011,13 +1008,13 @@ AXPLReflexivityEngine >> replayCreation: aChange [
 
 { #category : 'introspection' }
 AXPLReflexivityEngine >> explanationOf: aLabel forLevel: aLevel [
-    "② L'explication montrée à ce niveau, ou nil si le champ n'existe pas."
+    "② The explanation shown at this level, or nil if the field does not exist."
     ^ (self readDescription: aLabel) ifNotNil: [ :desc | desc commentFor: aLevel ]
 ]
 
 { #category : 'introspection' }
 AXPLReflexivityEngine >> fields [
-    "Les descriptions du formulaire, dans l'ordre d'affichage."
+    "The descriptions of the form, in display order."
     ^ metaContainer children asArray
 ]
 
@@ -1028,13 +1025,13 @@ AXPLReflexivityEngine >> labels [
 
 { #category : 'introspection' }
 AXPLReflexivityEngine >> levelOf: aLabel [
-    "① Le niveau à partir duquel le champ est visible, ou nil."
+    "① The level from which the field is visible, or nil."
     ^ (self readDescription: aLabel) ifNotNil: [ :desc | desc level ]
 ]
 
 { #category : 'introspection' }
 AXPLReflexivityEngine >> psiCreatedLabels [
-    "Les champs créés à l'exécution par Ψ (et non déclarés dans le code)."
+    "The fields created at run time by Ψ (and not declared in the code)."
     ^ (self fields select: [ :desc |
         desc axplExplanation notNil and: [ desc axplExplanation isPsiCreated ] ])
             collect: [ :desc | desc label ]
@@ -1042,6 +1039,6 @@ AXPLReflexivityEngine >> psiCreatedLabels [
 
 { #category : 'introspection' }
 AXPLReflexivityEngine >> typeOf: aLabel [
-    "La classe de description SimpleRene du champ, ou nil."
+    "The SimpleRene description class of the field, or nil."
     ^ (self readDescription: aLabel) ifNotNil: [ :desc | desc class ]
 ]

@@ -1,5 +1,5 @@
 "
-classe etudiant
+student class
 "
 Class {
 	#name : 'Etudiant',
@@ -28,7 +28,7 @@ Etudiant class >> descriptionForAXPL [
 	| container |
 	container := SRPriorityContainer new label: 'Dossier Académique AXPL'.
 
-	"--- NIVEAU SIMPLE : Identité et Cursus ---"
+	"--- SIMPLE LEVEL: Identity and curriculum ---"
 	container add: (SRStringDescription new
 		label: 'Nom';
 		accessor: #nom;
@@ -77,7 +77,7 @@ Etudiant class >> descriptionForAXPL [
 			at: #expert put: 'Code de nomenclature disciplinaire pour l''accréditation.';
 			yourself)).
 
-	"--- NIVEAU BASE : Suivi et Contact ---"
+	"--- BASE LEVEL: Follow-up and contact ---"
 	container add: (SRNumberDescription new
 		label: 'Moyenne';
 		accessor: #moyenne;
@@ -122,7 +122,7 @@ Etudiant class >> descriptionForAXPL [
 			at: #expert put: 'Indicateur de profil social pour les statistiques ministérielles.';
 			yourself)).
 
-	"--- NIVEAU EXPERT : Administration et Jury ---"
+	"--- EXPERT LEVEL: Administration and jury ---"
 	container add: (SRNumberDescription new
 		label: 'Montant Bourse';
 		accessor: #montantBourse;
@@ -243,7 +243,7 @@ Etudiant >> montantBourse: anObject [ montantBourse := anObject
 
 { #category : 'accessing' }
 Etudiant >> properties [
-	"Dictionnaire des champs créés dynamiquement par Ψ (⑥)."
+	"Dictionary of the fields created dynamically by Ψ (⑥)."
 	^ properties ifNil: [ properties := Dictionary new ]
 ]
 

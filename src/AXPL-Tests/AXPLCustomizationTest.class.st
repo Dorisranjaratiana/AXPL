@@ -1,14 +1,13 @@
 "
-Tests de la séparation entre la personnalisation du formulaire et le
-dossier du patient (point 12) :
-- deux fichiers : personnalisation/<Classe>.ston (modifications Ψ) et un
-  fichier par dossier (valeurs seules, par identifiant de champ) ;
-- le chargement se fait dans l'ordre : modèle du concepteur,
-  personnalisation, valeurs ;
-- la personnalisation est commune aux dossiers de la classe ;
-- les anciens dossiers (formats 1 et 2, tout en un fichier) sont repris ;
-- une personnalisation changée ailleurs n'est pas écrasée sans le dire.
-Tout se passe dans un système de fichiers en mémoire.
+Tests of the separation between the form customization and the patient record
+(point 12):
+- two files: personnalisation/<Class>.ston (Ψ modifications) and one file per
+  record (values only, by field identifier);
+- loading is done in order: designer's model, customization, values;
+- the customization is shared by the records of the class;
+- old records (formats 1 and 2, all in one file) are taken over;
+- a customization changed elsewhere is not overwritten without saying so.
+Everything happens in an in-memory file system.
 "
 Class {
 	#name : 'AXPLCustomizationTest',
@@ -40,8 +39,8 @@ AXPLCustomizationTest >> newApp [
 
 { #category : 'private' }
 AXPLCustomizationTest >> freshWindow [
-	"Une nouvelle fenêtre sur un dossier vide, comme au démarrage : le
-	formulaire neuf reçoit la personnalisation enregistrée."
+	"A new window on an empty record, as at start-up: the fresh form receives the
+	saved customization."
 	| other |
 	other := self newApp.
 	other targetObject: ClientHopital new.
@@ -51,7 +50,7 @@ AXPLCustomizationTest >> freshWindow [
 
 { #category : 'private' }
 AXPLCustomizationTest >> answering: anAnswer during: aBlock [
-	"Répond à toute question pendant aBlock ; rend les messages vus."
+	"Answers any question during aBlock; returns the messages seen."
 	| messages |
 	messages := OrderedCollection new.
 	aBlock
@@ -64,7 +63,7 @@ AXPLCustomizationTest >> answering: anAnswer during: aBlock [
 
 { #category : 'private' }
 AXPLCustomizationTest >> oldDossier: aVersion [
-	"Un dossier d'avant la séparation : modifications Ψ et valeurs ensemble."
+	"A record from before the separation: Ψ modifications and values together."
 	| framework data |
 	framework := AXPLFramework for: ClientHopital new.
 	framework psiEngine relabelDescription: 'Nom' to: 'Nom de famille'.
@@ -99,14 +98,14 @@ AXPLCustomizationTest >> testLEnregistrementEcritDeuxFichiers [
 	self assert: (personnalisation at: #events) size equals: 1.
 	self deny: (personnalisation includesKey: #values).
 	self deny: ((directory / 'personnalisation' / 'ClientHopital.ston') contents includesSubstring: 'Rakoto').
-	"La personnalisation n'est pas un dossier."
+	"The customization is not a record."
 	self assert: app dossierNames equals: #( 'patient1' )
 ]
 
 { #category : 'tests - chargement' }
 AXPLCustomizationTest >> testOnChargeLeModeleLaPersonnalisationPuisLesValeurs [
-	"La valeur d'un champ créé par Ψ ou renommé ne se lit qu'une fois la
-	personnalisation appliquée : l'ordre des couches compte."
+	"The value of a field created by Ψ or renamed can only be read once the
+	customization is applied: the order of the layers matters."
 	| note autre |
 	note := app psiEngine createField: 'Note interne' type: SRStringDescription level: #simple.
 	app psiEngine relabelDescription: 'Nom' to: 'Nom de famille'.
@@ -128,12 +127,12 @@ AXPLCustomizationTest >> testLaPersonnalisationEstCommuneAuxDossiers [
 	app psiEngine createField: 'Note interne' type: SRStringDescription level: #simple.
 	client nom: 'Rakoto'.
 	app saveDossierAs: 'patient1'.
-	"Un nouveau patient, dans une nouvelle fenêtre : même formulaire."
+	"A new patient, in a new window: same form."
 	deuxieme := self freshWindow.
 	self assert: (deuxieme psiEngine readDescription: 'Note interne') notNil.
 	deuxieme targetObject nom: 'Rabe'.
 	deuxieme saveDossierAs: 'patient2'.
-	"Le formulaire change dans le dossier 2 : le dossier 1 le voit aussi."
+	"The form changes in record 2: record 1 sees it too."
 	deuxieme psiEngine relabelDescription: 'Note interne' to: 'Remarques'.
 	deuxieme saveDossierAs: 'patient2'.
 	app openDossier: 'patient1'.
@@ -165,7 +164,7 @@ AXPLCustomizationTest >> testSansPersonnalisationLeDossierSOuvreSurLeModele [
 
 { #category : 'tests - chargement' }
 AXPLCustomizationTest >> testUneValeurSansChampEstSignalee [
-	"La personnalisation a retiré un champ depuis l'enregistrement du dossier."
+	"The customization removed a field since the record was saved."
 	| autre |
 	client telephone: '034 00 000 00'.
 	app saveDossierAs: 'patient1'.
@@ -189,8 +188,8 @@ AXPLCustomizationTest >> testUnePersonnalisationDUneAutreClasseEstRefusee [
 
 { #category : 'tests - reprise' }
 AXPLCustomizationTest >> testUnAncienDossierDevientLaPersonnalisation [
-	"Format 2, sans personnalisation enregistrée : ses modifications Ψ
-	deviennent celles du formulaire, au prochain enregistrement."
+	"Format 2, without a saved customization: its Ψ modifications become those of
+	the form, at the next save."
 	| ouvert |
 	(directory / 'ancien.ston') ensureCreateFile; writeStreamDo: [ :s | s nextPutAll: (self oldDossier: 2) ].
 	app openDossier: 'ancien'.
@@ -220,9 +219,9 @@ AXPLCustomizationTest >> testUnAncienDossierAuFormat1EstRepris [
 
 { #category : 'tests - reprise' }
 AXPLCustomizationTest >> testAvecUnePersonnalisationEnregistreeElleLEmporte [
-	"L'ancien dossier a ses propres modifications ; la personnalisation
-	enregistrée l'emporte. Ses valeurs vont aux champs de même identifiant ;
-	celle d'un champ qu'il était seul à avoir est signalée."
+	"The old record has its own modifications; the saved customization wins. Its
+	values go to the fields with the same identifier; that of a field only it
+	had is reported."
 	app psiEngine relabelDescription: 'Nom' to: 'Nom de naissance'.
 	app saveDossierAs: 'patient1'.
 	(directory / 'ancien.ston') ensureCreateFile; writeStreamDo: [ :s | s nextPutAll: (self oldDossier: 2) ].
@@ -240,17 +239,17 @@ AXPLCustomizationTest >> testUnePersonnalisationChangeeAilleursNEstPasEcraseeSan
 	| ancienne messages |
 	app saveDossierAs: 'patient1'.
 	ancienne := self freshWindow.
-	"Une autre fenêtre change le formulaire et l'enregistre."
+	"Another window changes the form and saves it."
 	app psiEngine createField: 'Note interne' type: SRStringDescription level: #simple.
 	app saveDossierAs: 'patient1'.
-	"La fenêtre ouverte plus tôt veut enregistrer : on lui demande, et
-	« non » garde la personnalisation enregistrée."
+	"The window opened earlier wants to save: it is asked, and ""no"" keeps the saved
+	customization."
 	self assert: ancienne customizationChangedElsewhere.
 	messages := self answering: false during: [ ancienne writeDossierNamed: 'patient2' ].
 	self assert: (messages first includesSubstring: 'modifiée ailleurs').
 	self deny: (directory / 'patient2.ston') exists.
 	self assert: (self freshWindow psiEngine readDescription: 'Note interne') notNil.
-	"« Oui » la remplace."
+	"""Yes"" replaces it."
 	self answering: true during: [ ancienne writeDossierNamed: 'patient2' ].
 	self assert: (directory / 'patient2.ston') exists.
 	self assert: (self freshWindow psiEngine readDescription: 'Note interne') isNil
@@ -258,8 +257,8 @@ AXPLCustomizationTest >> testUnePersonnalisationChangeeAilleursNEstPasEcraseeSan
 
 { #category : 'tests - garde' }
 AXPLCustomizationTest >> testUneSuiteDeLaPersonnalisationNestPasUnConflit [
-	"Ajouter des modifications à la personnalisation chargée n'est pas un
-	conflit : on la prolonge."
+	"Adding modifications to the loaded customization is not a conflict: it is
+	extended."
 	app psiEngine createField: 'Note interne' type: SRStringDescription level: #simple.
 	app saveDossierAs: 'patient1'.
 	app psiEngine relabelDescription: 'Note interne' to: 'Remarques'.

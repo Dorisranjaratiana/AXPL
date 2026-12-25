@@ -1,5 +1,5 @@
 "
-Fermer la fenêtre AXΨL.
+Close the AXΨL window.
 "
 Class {
 	#name : 'AXPLCloseCommand',

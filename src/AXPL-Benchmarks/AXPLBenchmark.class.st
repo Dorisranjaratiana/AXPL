@@ -1,19 +1,17 @@
 "
-Mesures du prototype (point 15). Pour des formulaires de 10, 100 et 1000
-champs :
-- génération : descriptions, façade et filtrage au niveau le plus privilégié ;
-- génération de l'interface : la fenêtre AXΨL construit ses présentateurs
-  Spec (sans les afficher à l'écran) ;
-- une modification Ψ (un renommage) ;
-- recalcul de l'explication « Pourquoi ce champ ? » depuis la trace ;
-- enregistrement (personnalisation et dossier, sur disque) et rechargement ;
-puis les mêmes mesures de taille et de temps après 1000 modifications.
+Measurements of the prototype (point 15). For forms of 10, 100 and 1000 fields:
+- generation: descriptions, facade and filtering at the most privileged level;
+- interface generation: the AXΨL window builds its Spec presenters (without
+  showing them on screen);
+- one Ψ modification (a renaming);
+- recalculation of the « Pourquoi ce champ ? » explanation from the trace;
+- saving (customization and record, on disk) and reloading;
+then the same size and time measurements after 1000 modifications.
 
-Chaque temps est la médiane de plusieurs exécutions (runs, 11 par défaut),
-après une exécution d'échauffement non comptée et un ramasse-miettes avant
-chaque mesure. Utilisation :
+Each time is the median of several runs (runs, 11 by default), after one
+uncounted warm-up run and a garbage collection before each measurement. Usage:
 
-  AXPLBenchmark new report.                        ""tout, puis le rapport""
+  AXPLBenchmark new report.                        ""everything, then the report""
   (AXPLBenchmark new sizes: #(10 100); runs: 5; yourself) report.
 "
 Class {
@@ -32,7 +30,7 @@ Class {
 
 { #category : 'instance creation' }
 AXPLBenchmark class >> measures [
-	"Les lignes du rapport : clé du résultat -> libellé."
+	"The rows of the report: result key -> heading."
 	^ {
 		#generation -> 'Génération des descriptions et filtrage (ms)'.
 		#interface -> 'Génération de l''interface Spec (ms)'.
@@ -46,7 +44,7 @@ AXPLBenchmark class >> measures [
 
 { #category : 'instance creation' }
 AXPLBenchmark class >> tracedMeasures [
-	"Les lignes mesurées après les modifications."
+	"The rows measured after the modifications."
 	^ {
 		#tracedCustomizationSize -> 'Fichier de personnalisation (Kio)'.
 		#tracedExplanation -> 'Recalcul de l''explication (ms)'.
@@ -86,7 +84,7 @@ AXPLBenchmark >> modificationCount: anInteger [
 
 { #category : 'accessing' }
 AXPLBenchmark >> directory [
-	"Où écrire les fichiers mesurés : un vrai dossier sur disque."
+	"Where to write the measured files: a real folder on disk."
 	^ directory ifNil: [ directory := FileLocator temp asFileReference / 'axpl-benchmarks' ]
 ]
 
@@ -97,8 +95,8 @@ AXPLBenchmark >> directory: aFileReference [
 
 { #category : 'accessing' }
 AXPLBenchmark >> results [
-	"Un Dictionary par taille (#fields, puis les clés de measures et
-	tracedMeasures), après run."
+	"A Dictionary per size (#fields, then the keys of measures and tracedMeasures),
+	after run."
 	^ results ifNil: [ #() ]
 ]
 
@@ -144,7 +142,8 @@ AXPLBenchmark >> frameworkFor: aFormClass [
 
 { #category : 'private' }
 AXPLBenchmark >> frameworkWithShortHistory: aFormClass [
-	"Un formulaire dont un champ a une courte histoire ; rend la façade et ce champ."
+	"A form with one field that has a short history; answers the facade and this
+	field."
 	| framework engine field |
 	framework := self frameworkFor: aFormClass.
 	engine := framework psiEngine.
@@ -167,7 +166,7 @@ AXPLBenchmark >> explanationTimeOf: aFramework field: aDescription [
 
 { #category : 'private' }
 AXPLBenchmark >> measureFilesOf: aFramework into: aResult keys: someKeys [
-	"Temps d'enregistrement et de rechargement, et tailles des deux fichiers."
+	"Saving and reloading times, and sizes of the two files."
 	| dossier customization |
 	dossier := self directory / 'dossier.ston'.
 	customization := self directory / 'personnalisation.ston'.
@@ -186,8 +185,8 @@ AXPLBenchmark >> measureFilesOf: aFramework into: aResult keys: someKeys [
 
 { #category : 'modifications' }
 AXPLBenchmark >> applyModifications: aCount to: aFramework [
-	"aCount modifications Ψ variées et toujours acceptées, les mêmes à chaque
-	exécution : chacune ajoute exactement un événement à la trace."
+	"aCount varied Ψ modifications, always accepted, the same at each run: each adds
+	exactly one event to the trace."
 	| engine fields |
 	engine := aFramework psiEngine.
 	fields := engine fields.
@@ -221,8 +220,8 @@ AXPLBenchmark >> modify: aDescription with: anEngine step: anIndex [
 
 { #category : 'measuring' }
 AXPLBenchmark >> medianTimeOf: aBlock preparedBy: aSetupBlock [
-	"La médiane, en millisecondes, de aBlock appliqué à ce que rend
-	aSetupBlock (non mesuré), après un échauffement."
+	"The median, in milliseconds, of aBlock applied to what aSetupBlock answers (not
+	measured), after a warm-up."
 	| times |
 	aBlock value: aSetupBlock value.
 	times := (1 to: self runs) collect: [ :run |
@@ -247,7 +246,7 @@ AXPLBenchmark >> median: aCollection [
 
 { #category : 'reporting' }
 AXPLBenchmark >> report [
-	"Le rapport en Markdown (lance les mesures si ce n'est pas fait)."
+	"The report in Markdown (runs the measurements if not done yet)."
 	results ifNil: [ self run ].
 	^ String streamContents: [ :s |
 		s nextPutAll: '# Mesures AXPL'; lf; lf.
@@ -277,7 +276,7 @@ AXPLBenchmark >> writeTable: someMeasures on: aStream [
 
 { #category : 'reporting' }
 AXPLBenchmark >> format: aNumber [
-	"Toujours la même écriture : 3 décimales sous 1, 1 au-delà de 100."
+	"Always written the same way: 3 decimals under 1, 1 above 100."
 	aNumber < 1 ifTrue: [ ^ aNumber printShowingDecimalPlaces: 3 ].
 	aNumber < 100 ifTrue: [ ^ aNumber printShowingDecimalPlaces: 2 ].
 	^ aNumber printShowingDecimalPlaces: 1

@@ -2,9 +2,9 @@ Extension { #name : 'SRSymbolDescription' }
 
 { #category : '*AXPL-Descriptions' }
 SRSymbolDescription >> acceptAXPLVisitor: aVisitor [
-	"Hériterait sinon du dispatch de SRStringDescription : un champ texte
-	dont la saisie (une String) serait toujours refusée par la validation
-	de type (Symbol) — donc jamais enregistrée, sans erreur visible. On
-	préfère un refus explicite à un champ qui ne marche pas."
+	"It would otherwise inherit the dispatch of SRStringDescription: a text
+	field whose input (a String) would always be refused by the type check
+	(Symbol), hence never saved, with no visible error. An explicit refusal
+	is better than a field that does not work."
 	^ aVisitor visitDescription: self
 ]

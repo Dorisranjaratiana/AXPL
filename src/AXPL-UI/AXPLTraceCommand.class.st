@@ -1,5 +1,5 @@
 "
-Ψ : historique horodaté des intercessions.
+Ψ: timestamped history of the intercessions.
 "
 Class {
 	#name : 'AXPLTraceCommand',
@@ -16,7 +16,7 @@ AXPLTraceCommand class >> defaultIconName [
 
 { #category : 'accessing' }
 AXPLTraceCommand class >> defaultShortcutKey [
-	"Ctrl+Maj+T (Cmd+Maj+T sur Mac)"
+	"Ctrl+Shift+T (Cmd+Shift+T on Mac)"
 	^ $t meta shift
 ]
 

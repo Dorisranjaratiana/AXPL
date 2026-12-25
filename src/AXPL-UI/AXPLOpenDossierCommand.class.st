@@ -1,5 +1,5 @@
 "
-Ouvrir un dossier enregistré (valeurs et modifications Ψ).
+Open a saved record (values and Ψ modifications).
 "
 Class {
 	#name : 'AXPLOpenDossierCommand',
@@ -16,8 +16,8 @@ AXPLOpenDossierCommand class >> defaultIconName [
 
 { #category : 'accessing' }
 AXPLOpenDossierCommand class >> defaultShortcutKey [
-	"Ctrl+Maj+O (Cmd+Maj+O sur Mac) : Ctrl+O seul est déjà pris par
-	Pharo (Ctrl+O puis W ouvre le Playground…)."
+	"Ctrl+Shift+O (Cmd+Shift+O on Mac): Ctrl+O alone is already taken by Pharo
+	(Ctrl+O then W opens the Playground…)."
 	^ $o meta shift
 ]
 

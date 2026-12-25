@@ -1,5 +1,5 @@
 "
-Ouvrir le guide dutilisation dAXΨL (F1).
+Open the AXΨL user guide (F1).
 "
 Class {
 	#name : 'AXPLGuideCommand',
@@ -16,7 +16,7 @@ AXPLGuideCommand class >> defaultIconName [
 
 { #category : 'accessing' }
 AXPLGuideCommand class >> defaultShortcutKey [
-	"F1, la touche d'aide habituelle."
+	"F1, the usual help key."
 	^ KeyboardKey F1 asKeyCombination
 ]
 

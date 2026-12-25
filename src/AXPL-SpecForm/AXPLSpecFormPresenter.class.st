@@ -1,15 +1,14 @@
 "
-Formulaire AXΨL dessiné par Spec-Form : un SFContainerPresenter de
-Spec-Form (pharo-spec/Spec-Form, E. Lorenzano), alimenté par AXΨL. C'est
-lui qui dessine le formulaire de la fenêtre AXPLFormApp.
-- ① il ne reçoit que les champs visibles au niveau demandé
-  (AXPLFramework >> visibleFieldsAt:), y compris ceux créés par Ψ ;
-- ② chaque champ montre l'explication de ce niveau (AXPLSpecFormBuilder) ;
-- la saisie passe par un memento SimpleRene direct (SRStraightMemento) :
-  chaque valeur est validée par les règles de SimpleRene puis écrite tout
-  de suite dans l'objet ; une valeur refusée n'est pas écrite, le champ
-  l'indique (⚠ dans son infobulle) et validationHandler est prévenu
-  (comme AXPLVisitor >> commit:for:).
+AXΨL form drawn by Spec-Form: an SFContainerPresenter of Spec-Form
+(pharo-spec/Spec-Form, E. Lorenzano), fed by AXΨL. It draws the form of the
+AXPLFormApp window.
+- ① it only receives the fields visible at the requested level
+  (AXPLFramework >> visibleFieldsAt:), including those created by Ψ;
+- ② each field shows the explanation of this level (AXPLSpecFormBuilder);
+- input goes through a direct SimpleRene memento (SRStraightMemento): each
+  value is validated by SimpleRene's rules, then written immediately into the
+  object; a refused value is not written, the field says so (⚠ in its tooltip)
+  and validationHandler is notified (like AXPLVisitor >> commit:for:).
 
 	((AXPLFramework for: ClientHopital new) specFormPresenterAt: #base) open.
 "
@@ -37,8 +36,8 @@ AXPLSpecFormPresenter class >> on: anAXPLFramework level: aLevel [
 
 { #category : 'instance creation' }
 AXPLSpecFormPresenter class >> on: anAXPLFramework level: aLevel owner: aPresenterOrNil validationHandler: aBlockOrNil [
-	"aBlockOrNil : [ :description :messageOrNil | ... ], appelé après chaque
-	saisie (message de SimpleRene si elle est refusée, nil sinon)."
+	"aBlockOrNil: [ :description :messageOrNil | ... ], called after each input
+	(SimpleRene's message if it is refused, nil otherwise)."
 	^ self
 		on: anAXPLFramework
 		level: aLevel
@@ -49,9 +48,9 @@ AXPLSpecFormPresenter class >> on: anAXPLFramework level: aLevel owner: aPresent
 
 { #category : 'instance creation' }
 AXPLSpecFormPresenter class >> on: anAXPLFramework level: aLevel fields: aCollectionOfDescriptions owner: aPresenterOrNil validationHandler: aBlockOrNil [
-	"aCollectionOfDescriptions : les champs à montrer (choisis par un
-	contexte, cf. AXPLFramework >> visibleFieldsIn:) ; aLevel : le niveau
-	dont on montre les explications ②."
+	"aCollectionOfDescriptions: the fields to show (chosen by a context, see
+	AXPLFramework >> visibleFieldsIn:); aLevel: the level whose explanations ②
+	are shown."
 	| container memento form |
 	container := SRPriorityContainer new.
 	container label: anAXPLFramework metaContainer label.
@@ -90,8 +89,8 @@ AXPLSpecFormPresenter >> notifyValidationOf: aDescription message: aMessageOrNil
 
 { #category : 'actions' }
 AXPLSpecFormPresenter >> save [
-	"Vérifie tout le formulaire avec les règles de SimpleRene (les valeurs
-	sont déjà dans l'objet). Renvoie nil, ou le message d'erreur."
+	"Checks the whole form with SimpleRene's rules (the values are already in the
+	object). Returns nil, or the error message."
 	[ self memento validate ]
 		on: SRValidationError
 		do: [ :error | ^ error messageText ].
@@ -106,12 +105,12 @@ AXPLSpecFormPresenter >> setLevel: aLevel validationHandler: aBlockOrNil [
 
 { #category : 'accessing' }
 AXPLSpecFormPresenter >> labelFor: aLabel [
-	"Le label (avec son infobulle ②) du champ de ce label, ou nil."
+	"The label (with its tooltip ②) of the field with this label, or nil."
 	^ builder labelFor: aLabel
 ]
 
 { #category : 'accessing' }
 AXPLSpecFormPresenter >> widgetFor: aLabel [
-	"Le widget de saisie du champ de ce label (nil s'il n'est pas affiché)."
+	"The input widget of the field with this label (nil if it is not displayed)."
 	^ builder widgetFor: aLabel
 ]

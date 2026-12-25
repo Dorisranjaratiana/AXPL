@@ -1,7 +1,7 @@
 "
-Plusieurs contextes à la fois : un champ n'est montré que si TOUS
-l'acceptent ; s'il est masqué, la raison donnée est celle du premier
-contexte qui le refuse. Se construit avec & :
+Several contexts at once: a field is shown only if ALL of them accept it;
+if it is hidden, the reason given is that of the first context that refuses
+it. Built with &:
 
 	(AXPLContext level: #expert) & AXPLContext requiredOnly.
 "

@@ -1,8 +1,7 @@
 "
-Tests du réordonnancement des champs par Ψ (point 13) : monter ou
-descendre un champ d'une place change sa priorité, l'ordre du formulaire
-suit, la modification est tracée, annulable, enregistrée dans la
-personnalisation et rejouée à l'ouverture.
+Tests of field reordering by Ψ (point 13): moving a field up or down one place
+changes its priority, the form order follows, the modification is traced,
+undoable, saved in the customization and replayed on opening.
 "
 Class {
 	#name : 'AXPLReorderTest',
@@ -70,8 +69,8 @@ AXPLReorderTest >> testAuxBordsRienNeBouge [
 
 { #category : 'tests' }
 AXPLReorderTest >> testUnChampCreeParPsiSeDeplaceAussi [
-	"Un champ créé par Ψ arrive en fin de formulaire ; il peut remonter
-	même si sa priorité était celle d'un autre champ."
+	"A field created by Ψ arrives at the end of the form; it can move up even if its
+	priority was that of another field."
 	| last |
 	engine createField: 'Note interne' type: SRStringDescription level: #simple.
 	self assert: engine labels last equals: 'Note interne'.
@@ -116,8 +115,8 @@ AXPLReorderTest >> testLeDeplacementEstTraceEtRaconte [
 
 { #category : 'tests' }
 AXPLReorderTest >> testLOrdreEstRejoueALOuverture [
-	"L'ordre fait partie de la personnalisation : un autre dossier, ou le
-	même rouvert, l'a aussi."
+	"The order is part of the customization: another record, or the same one
+	reopened, has it too."
 	| autre order |
 	engine moveUp: 'Prénom'.
 	engine createField: 'Note interne' type: SRStringDescription level: #simple.
@@ -145,7 +144,7 @@ AXPLReorderTest >> testLesCommandesMonterEtDescendre [
 	descendre execute.
 	self assert: (self firstLabels: 2) equals: #( 'Prénom' 'Nom' ).
 	self assert: monter canBeExecuted.
-	"Hors du niveau le plus privilégié, pas de Ψ."
+	"Outside the most privileged level, no Ψ."
 	app levelDropList selectItem: #simple.
 	self deny: monter canBeExecuted
 ]

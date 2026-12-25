@@ -1,5 +1,5 @@
 "
-Tout effacer : nouvel objet, formulaire d'origine, écran neutre.
+Erase everything: new object, original form, neutral screen.
 "
 Class {
 	#name : 'AXPLResetCommand',
@@ -21,7 +21,7 @@ AXPLResetCommand >> canBeExecuted [
 
 { #category : 'executing' }
 AXPLResetCommand >> execute [
-	"Action destructive : seulement dans le menu Dossier, avec confirmation."
+	"Destructive action: only in the Dossier menu, with confirmation."
 	self app runReset
 ]
 

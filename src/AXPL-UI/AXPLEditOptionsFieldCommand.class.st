@@ -1,6 +1,6 @@
 "
-Ψ : changer les options d'un champ à choix. Cette commande n'existe que
-pour une description à choix (SROptionDescription de SimpleRene).
+Ψ: change the options of a choice field. This command only exists for a choice
+description (SimpleRene's SROptionDescription).
 "
 Class {
 	#name : 'AXPLEditOptionsFieldCommand',

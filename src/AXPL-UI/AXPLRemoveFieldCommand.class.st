@@ -1,5 +1,5 @@
 "
-Ψ ⑥ : retirer ce champ du formulaire (annulable).
+Ψ ⑥: remove this field from the form (undoable).
 "
 Class {
 	#name : 'AXPLRemoveFieldCommand',

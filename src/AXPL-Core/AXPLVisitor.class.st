@@ -1,17 +1,15 @@
 "
-""Contrat abstrait de génération (⑦) : indépendant de tout toolkit UI.
-AXPLSpecVisitor (Spec2, desktop) en est la seule implémentation concrète
-aujourd'hui, mais un futur visiteur web (Seaside, export JSON pour un
-frontend séparé, etc.) n'a qu'à hériter d'ici — sans dépendre de Spec2
-ni d'AXPL-UI — pour rejouer exactement la même adaptation (①), la même
-explicabilité graduée (②) et la même réflexivité (Ψ) sur une cible
-différente.
+""Abstract generation contract (⑦): independent of any UI toolkit.
+AXPLSpecVisitor (Spec2, desktop) is its only concrete implementation today,
+but a future web visitor (Seaside, JSON export for a separate frontend, etc.)
+only has to inherit from here, without depending on Spec2 or AXPL-UI, to
+replay exactly the same adaptation (①), the same graded explainability (②)
+and the same reflexivity (Ψ) on a different target.
 
-visit: et visitPriorityContainer: parcourent le meta-modèle de façon
-générique et délèguent à acceptAXPLVisitor: pour le double-dispatch ;
-seule la construction d'un widget par type de champ (visitXxxDescription:)
-et l'assemblage d'un conteneur (assembleContainer:) sont laissés à la
-responsabilité de chaque sous-classe concrète.""
+visit: and visitPriorityContainer: walk the meta-model generically and
+delegate to acceptAXPLVisitor: for the double dispatch; only building a widget
+per field type (visitXxxDescription:) and assembling a container
+(assembleContainer:) are left to each concrete subclass.""
 "
 Class {
 	#name : 'AXPLVisitor',
@@ -27,10 +25,10 @@ Class {
 
 { #category : 'instance creation' }
 AXPLVisitor class >> on: aTargetObject level: aLevel [
-	"Contrat de construction commun à tous les visiteurs concrets : l'objet
-	métier à lire/écrire, et le niveau courant (qui choisit l'explication
-	② à afficher). Un visiteur ne va jamais chercher ce niveau dans une
-	fenêtre ou une requête — on le lui donne."
+	"Construction contract shared by all concrete visitors: the business object to
+	read/write, and the current level (which chooses the explanation ② to
+	display). A visitor never fetches this level from a window or a request:
+	it is given to it."
 	^ self new
 		targetObject: aTargetObject;
 		level: aLevel;
@@ -49,9 +47,9 @@ AXPLVisitor >> level: aSymbol [
 
 { #category : 'building' }
 AXPLVisitor >> assembleContainer: aCollectionOfItems [
-	"Assemble les éléments déjà construits (un par champ visible) en un
-	conteneur propre à la cible : SpBoxLayout pour Spec2, balise HTML pour
-	le web, Array pour un export JSON, etc."
+	"Assembles the elements already built (one per visible field) into a container
+	suited to the target: SpBoxLayout for Spec2, an HTML tag for the web, an
+	Array for a JSON export, etc."
 	^ self subclassResponsibility
 ]
 
@@ -62,7 +60,7 @@ AXPLVisitor >> targetObject [
 
 { #category : 'accessing' }
 AXPLVisitor >> targetObject: anObject [
-	"Cette méthode permet d'injecter n'importe quel objet de l'extérieur"
+	"This method lets any object be injected from outside"
 	targetObject := anObject
 ]
 
@@ -85,11 +83,11 @@ AXPLVisitor >> visitDateDescription: aDescription [
 
 { #category : 'visiting' }
 AXPLVisitor >> visitDescription: aDescription [
-	"Atteint pour tout type SimpleRene qu'AXPL ne sait pas rendre (Time,
-	DateAndTime, MultipleOption, relations, fichiers...). Avant, il
-	retombait sur un champ texte : la saisie était ensuite refusée par la
-	validation de type, ou écrite dans le mauvais type, sans aucun
-	message. Un framework doit refuser clairement ce qu'il ne gère pas."
+	"Reached for any SimpleRene type that AXPL cannot render (Time, DateAndTime,
+	MultipleOption, relations, files...). It used to fall back to a text field:
+	the input was then refused by the type check, or written with the wrong
+	type, without any message. A framework must clearly refuse what it does not
+	handle."
 	^ Error signal: 'Type de description non supporté par AXPL : ' ,
 		aDescription class name , ' (champ "' , aDescription label asString ,
 		'"). Types supportés : String, Number, Boolean, Date, SingleOption, Password.'
@@ -122,12 +120,11 @@ AXPLVisitor >> visitStringDescription: aDescription [
 
 { #category : 'writing' }
 AXPLVisitor >> commit: aValue for: aDescription [
-	"Passage unique de toute saisie vers l'objet métier, quel que soit le
-	type de champ : on n'écrit que ce que les règles de la description
-	acceptent, et on prévient toujours (validationHandler) — message
-	d'erreur ou nil — pour que l'interface puisse l'afficher. Avant,
-	seuls texte et nombre étaient validés, et un refus était silencieux :
-	l'écran montrait une valeur que l'objet n'avait pas."
+	"The single path of any input to the business object, whatever the field type:
+	only what the description's rules accept is written, and there is always a
+	notification (validationHandler), with an error message or nil, so that the
+	interface can display it. Before, only text and number were validated, and
+	a refusal was silent: the screen showed a value the object did not have."
 	| message |
 	message := aDescription validationMessageFor: aValue.
 	message ifNil: [ aDescription write: aValue to: targetObject ].
@@ -142,7 +139,7 @@ AXPLVisitor >> validationHandler [
 
 { #category : 'accessing' }
 AXPLVisitor >> whenValidationChangedDo: aBlock [
-	"aBlock reçoit la description et le message d'erreur (nil si la
-	saisie est valide et a été écrite)."
+	"aBlock receives the description and the error message (nil if the input is
+	valid and was written)."
 	validationHandler := aBlock
 ]

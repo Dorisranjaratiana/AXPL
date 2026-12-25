@@ -1,5 +1,5 @@
 "
-Vérifier les valeurs et enregistrer le dossier sous un nouveau nom.
+Check the values and save the record under a new name.
 "
 Class {
 	#name : 'AXPLSaveAsCommand',

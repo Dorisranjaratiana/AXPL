@@ -1,6 +1,6 @@
 "
-Ψ ⑬ : descendre ce champ dune place dans le formulaire.
-Grisée quand le champ est déjà en dernier.
+Ψ ⑬: move this field down one place in the form.
+Greyed out when the field is already last.
 "
 Class {
 	#name : 'AXPLMoveDownFieldCommand',

@@ -1,11 +1,11 @@
 "
-Formulaire généré pour les mesures (point 15) : fieldCount champs de types
-variés (texte, nombre, oui/non, date, choix), répartis sur les trois
-niveaux, chacun avec une explication par niveau, comme les formulaires
-d'AXPL-Examples. Les valeurs sont rangées dans #properties.
+Form generated for the measurements (point 15): fieldCount fields of various
+types (text, number, yes/no, date, choice), spread over the three levels, each
+with one explanation per level, like the forms of AXPL-Examples. Values are
+stored in #properties.
 
-Une sous-classe par taille (10, 100, 1000) : le chargement d'un dossier
-retrouve la classe par son nom.
+One subclass per size (10, 100, 1000): loading a record finds the class by its
+name.
 "
 Class {
 	#name : 'AXPLBenchmarkForm',
@@ -68,7 +68,7 @@ AXPLBenchmarkForm >> properties [
 
 { #category : 'initialization' }
 AXPLBenchmarkForm >> fillValues [
-	"Une valeur valide dans chaque champ, pour mesurer un dossier rempli."
+	"A valid value in each field, to measure a filled record."
 	self class descriptionForAXPL children doWithIndex: [ :description :i |
 		description write: (self sampleValueFor: description index: i) to: self ]
 ]

@@ -1,9 +1,9 @@
 "
-② « Pourquoi ce champ ? » : ce que le méta-modèle dit du champ — type,
-obligatoire ou non, niveau requis, origine (déclaré ou créé par Ψ) et
-explication au niveau affiché —, puis son histoire : les modifications Ψ
-encore actives, en phrases recalculées depuis la trace (renommé de X en
-Y le …, passé du niveau Simple au niveau Expert le …).
+② « Pourquoi ce champ ? » (why this field?): what the meta-model says about the
+field (type, required or not, required level, origin (declared or created by Ψ)
+and explanation at the displayed level), then its history: the Ψ modifications
+still in force, as sentences recalculated from the trace (renamed from X to Y
+on …, moved from level Simple to level Expert on …).
 "
 Class {
 	#name : 'AXPLExplainFieldCommand',
@@ -25,7 +25,7 @@ AXPLExplainFieldCommand class >> menuOrder [
 
 { #category : 'accessing' }
 AXPLExplainFieldCommand class >> defaultShortcutKey [
-	"Dans un champ de saisie : Ctrl+Maj+P (Cmd+Maj+P sur Mac), « pourquoi ? »."
+	"In an input field: Ctrl+Shift+P (Cmd+Shift+P on Mac), ""why?""."
 	^ $p meta shift
 ]
 

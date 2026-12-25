@@ -1,22 +1,22 @@
 "
-Constructeur de formulaire Spec-Form (pharo-spec/Spec-Form, E. Lorenzano)
-adapté à AXΨL. Spec-Form dessine la grille label / widget à partir des
-descriptions SimpleRene ; AXΨL n'y ajoute que ce qui lui est propre :
-- ② l'aide de chaque champ est l'explication du NIVEAU courant
-  (commentFor:), pas le #comment unique de SimpleRene ;
-- les champs obligatoires sont marqués d'une étoile ;
-- deux types que Spec-Form n'affiche pas encore : Date (il n'a pas de
-  visitDateDescription:, le champ disparaissait) et mot de passe (affiché
-  en clair, comme un texte ordinaire) ;
-- un texte nil ne fait pas planter le champ texte ;
-- le champ à choix utilise newDropList : le newDropDown de Spec-Form
-  (SpDropDownPresenter) n'a pas d'adaptateur Morphic dans Pharo 13
-  (« No binding for DropDownAdapter found » à l'ouverture de la fenêtre).
-Chaque saisie est validée par SimpleRene avant d'être écrite (write:description:) :
-une valeur refusée n'est pas écrite, l'infobulle du champ affiche ⚠ et le
-message, et le presenter prévient l'application.
-Le filtrage par niveau ① est fait avant (AXPLSpecFormPresenter ne lui
-donne que les champs visibles).
+Spec-Form form builder (pharo-spec/Spec-Form, E. Lorenzano) adapted to AXΨL.
+Spec-Form draws the label / widget grid from the SimpleRene descriptions; AXΨL
+only adds what is its own:
+- ② the help of each field is the explanation of the current LEVEL
+  (commentFor:), not SimpleRene's single #comment;
+- required fields are marked with a star;
+- two types that Spec-Form does not display yet: Date (it has no
+  visitDateDescription:, the field disappeared) and password (shown in clear,
+  like ordinary text);
+- a nil text does not crash the text field;
+- the choice field uses newDropList: Spec-Form's newDropDown
+  (SpDropDownPresenter) has no Morphic adapter in Pharo 13
+  (""No binding for DropDownAdapter found"" when the window opens).
+Each input is validated by SimpleRene before being written
+(write:description:): a refused value is not written, the field's tooltip shows
+⚠ and the message, and the presenter notifies the application.
+The level filtering ① is done beforehand (AXPLSpecFormPresenter only gives it
+the visible fields).
 "
 Class {
 	#name : 'AXPLSpecFormBuilder',
@@ -32,24 +32,23 @@ Class {
 
 { #category : 'private' }
 AXPLSpecFormBuilder >> appendWidget: aWidget description: aDescription [
-	"Le label est un vrai presenter (et non la String que Spec-Form met
-	dans sa grille) : c'est lui qui porte l'infobulle ② (ou ⚠), comme dans
-	la fenêtre AXΨL d'origine. Au survol du champ de saisie, Morphic
-	n'affichait pas l'infobulle — constaté dans une vraie image.
-	SpDatePresenter (composite) n'a pas d'infobulle : help: y lève
-	doesNotUnderstand (vérifié par la CI)."
+	"The label is a real presenter (and not the String that Spec-Form puts in its
+	grid): it carries the tooltip ② (or ⚠), as in the original AXΨL window.
+	Hovering the input field, Morphic did not show the tooltip (observed in a
+	real image).
+	SpDatePresenter (composite) has no tooltip: help: raises doesNotUnderstand
+	on it (checked by the CI)."
 	| label |
 	label := presenter newLabel label: (self labelTextFor: aDescription).
 	self labels at: aDescription put: label.
 	self widgets at: aDescription put: aWidget.
 	self markDescription: aDescription with: nil.
-	"Le nom et la case à cocher sont centrés verticalement sur leur ligne,
-	dans une petite boîte : posés en haut de la ligne (le défaut de la
-	grille), le nom était plus haut que son champ, et la case d'« Urgent »
-	paraissait décalée sous son nom — elle se voyait mal (constaté sur une
-	vraie fenêtre). Les autres champs gardent toute la hauteur de leur
-	case. (Centrer par les contraintes de la grille agrandissait toutes
-	les lignes.)"
+	"The name and the check box are vertically centred on their row, in a small
+	box: placed at the top of the row (the grid's default), the name was higher
+	than its field, and the ""Urgent"" check box seemed shifted below its name;
+	it was hard to see (observed on a real window). The other fields keep the
+	whole height of their cell. (Centring through the grid constraints made all
+	rows taller.)"
 	builder
 		add: (self labelCell: label);
 		add: ((aWidget isKindOf: SpCheckBoxPresenter)
@@ -60,7 +59,7 @@ AXPLSpecFormBuilder >> appendWidget: aWidget description: aDescription [
 
 { #category : 'accessing' }
 AXPLSpecFormBuilder >> labelFor: aLabel [
-	"Le label (presenter) du champ de ce label, ou nil."
+	"The label (presenter) of the field with this label, or nil."
 	^ self labels keys
 		detect: [ :each | each label = aLabel ]
 		ifFound: [ :description | self labels at: description ]
@@ -75,7 +74,7 @@ AXPLSpecFormBuilder >> labels [
 
 { #category : 'private' }
 AXPLSpecFormBuilder >> markDescription: aDescription with: aMessageOrNil [
-	"L'explication (ou le refus) sur le label ET sur le champ de saisie."
+	"The explanation (or the refusal) on the label AND on the input field."
 	(self labels at: aDescription ifAbsent: [ nil ]) ifNotNil: [ :label |
 		self mark: label for: aDescription with: aMessageOrNil ].
 	(self widgets at: aDescription ifAbsent: [ nil ]) ifNotNil: [ :widget |
@@ -132,17 +131,16 @@ AXPLSpecFormBuilder >> visitStringDescription: aDescription [
 
 { #category : 'visiting' }
 AXPLSpecFormBuilder >> visitSingleOptionDescription: aDescription [
-	"newDropList du trait SpTPresenterBuilder passe par #application, que
-	ce constructeur n'a pas : on le demande au presenter du formulaire.
-	Corrigé : la liste était toujours créée « sans sélection »
-	(startWithoutSelection). Quand Spec construit son widget, il efface
-	alors la sélection (SpMorphicDropListAdapter >> verifyInitialStatus) ;
-	la liste signalait ce changement et nil était écrit dans l'objet. Le
-	choix était perdu à chaque nouveau dessin du formulaire (ouverture
-	d'un dossier, changement de niveau ou de contexte), puis enregistré
-	vide dans le STON. « Sans sélection » n'est donc demandé que si le
-	champ n'a pas de valeur, et une sélection vide n'est jamais écrite
-	(la liste ne propose pas de choix vide)."
+	"newDropList of the SpTPresenterBuilder trait goes through #application, which
+	this builder does not have: we ask the form's presenter.
+	Fixed: the list was always created ""without selection""
+	(startWithoutSelection). When Spec builds its widget, it then clears the
+	selection (SpMorphicDropListAdapter >> verifyInitialStatus); the list
+	signalled this change and nil was written into the object. The choice was
+	lost at each redraw of the form (opening a record, changing level or
+	context), then saved empty in the STON. ""Without selection"" is therefore
+	only asked for when the field has no value, and an empty selection is never
+	written (the list offers no empty choice)."
 	| dropList value |
 	value := self read: aDescription.
 	dropList := self presenter newDropList.
@@ -163,8 +161,8 @@ AXPLSpecFormBuilder >> visitSingleOptionDescription: aDescription [
 
 { #category : 'private' }
 AXPLSpecFormBuilder >> mark: aWidget for: aDescription with: aMessageOrNil [
-	"② L'infobulle donne l'explication du niveau ; tant qu'une saisie est
-	refusée, elle donne le message de SimpleRene."
+	"② The tooltip gives the explanation of the level; as long as an input is
+	refused, it gives SimpleRene's message."
 	(aWidget respondsTo: #help:) ifFalse: [ ^ self ].
 	aWidget help: (aMessageOrNil
 		ifNil: [ aDescription commentFor: level ]
@@ -173,7 +171,7 @@ AXPLSpecFormBuilder >> mark: aWidget for: aDescription with: aMessageOrNil [
 
 { #category : 'visiting' }
 AXPLSpecFormBuilder >> visitBooleanDescription: aDescription [
-	"Comme Spec-Form, mais une valeur nil est une case décochée."
+	"Like Spec-Form, but a nil value is an unchecked box."
 	| checkbox |
 	checkbox := self newCheckBox
 		state: (self read: aDescription) == true;
@@ -185,9 +183,8 @@ AXPLSpecFormBuilder >> visitBooleanDescription: aDescription [
 
 { #category : 'visiting' }
 AXPLSpecFormBuilder >> visitContainer: aContainer [
-	"10 pixels entre les lignes : avec les zones de saisie de 30 pixels,
-	une ligne tous les 40 pixels, sur lesquels AXPLFormApp calcule la
-	hauteur de la fenêtre."
+	"10 pixels between rows: with 30-pixel input fields, one row every 40 pixels,
+	on which AXPLFormApp computes the window height."
 	super visitContainer: aContainer.
 	gridLayout
 		rowSpacing: 10;
@@ -204,14 +201,14 @@ AXPLSpecFormBuilder >> widgetFor: aLabel [
 
 { #category : 'accessing' }
 AXPLSpecFormBuilder >> widgets [
-	"description → widget de saisie"
+	"description → input widget"
 	^ widgets ifNil: [ widgets := IdentityDictionary new ]
 ]
 
 { #category : 'private' }
 AXPLSpecFormBuilder >> write: anObject description: aDescription [
-	"Validée avant d'être écrite (règles de SimpleRene : requis, type,
-	conditions) ; une valeur refusée n'est pas écrite."
+	"Validated before being written (SimpleRene rules: required, type,
+	conditions); a refused value is not written."
 	| message |
 	message := aDescription validationMessageFor: anObject.
 	message ifNil: [ super write: anObject description: aDescription ].
@@ -222,7 +219,7 @@ AXPLSpecFormBuilder >> write: anObject description: aDescription [
 
 { #category : 'private' }
 AXPLSpecFormBuilder >> centeredVertically: aPresenter [
-	"Une boîte qui centre aPresenter verticalement, calé à gauche."
+	"A box that centres aPresenter vertically, aligned left."
 	^ presenter newPresenter
 		layout: (SpBoxLayout newLeftToRight
 			vAlignCenter;
@@ -233,8 +230,8 @@ AXPLSpecFormBuilder >> centeredVertically: aPresenter [
 
 { #category : 'private' }
 AXPLSpecFormBuilder >> labelCell: aLabel [
-	"La colonne des noms : 150 pixels, le nom centré verticalement sur sa
-	zone de saisie."
+	"The column of names: 150 pixels, the name vertically centred on its input
+	field."
 	^ presenter newPresenter
 		layout: (SpBoxLayout newLeftToRight
 			vAlignCenter;

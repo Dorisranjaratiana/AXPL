@@ -1,9 +1,8 @@
 "
-Tests des commandes et des menus : des commandes Commander2 générées
-depuis les descriptions, et la barre de menus que Spec construit avec
-elles dans la fenêtre AXPLFormApp. Aucun dialogue n'est ouvert : on
-vérifie quelles commandes existent, quand elles sont exécutables, et ce
-qu'elles produisent.
+Tests of commands and menus: Commander2 commands generated from the
+descriptions, and the menu bar Spec builds with them in the AXPLFormApp window.
+No dialog is opened: we check which commands exist, when they are executable,
+and what they produce.
 "
 Class {
 	#name : 'AXPLCommandsTest',
@@ -22,8 +21,7 @@ AXPLCommandsTest >> setUp [
 	client := ClientHopital new.
 	app := AXPLFormApp new.
 	app targetObject: client.
-	"Les dossiers et la personnalisation restent en mémoire : ceux de
-	l'image ne comptent pas."
+	"Records and customization stay in memory: those of the image do not count."
 	app dossiersDirectory: FileSystem memory / 'dossiers'
 ]
 
@@ -39,7 +37,7 @@ AXPLCommandsTest >> namesIn: aCommandGroup [
 
 { #category : 'tests' }
 AXPLCommandsTest >> testDesCommandesGenereesPourChaqueDescription [
-	"« créer des commandes avec les descriptions »"
+	"« créer des commandes avec les descriptions » (create commands from the descriptions)"
 	| nom commands |
 	nom := app psiEngine readDescription: 'Nom'.
 	commands := AXPLFieldCommand commandsFor: nom.
@@ -54,7 +52,7 @@ AXPLCommandsTest >> testDesCommandesGenereesPourChaqueDescription [
 
 { #category : 'tests' }
 AXPLCommandsTest >> testLaBarreDeMenusEstConstruiteParSpecDepuisLesCommandes [
-	"« et créer des menus avec les commandes (Spec fait déjà cela) »"
+	"« et créer des menus avec les commandes (Spec fait déjà cela) » (and create menus from the commands; Spec already does this)"
 	app levelDropList selectItem: #expert.
 	self assert: (self namesIn: self menu) equals: #( 'Fichier' 'Champs' 'Ψ' 'Aide' ).
 	self assert: (app menuBar isKindOf: SpMenuBarPresenter).
@@ -65,7 +63,7 @@ AXPLCommandsTest >> testLaBarreDeMenusEstConstruiteParSpecDepuisLesCommandes [
 
 { #category : 'tests' }
 AXPLCommandsTest >> testLeMenuChampsSuitLesChampsAffiches [
-	"Un sous-menu par champ affiché : il suit le niveau et le contexte."
+	"One submenu per displayed field: it follows the level and the context."
 	#( #simple #expert ) do: [ :lvl |
 		app levelDropList selectItem: lvl.
 		self
@@ -79,9 +77,9 @@ AXPLCommandsTest >> testLeMenuChampsSuitLesChampsAffiches [
 
 { #category : 'tests' }
 AXPLCommandsTest >> testLesCommandesPsiSeulementAuNiveauLePlusPrivilegie [
-	"Hors du niveau le plus privilégié, les commandes Ψ sont cachées (pas
-	seulement grisées) : plus de menu Ψ, et seul « Pourquoi ce champ ? »
-	reste dans le menu de chaque champ."
+	"Outside the most privileged level, the Ψ commands are hidden (not only greyed
+	out): no more Ψ menu, and only « Pourquoi ce champ ? » remains in each
+	field's menu."
 	#( #simple #base ) do: [ :lvl |
 		app levelDropList selectItem: lvl.
 		self assert: (self namesIn: self menu) equals: #( 'Fichier' 'Champs' 'Aide' ).
@@ -117,7 +115,7 @@ AXPLCommandsTest >> testPourquoiCeChamp [
 
 { #category : 'tests' }
 AXPLCommandsTest >> testReinitialiserParLaCommande [
-	"Réinitialiser demande confirmation : sans accord, rien ne change."
+	"Reset asks for confirmation: without agreement, nothing changes."
 	app levelDropList selectItem: #base.
 	[ (app commandNamed: 'Réinitialiser…') execute ] valueSupplyingAnswer: false.
 	self assert: app levelDropList selectedItem equals: #base.
@@ -141,16 +139,16 @@ AXPLCommandsTest >> commandNamesFor: aLabel [
 
 { #category : 'tests - description' }
 AXPLCommandsTest >> testLesCommandesDependentDeLaDescription [
-	"Point 4 : les commandes générées dépendent de la description du champ."
-	"Un champ à choix a « Modifier les options… » ; un texte ne l'a pas."
+	"Point 4: the generated commands depend on the field's description."
+	"A choice field has « Modifier les options… »; a text field does not."
 	self assert: ((self commandNamesFor: 'Sexe') includes: 'Modifier les options… (Ψ)').
 	self deny: ((self commandNamesFor: 'Nom') includes: 'Modifier les options… (Ψ)').
-	"Obligatoire ou facultatif : le nom suit l'état de la description."
+	"Required or optional: the name follows the state of the description."
 	self assert: ((self commandNamesFor: 'Nom') includes: 'Rendre facultatif (Ψ)').
 	self assert: ((self commandNamesFor: 'Allergies') includes: 'Rendre obligatoire (Ψ)').
-	"Une case à cocher a toujours une valeur : pas de commande obligatoire."
+	"A check box always has a value: no required command."
 	self deny: ((self commandNamesFor: 'Urgent') anySatisfy: [ :each | each beginsWith: 'Rendre' ]).
-	"Les commandes communes restent pour tous."
+	"The common commands remain for all."
 	#( 'Nom' 'Sexe' 'Urgent' 'Date d''Admission' ) do: [ :label |
 		self assert: ((self commandNamesFor: label) includes: 'Pourquoi ce champ ?') ]
 ]
@@ -159,8 +157,8 @@ AXPLCommandsTest >> testLesCommandesDependentDeLaDescription [
 AXPLCommandsTest >> testRendreObligatoireParPsi [
 	| engine |
 	engine := app psiEngine.
-	"⑧ Allergies n'est visible qu'au niveau Expert : obligatoire, il
-	bloquerait Simple et Base. Le refus le dit ; on le passe d'abord en Simple."
+	"⑧ Allergies is only visible at Expert level: required, it would block Simple
+	and Base. The refusal says so; we first move it to Simple."
 	self should: [ engine setRequired: true ofDescription: 'Allergies' ] raise: AXPLRefusal.
 	engine setLevel: #simple ofDescription: 'Allergies'.
 	engine setRequired: true ofDescription: 'Allergies'.
@@ -168,12 +166,12 @@ AXPLCommandsTest >> testRendreObligatoireParPsi [
 	self assert: ((app framework visibleFieldsIn: (AXPLContext level: #expert) & AXPLContext requiredOnly)
 		anySatisfy: [ :d | d label = 'Allergies' ]).
 	self assert: engine lastUndoableChange equals: 'Obligatoire : Allergies'.
-	"Déjà dans cet état : rien de plus n'est tracé."
+	"Already in this state: nothing more is traced."
 	engine setRequired: true ofDescription: 'Allergies'.
 	self assert: engine changes size equals: 2.
 	engine undoLast.
 	self deny: (engine readDescription: 'Allergies') isRequired.
-	"La commande du menu porte le nouveau nom une fois le champ obligatoire."
+	"The menu command carries the new name once the field is required."
 	engine setRequired: false ofDescription: 'Nom'.
 	self assert: ((self commandNamesFor: 'Nom') includes: 'Rendre obligatoire (Ψ)')
 ]
@@ -205,8 +203,8 @@ AXPLCommandsTest >> testObligatoireEtOptionsRejouesDepuisUneSauvegarde [
 
 { #category : 'tests - clic droit' }
 AXPLCommandsTest >> testClicDroitSurChaqueChampAvecSesCommandes [
-	"Point 1 : Spec construit le menu du clic droit de chaque champ avec
-	les commandes générées depuis sa description (actions:)."
+	"Point 1: Spec builds the right-click menu of each field with the commands
+	generated from its description (actions:)."
 	| actions |
 	app levelDropList selectItem: #expert.
 	app framework visibleFieldsIn: app currentContext.
@@ -221,7 +219,7 @@ AXPLCommandsTest >> testClicDroitSurChaqueChampAvecSesCommandes [
 		assert: ((app fieldActionsAt: 'Nom') / 'Supprimer (Ψ)') context
 		identicalTo: app.
 	self assert: ((app fieldActionsAt: 'Nom') / 'Supprimer (Ψ)') canBeExecuted.
-	"Le menu du clic droit est bien un menu Spec construit depuis ces commandes."
+	"The right-click menu really is a Spec menu built from these commands."
 	self assert: ((app fieldActionsAt: 'Nom') asMenuPresenter isKindOf: SpMenuPresenter)
 ]
 
@@ -237,8 +235,8 @@ AXPLCommandsTest >> testClicDroitSuitLeNiveau [
 
 { #category : 'tests - menus' }
 AXPLCommandsTest >> testUneSeuleLigneSansBarreDOutils [
-	"Toutes les actions sont dans les menus : plus de barre d'outils, donc
-	plus de doublons. La liste des niveaux est sur la ligne des menus."
+	"All actions are in the menus: no more toolbar, hence no more duplicates. The
+	level list is on the menu line."
 	self deny: (AXPLFormApp includesSelector: #toolBar).
 	self deny: (AXPLFormApp includesSelector: #refreshToolBar).
 	self assert: (app levelDropList display value: #expert) equals: 'Niveau : Expert'.
@@ -248,8 +246,8 @@ AXPLCommandsTest >> testUneSeuleLigneSansBarreDOutils [
 
 { #category : 'tests - menus' }
 AXPLCommandsTest >> testLeMenuFichier [
-	"Fichier : Ouvrir…, Enregistrer, Enregistrer sous… | Réinitialiser… |
-	Fermer — chaque partie séparée par un trait."
+	"Fichier: Ouvrir…, Enregistrer, Enregistrer sous… | Réinitialiser… | Fermer;
+	each part separated by a line."
 	| fichier |
 	app levelDropList selectItem: #simple.
 	fichier := self menu / 'Fichier'.
@@ -257,7 +255,7 @@ AXPLCommandsTest >> testLeMenuFichier [
 		assert: (fichier entries collect: [ :part | self namesIn: part ]) asArray
 		equals: #( #( 'Ouvrir…' 'Enregistrer' 'Enregistrer sous…' ) #( 'Réinitialiser…' ) #( 'Fermer' ) ).
 	self assert: (fichier entries allSatisfy: [ :part | part displayStrategy isKindOf: CmUIDisplayAsGroup ]).
-	"Dans la barre de menus, Spec en fait trois parties séparées par un trait."
+	"In the menu bar, Spec makes three parts of it, separated by a line."
 	self
 		assert: (((app menuBar menuGroups first menuItems detect: [ :each | each name = 'Fichier' ])
 			subMenu menuGroups) collect: [ :each | each menuItems size ]) asArray
@@ -287,16 +285,15 @@ AXPLCommandsTest >> testLeGuideSOuvreDansUneFenetre [
 
 { #category : 'tests - menus' }
 AXPLCommandsTest >> testEnregistrerNeRedemandePasLeNom [
-	"Enregistrer écrit dans le dossier ouvert ; seul Enregistrer sous…
-	demande un nom."
+	"Save writes into the open record; only « Enregistrer sous… » asks for a name."
 	app dossiersDirectory: FileSystem memory / 'dossiers'.
 	app levelDropList selectItem: #simple.
 	client nom: 'Dupont'; prenom: 'Jean'; age: 40.
 	[ app save ] valueSupplyingAnswer: 'patient1'.
 	self assert: app dossierNames equals: #( 'patient1' ).
 	client nom: 'Durand'.
-	"Le message « Enregistré » passe aussi par ProvideAnswerNotification :
-	seule une demande de nom fait échouer le test."
+	"The « Enregistré » message also goes through ProvideAnswerNotification: only a
+	name request makes the test fail."
 	[ app save ] on: ProvideAnswerNotification do: [ :n |
 		(n messageText asString includesSubstring: 'sous le nom') ifTrue: [ self fail: 'Enregistrer a redemandé le nom' ].
 		n resume: nil ].
@@ -308,8 +305,8 @@ AXPLCommandsTest >> testEnregistrerNeRedemandePasLeNom [
 
 { #category : 'tests - raccourcis' }
 AXPLCommandsTest >> testRaccourcisClavierDesCommandes [
-	"Point 3 : chaque commande principale a un raccourci, que Spec montre
-	dans les menus et installe dans la fenêtre (actions:)."
+	"Point 3: each main command has a shortcut, which Spec shows in the menus and
+	installs in the window (actions:)."
 	| keys |
 	app levelDropList selectItem: #expert.
 	self assert: (app commandNamed: 'Ouvrir…') shortcutKey equals: $o meta shift.
@@ -321,10 +318,10 @@ AXPLCommandsTest >> testRaccourcisClavierDesCommandes [
 	keys := app windowActionsGroup asKMCategory allEntries keymaps collect: [ :each | each shortcut ].
 	#( $o $s $n $u $t ) do: [ :char | self assert: (keys includes: char meta shift) ].
 	self assert: (keys includes: KeyboardKey F1 asKeyCombination).
-	"Deux commandes n'ont jamais le même raccourci."
+	"Two commands never have the same shortcut."
 	self assert: keys asSet size equals: keys size.
-	"Aucun ne prend un raccourci des champs de texte de Pharo (copier,
-	refaire la frappe, accepter…) : il ne marcherait pas dans un champ."
+	"None takes a shortcut of Pharo's text fields (copy, redo typing, accept…): it
+	would not work in a field."
 	(KMRepository default categories
 		detect: [ :each | each name = #RubTextEditor ]
 		ifNone: [ nil ]) ifNotNil: [ :textCategory |
@@ -335,7 +332,7 @@ AXPLCommandsTest >> testRaccourcisClavierDesCommandes [
 
 { #category : 'tests - raccourcis' }
 AXPLCommandsTest >> testLesRaccourcisSontInstallesDansLaFenetre [
-	"La fenêtre ouverte porte les raccourcis des commandes Fichier, Ψ et Aide."
+	"The open window carries the shortcuts of the Fichier, Ψ and Aide commands."
 	| window keys |
 	window := app open.
 	[ keys := window adapter widget kmDispatcher directKeymaps allEntries keymaps
@@ -347,8 +344,8 @@ AXPLCommandsTest >> testLesRaccourcisSontInstallesDansLaFenetre [
 
 { #category : 'tests' }
 AXPLCommandsTest >> testLeMenuChampsSansNiveauAUneEntreeGrisee [
-	"Sans niveau, Champs n'a qu'une entrée, grisée, qui dit de choisir un
-	niveau ; elle disparaît dès qu'un niveau est choisi."
+	"Without a level, Champs has a single greyed entry, which says to choose a
+	level; it disappears as soon as a level is chosen."
 	| champs |
 	champs := self menu / 'Champs'.
 	self assert: champs entries size equals: 1.
@@ -362,8 +359,8 @@ AXPLCommandsTest >> testLeMenuChampsSansNiveauAUneEntreeGrisee [
 
 { #category : 'tests' }
 AXPLCommandsTest >> testCliquerSurChampsSansNiveauNePlantePas [
-	"Régression : dans une vraie fenêtre, ouvrir le menu Champs avant
-	d'avoir choisi un niveau levait SubscriptOutOfBounds (menu vide)."
+	"Regression: in a real window, opening the Champs menu before choosing a level
+	raised SubscriptOutOfBounds (empty menu)."
 	| window champs |
 	window := app open.
 	[ champs := window adapter widget allMorphs

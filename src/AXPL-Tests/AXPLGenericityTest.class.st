@@ -1,9 +1,9 @@
 "
-Tests de généricité et de validation du framework : le même AXPLFormBuilder
-fonctionne avec tout objet métier qui implémente descriptionForAXPL
-(ClientHopital et Etudiant), l'ordre des champs déclaré via priority: est
-préservé par le vrai SRPriorityContainer, et les conditions de validation
-(beRequired, bePositive, addCondition:labelled:) sont respectées.
+Genericity and validation tests of the framework: the same AXPLFormBuilder
+works with any business object implementing descriptionForAXPL (ClientHopital
+and Etudiant), the field order declared through priority: is preserved by the
+real SRPriorityContainer, and the validation conditions (beRequired,
+bePositive, addCondition:labelled:) are respected.
 "
 Class {
 	#name : 'AXPLGenericityTest',
@@ -30,7 +30,7 @@ AXPLGenericityTest >> setUp [
 
 { #category : 'tests' }
 AXPLGenericityTest >> testGenericite [
-    "Le framework fonctionne avec tout objet qui implémente descriptionForAXPL"
+    "The framework works with any object implementing descriptionForAXPL"
     self assert: (client class respondsTo: #descriptionForAXPL).
     self assert: container children notEmpty.
     self assert: (builder build isKindOf: Collection).
@@ -38,7 +38,7 @@ AXPLGenericityTest >> testGenericite [
 
 { #category : 'tests' }
 AXPLGenericityTest >> testGenericiteEtudiant [
-    "Le framework fonctionne aussi avec Etudiant, pas seulement ClientHopital"
+    "The framework also works with Etudiant, not only ClientHopital"
     | etudiant etudiantContainer etudiantBuilder |
     etudiant := Etudiant new.
     etudiantContainer := etudiant class descriptionForAXPL.
@@ -54,9 +54,9 @@ AXPLGenericityTest >> testGenericiteEtudiant [
 
 { #category : 'tests' }
 AXPLGenericityTest >> testOrdreChampsParPriorite [
-    "Le vrai SRPriorityContainer trie ses enfants par priority: — vérifie
-    que l'ordre déclaré complet (pas seulement le premier) est préservé
-    après la migration vers le vrai container de SimpleRene."
+    "The real SRPriorityContainer sorts its children by priority:: checks that the
+    complete declared order (not only the first) is preserved after migrating to
+    SimpleRene's real container."
     | labels |
     labels := container children collect: [ :d | d label ].
     self assert: labels asArray equals: #(
@@ -67,8 +67,8 @@ AXPLGenericityTest >> testOrdreChampsParPriorite [
 
 { #category : 'tests' }
 AXPLGenericityTest >> testOrdreChampsParPrioriteEtudiant [
-    "Même vérification que testOrdreChampsParPriorite, côté Etudiant —
-    parité de couverture entre les deux objets métier de démonstration."
+    "Same check as testOrdreChampsParPriorite, on the Etudiant side: coverage parity
+    between the two demonstration business objects."
     | etudiant labels |
     etudiant := Etudiant new.
     labels := etudiant class descriptionForAXPL children collect: [ :d | d label ].
@@ -79,7 +79,7 @@ AXPLGenericityTest >> testOrdreChampsParPrioriteEtudiant [
 
 { #category : 'tests' }
 AXPLGenericityTest >> testValidationAgePositif [
-    "beRequired + bePositive sur 'Âge' (ClientHopital)"
+    "beRequired + bePositive on 'Âge' (ClientHopital)"
     | desc |
     desc := container children detect: [ :d | d label = 'Âge' ].
     self deny: (desc isSatisfiedBy: -5).
@@ -88,7 +88,7 @@ AXPLGenericityTest >> testValidationAgePositif [
 
 { #category : 'tests' }
 AXPLGenericityTest >> testValidationChampRequis [
-    "beRequired sur 'Nom' (ClientHopital) : refuse nil, accepte une String"
+    "beRequired on 'Nom' (ClientHopital): refuses nil, accepts a String"
     | desc |
     desc := container children detect: [ :d | d label = 'Nom' ].
     self deny: (desc isSatisfiedBy: nil).
@@ -97,7 +97,7 @@ AXPLGenericityTest >> testValidationChampRequis [
 
 { #category : 'tests' }
 AXPLGenericityTest >> testValidationMoyenneEtudiant [
-    "Condition personnalisée sur 'Moyenne' (Etudiant) : bornée entre 0 et 20"
+    "Custom condition on 'Moyenne' (Etudiant): bounded between 0 and 20"
     | etudiant etudiantContainer desc |
     etudiant := Etudiant new.
     etudiantContainer := etudiant class descriptionForAXPL.

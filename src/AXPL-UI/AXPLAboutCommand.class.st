@@ -1,5 +1,5 @@
 "
-Ce quest AXΨL.
+What AXΨL is.
 "
 Class {
 	#name : 'AXPLAboutCommand',

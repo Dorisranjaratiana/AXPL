@@ -1,7 +1,7 @@
-"Charge AXΨL dans l'image en cours et l'enregistre.
-Utilisé par la CI (.github/workflows/tests.yml, job image) :
+"Loads AXΨL into the current image and saves it.
+Used by the CI (.github/workflows/tests.yml, image job):
   ./pharo AXPL.image st --quit tools/build-image.st
-La variable d'environnement AXPL_REPO donne le dossier du dépôt."
+The AXPL_REPO environment variable gives the repository folder."
 | repo |
 repo := Smalltalk os environment at: 'AXPL_REPO'.
 [ Metacello new

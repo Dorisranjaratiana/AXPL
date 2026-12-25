@@ -1,8 +1,8 @@
 "
-⑧ Une modification Ψ refusée parce qu'elle casserait le formulaire pour un
-niveau d'utilisateur (ex. : cacher un champ obligatoire aux niveaux qui ne
-pourraient alors plus enregistrer). Son messageText dit pourquoi, et quoi
-faire à la place : l'interface le montre tel quel à l'utilisateur.
+⑧ A Ψ modification refused because it would break the form for some user
+level (e.g. hiding a required field from levels that could then no longer
+save). Its messageText says why, and what to do instead: the interface shows
+it to the user as it is.
 "
 Class {
 	#name : 'AXPLRefusal',

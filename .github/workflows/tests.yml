@@ -13,7 +13,7 @@ on:
   workflow_dispatch:
 
 jobs:
-  # Charge AXΨL dans un Pharo 13 neuf et lance tous les tests.
+  # Loads AXΨL into a fresh Pharo 13 and runs all the tests.
   tests:
     runs-on: ubuntu-latest
     name: Tests (Pharo 13)
@@ -22,33 +22,33 @@ jobs:
       - uses: hpi-swa/setup-smalltalkCI@v1
         with:
           smalltalk-image: Pharo64-13
-      - name: Charger AXΨL et lancer les tests
+      - name: Load AXΨL and run the tests
         run: smalltalkci -s Pharo64-13
         timeout-minutes: 15
 
-  # Fabrique une image Pharo 13 avec AXΨL déjà chargé, prête à ouvrir.
-  # Elle est gardée 30 jours dans l'onglet Actions (artefact « AXPL-image »),
-  # et jointe à la release quand on pousse un tag v… (par exemple v1.0).
+  # Builds a Pharo 13 image with AXΨL already loaded, ready to open.
+  # It is kept 30 days in the Actions tab (artifact « AXPL-image »),
+  # and attached to the release when a v… tag is pushed (for example v1.0).
   image:
     needs: tests
     runs-on: ubuntu-latest
-    name: Image Pharo prête à l'emploi
+    name: Ready-to-use Pharo image
     permissions:
       contents: write
     steps:
       - uses: actions/checkout@v4
-      - name: Pharo 13 neuf
+      - name: Fresh Pharo 13
         run: |
           mkdir -p build && cd build
           curl -sSL https://get.pharo.org/64/130+vm | bash
           ./pharo Pharo.image save AXPL
-      - name: Charger AXΨL et enregistrer l'image
+      - name: Load AXΨL and save the image
         working-directory: build
         env:
           AXPL_REPO: ${{ github.workspace }}
         run: ./pharo --headless AXPL.image st "$AXPL_REPO/tools/build-image.st"
         timeout-minutes: 15
-      - name: Préparer le zip
+      - name: Prepare the zip
         working-directory: build
         run: |
           mkdir AXPL
@@ -59,6 +59,6 @@ jobs:
           name: AXPL-image
           path: AXPL-image.zip
           retention-days: 30
-      - name: Joindre l'image à la release
+      - name: Attach the image to the release
         if: startsWith(github.ref, 'refs/tags/v')
-        run: gh release create "${{ github.ref_name }}" AXPL-image.zip --title "AXΨL ${{ github.ref_name }}" --notes "Image Pharo 13 avec AXΨL chargé. Ouvrir AXPL.image avec Pharo Launcher ou la VM Pharo 13." || gh release upload "${{ github.ref_name }}" AXPL-image.zip --clobber
+        run: gh release create "${{ github.ref_name }}" AXPL-image.zip --title "AXΨL ${{ github.ref_name }}" --notes "Pharo 13 image with AXΨL loaded. Open AXPL.image with Pharo Launcher or the Pharo 13 VM." || gh release upload "${{ github.ref_name }}" AXPL-image.zip --clobber

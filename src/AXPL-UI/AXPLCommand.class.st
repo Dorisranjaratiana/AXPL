@@ -1,31 +1,31 @@
 "
-Les actions de la fenêtre AXΨL sont des
-commandes Commander2 (CmCommand), dont Spec construit les menus
-(AXPLFormApp class >> buildCommandsGroupWith:forRoot:). Le contexte d'une
-commande est la fenêtre AXPLFormApp.
+The actions of the AXΨL window are Commander2 commands (CmCommand), from which
+Spec builds the menus
+(AXPLFormApp class >> buildCommandsGroupWith:forRoot:). The context of a
+command is the AXPLFormApp window.
 
-	AXPLCommand                      abstrait
+	AXPLCommand                      abstract
 	 ├─ AXPLOpenDossierCommand, AXPLSaveCommand, AXPLSaveAsCommand,
-	 │  AXPLResetCommand, AXPLCloseCommand                          (menu Fichier)
-	 ├─ AXPLPsiCreateFieldCommand, AXPLPsiUndoCommand, AXPLTraceCommand (menu Ψ)
-	 ├─ AXPLGuideCommand, AXPLAboutCommand                          (menu Aide)
-	 └─ AXPLFieldCommand              abstrait : générées depuis une description
+	 │  AXPLResetCommand, AXPLCloseCommand                          (Fichier menu)
+	 ├─ AXPLPsiCreateFieldCommand, AXPLPsiUndoCommand, AXPLTraceCommand (Ψ menu)
+	 ├─ AXPLGuideCommand, AXPLAboutCommand                          (Aide menu)
+	 └─ AXPLFieldCommand              abstract: generated from a description
 	     ├─ AXPLExplainFieldCommand          Pourquoi ce champ ?
 	     ├─ AXPLRelabelFieldCommand          Renommer… (Ψ)
 	     ├─ AXPLChangeLevelFieldCommand      Changer le niveau… (Ψ)
-	     ├─ AXPLToggleRequiredFieldCommand   Rendre obligatoire / facultatif (Ψ)   sauf case à cocher
-	     ├─ AXPLEditOptionsFieldCommand      Modifier les options… (Ψ)             champs à choix
+	     ├─ AXPLToggleRequiredFieldCommand   Rendre obligatoire / facultatif (Ψ)   except check boxes
+	     ├─ AXPLEditOptionsFieldCommand      Modifier les options… (Ψ)             choice fields
 	     ├─ AXPLEditExplanationFieldCommand  Modifier l'explication… (Ψ)
 	     └─ AXPLRemoveFieldCommand           Supprimer (Ψ)
 
-Les mêmes commandes servent partout, et c'est Spec qui fabrique chaque
-endroit où on les trouve :
-  - la barre de menus Dossier / Champs / Ψ (asMenuBarPresenter) ;
-  - le menu du clic droit sur un champ (actions: du label et du champ de
-    saisie) ;
-  - les boutons de la fenêtre (asButtonPresenter) et le menu du bouton Ψ
-    (asMenuPresenter) ;
-  - les raccourcis clavier (defaultShortcutKey, installés par actions:).
+The same commands are used everywhere, and Spec builds each place where they
+are found:
+  - the Dossier / Champs / Ψ menu bar (asMenuBarPresenter);
+  - the right-click menu on a field (actions: of the label and the input
+    field);
+  - the buttons of the window (asButtonPresenter) and the menu of the Ψ button
+    (asMenuPresenter);
+  - the keyboard shortcuts (defaultShortcutKey, installed by actions:).
 "
 Class {
 	#name : 'AXPLCommand',
@@ -37,15 +37,15 @@ Class {
 
 { #category : 'accessing' }
 AXPLCommand class >> defaultShortcutKey [
-	"Le raccourci clavier de la commande (nil : aucun). Spec l'affiche dans
-	les menus et l'installe dans la fenêtre."
+	"The keyboard shortcut of the command (nil: none). Spec shows it in the menus
+	and installs it in the window."
 	^ nil
 ]
 
 { #category : 'accessing' }
 AXPLCommand class >> defaultIconName [
-	"L'icône de la commande (nil : aucune), montrée par les menus et les
-	boutons que Spec construit."
+	"The icon of the command (nil: none), shown by the menus and buttons that Spec
+	builds."
 	^ nil
 ]
 
@@ -56,13 +56,13 @@ AXPLCommand class >> isAbstract [
 
 { #category : 'accessing' }
 AXPLCommand >> app [
-	"La fenêtre AXPLFormApp sur laquelle agit la commande."
+	"The AXPLFormApp window the command acts on."
 	^ self context
 ]
 
 { #category : 'converting' }
 AXPLCommand >> asSpecCommand [
-	"La commande telle que Spec l'utilise, avec son raccourci clavier."
+	"The command as Spec uses it, with its keyboard shortcut."
 	| specCommand |
 	specCommand := super asSpecCommand.
 	self class defaultShortcutKey ifNotNil: [ :key | specCommand shortcutKey: key ].
@@ -77,8 +77,8 @@ AXPLCommand >> isPsiAvailable [
 
 { #category : 'testing' }
 AXPLCommand class >> isPsi [
-	"Une commande Ψ (réflexivité) n'est montrée qu'au niveau le plus
-	privilégié : ailleurs elle est cachée — pas seulement grisée — dans
-	les menus, la barre d'outils et le clic droit."
+	"A Ψ (reflexivity) command is only shown at the most privileged level:
+	elsewhere it is hidden, not merely greyed out, in the menus, the toolbar and
+	the right-click menu."
 	^ false
 ]

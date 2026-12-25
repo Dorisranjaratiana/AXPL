@@ -1,8 +1,7 @@
 "
-Tests de la hiérarchie de contextes :
-AXPLContext et ses sous-classes AXPLLevelContext, AXPLRequiredOnlyContext,
-AXPLCompositeContext — quels champs chacun montre, et pourquoi il masque
-les autres (②).
+Tests of the context hierarchy: AXPLContext and its subclasses
+AXPLLevelContext, AXPLRequiredOnlyContext, AXPLCompositeContext: which fields
+each shows, and why it hides the others (②).
 "
 Class {
 	#name : 'AXPLContextTest',
@@ -37,7 +36,7 @@ AXPLContextTest >> testHierarchie [
 
 { #category : 'tests' }
 AXPLContextTest >> testLeContexteDeNiveauEstLeFiltrageHistorique [
-	"Rien ne change pour les niveaux : même résultat que visibleFieldsAt:."
+	"Nothing changes for the levels: same result as visibleFieldsAt:."
 	AXPLFormBuilder levels do: [ :lvl |
 		self
 			assert: (self labelsIn: (AXPLContext level: lvl))
@@ -51,7 +50,7 @@ AXPLContextTest >> testNiveauInconnuRefuse [
 
 { #category : 'tests' }
 AXPLContextTest >> testObligatoiresSeulementEnleveLesChampsOptionnels [
-	"Un contexte enlève les descriptions optionnelles."
+	"A context removes optional descriptions."
 	| context |
 	context := AXPLContext requiredOnly.
 	self assert: ((framework visibleFieldsIn: context) allSatisfy: [ :d | d isRequired ]).
@@ -62,7 +61,7 @@ AXPLContextTest >> testObligatoiresSeulementEnleveLesChampsOptionnels [
 
 { #category : 'tests' }
 AXPLContextTest >> testCompositionDeContextes [
-	"Simple + obligatoires seulement : les champs obligatoires du niveau Simple."
+	"Simple + required only: the required fields of the Simple level."
 	| context attendu |
 	context := (AXPLContext level: #simple) & AXPLContext requiredOnly.
 	self assert: (context isKindOf: AXPLCompositeContext).
@@ -85,7 +84,7 @@ AXPLContextTest >> testUneCompositionSeCompose [
 
 { #category : 'tests' }
 AXPLContextTest >> testChaqueContexteDitPourquoiIlMasque [
-	"② La raison donnée est celle du contexte qui masque le champ."
+	"② The reason given is that of the context that hides the field."
 	| allergies sexe context |
 	allergies := framework psiEngine readDescription: 'Allergies'.
 	sexe := framework psiEngine readDescription: 'Sexe'.
@@ -100,7 +99,7 @@ AXPLContextTest >> testChaqueContexteDitPourquoiIlMasque [
 
 { #category : 'tests' }
 AXPLContextTest >> testLesChampsPsiSuiventLesContextes [
-	"Un champ créé par Ψ est filtré comme les autres (ici : facultatif)."
+	"A field created by Ψ is filtered like the others (here: optional)."
 	framework psiEngine createField: 'Note interne' type: SRStringDescription level: #simple.
 	self assert: ((self labelsIn: (AXPLContext level: #simple)) includes: 'Note interne').
 	self deny: ((self labelsIn: (AXPLContext level: #simple) & AXPLContext requiredOnly) includes: 'Note interne').
@@ -108,8 +107,8 @@ AXPLContextTest >> testLesChampsPsiSuiventLesContextes [
 
 { #category : 'tests' }
 AXPLContextTest >> testUnNouveauContexteSansToucherAuFramework [
-	"Extensibilité : un contexte écrit à la volée (ici les champs Date)
-	fonctionne sans modifier AXΨL."
+	"Extensibility: a context written on the fly (here Date fields) works without
+	modifying AXΨL."
 	| context |
 	context := AXPLContextDatesOnly new.
 	self assert: (self labelsIn: context) equals: #( 'Date d''Admission' ).

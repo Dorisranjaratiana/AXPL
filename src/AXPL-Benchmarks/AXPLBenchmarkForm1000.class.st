@@ -1,5 +1,5 @@
 "
-Formulaire de mesure à 1000 champs.
+1000-field measurement form.
 "
 Class {
 	#name : 'AXPLBenchmarkForm1000',

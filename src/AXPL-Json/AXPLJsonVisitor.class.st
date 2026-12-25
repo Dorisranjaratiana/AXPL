@@ -1,14 +1,14 @@
 "
-""Implémentation concrète d'AXPLVisitor qui produit une structure de
-données pure (Dictionary/Array/String/Number/Boolean, pas d'objet Spec)
-au lieu de widgets desktop. Ne dépend que d'AXPL-Core — aucune trace de
-Spec2. C'est la preuve que le portage web (Seaside, ou un frontend
-JS séparé consommant cette structure) n'a pas besoin de dupliquer la
-logique d'adaptation (①), d'explicabilité (②) ou de réflexivité (Ψ).
+""Concrete implementation of AXPLVisitor that produces a pure data structure
+(Dictionary/Array/String/Number/Boolean, no Spec object) instead of desktop
+widgets. Depends only on AXPL-Core: no trace of Spec2. It is the proof that a
+web port (Seaside, or a separate JS frontend consuming this structure) does not
+need to duplicate the logic of adaptation (①), explainability (②) or
+reflexivity (Ψ).
 
-Le résultat de visit:/acceptAXPLVisitor: est directement sérialisable en
-JSON par n'importe quel writer (NeoJSON, STON, etc.) — AXPL-Json ne
-prend pas parti sur lequel utiliser.""
+The result of visit:/acceptAXPLVisitor: can be serialized directly to JSON by
+any writer (NeoJSON, STON, etc.); AXPL-Json does not take sides on which one to
+use.""
 "
 Class {
 	#name : 'AXPLJsonVisitor',
@@ -56,8 +56,8 @@ AXPLJsonVisitor >> visitNumberDescription: aDescription [
 
 { #category : 'visiting' }
 AXPLJsonVisitor >> visitPasswordDescription: aDescription [
-	"Le mot de passe stocké n'est jamais renvoyé au client : un champ
-	password s'écrit (POST /field), il ne se relit pas."
+	"The stored password is never returned to the client: a password field is
+	written (POST /field), it is not read back."
 	| json |
 	json := self jsonFor: aDescription type: 'password'.
 	json at: #value put: nil.

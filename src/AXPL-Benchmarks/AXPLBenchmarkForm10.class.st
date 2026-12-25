@@ -1,5 +1,5 @@
 "
-Formulaire de mesure à 10 champs.
+10-field measurement form.
 "
 Class {
 	#name : 'AXPLBenchmarkForm10',

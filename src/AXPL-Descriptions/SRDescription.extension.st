@@ -2,53 +2,53 @@ Extension { #name : 'SRDescription' }
 
 { #category : '*AXPL-Descriptions' }
 SRDescription >> acceptAXPLVisitor: aVisitor [
-	"Protocole de double-dispatch propre à AXPL : contrairement à
-	#acceptSimpleReneVisitor: (natif, sans ^, pensé pour des visiteurs à
-	effet de bord), celui-ci renvoie le résultat du visiteur — nécessaire
-	pour qu'AXPLSpecVisitor puisse construire et retourner un widget."
+	"AXPL's own double-dispatch protocol: unlike #acceptSimpleReneVisitor:
+	(native, without ^, meant for visitors with side effects), this one
+	returns the visitor's result, which AXPLSpecVisitor needs to build and
+	return a widget."
 
 	^ aVisitor visitDescription: self
 ]
 
 { #category : '*AXPL-Descriptions' }
 SRDescription >> axplExplanation [
-	"② Le décorateur d'explicabilité, ou nil s'il n'a jamais été posé."
+	"② The explainability decorator, or nil if none was ever set."
 
 	^ self propertyAt: #axplExplanation ifAbsent: [ nil ]
 ]
 
 { #category : '*AXPL-Descriptions' }
 SRDescription >> axplExplanation: anExplanationOrNil [
-	"nil retire la propriété (retour au #comment de SimpleRene)."
+	"nil removes the property (back to SimpleRene's #comment)."
 
 	self propertyAt: #axplExplanation putRemovingNil: anExplanationOrNil
 ]
 
 { #category : '*AXPL-Descriptions' }
 SRDescription >> axplId [
-	"② L'identifiant fixe du champ, ou nil s'il n'en a pas encore : le
-	moteur Ψ le pose sur chaque champ (sélecteur de l'accessor pour un
-	champ déclaré, clé de #properties pour un champ créé par Ψ). Il ne
-	change jamais, même quand le label change : les modifications et leur
-	rejeu s'en servent pour retrouver le champ."
+	"② The field's fixed identifier, or nil if it has none yet: the Ψ engine
+	sets one on every field (the accessor's selector for a declared field,
+	the #properties key for a field created by Ψ). It never changes, even
+	when the label does: modifications and their replay use it to find the
+	field."
 
 	^ self propertyAt: #axplId ifAbsent: [ nil ]
 ]
 
 { #category : '*AXPL-Descriptions' }
 SRDescription >> axplId: aSymbol [
-	"Peut aussi être posé dans descriptionForAXPL, pour choisir l'identifiant."
+	"Can also be set in descriptionForAXPL, to choose the identifier."
 
 	self propertyAt: #axplId put: aSymbol asSymbol
 ]
 
 { #category : '*AXPL-Descriptions' }
 SRDescription >> commentFor: aLevel [
-	"② Explicabilité (X) : le texte à montrer à ce niveau. Ordre de
-	recherche : l'explication AXPL du niveau, puis l'explication AXPL
-	commune (AXPLExplanation, rangée dans les propriétés), puis le
-	#comment de SimpleRene. Un #comment Dictionary (ancien format AXPL)
-	reste lu, pour ne pas casser une application existante."
+	"② Explainability (X): the text to show at this level. Search order: the
+	AXPL explanation of the level, then the common AXPL explanation
+	(AXPLExplanation, stored in the properties), then SimpleRene's #comment.
+	A Dictionary #comment (old AXPL format) is still read, so as not to break
+	an existing application."
 
 	| raw |
 	self axplExplanation ifNotNil: [ :explanation |
@@ -63,8 +63,8 @@ SRDescription >> commentFor: aLevel [
 
 { #category : '*AXPL-Descriptions' }
 SRDescription >> explanation [
-	"② Le décorateur d'explicabilité, créé au premier besoin (en reprenant
-	un éventuel #comment existant, pour ne rien perdre)."
+	"② The explainability decorator, created on first need (taking over any
+	existing #comment, so that nothing is lost)."
 
 	^ self
 		propertyAt: #axplExplanation
@@ -73,8 +73,8 @@ SRDescription >> explanation [
 
 { #category : '*AXPL-Descriptions' }
 SRDescription >> explanation: aStringOrDictionary [
-	"② Déclare l'explication : une String (la même à tous les niveaux) ou
-	un Dictionary niveau → texte. N'écrit jamais dans #comment."
+	"② Declares the explanation: a String (the same at every level) or a
+	Dictionary level → text. Never writes into #comment."
 
 	self axplExplanation: ((aStringOrDictionary isKindOf: Dictionary)
 		ifTrue: [ AXPLExplanation perLevel: aStringOrDictionary ]
@@ -83,7 +83,7 @@ SRDescription >> explanation: aStringOrDictionary [
 
 { #category : '*AXPL-Descriptions' }
 SRDescription >> level [
-	"① Adaptation (A) : niveau d'utilisateur pouvant voir ce champ."
+	"① Adaptation (A): the user level that may see this field."
 
 	^ self propertyAt: #axplLevel ifAbsent: [ #simple ]
 ]
@@ -95,11 +95,10 @@ SRDescription >> level: aSymbol [
 
 { #category : '*AXPL-Descriptions' }
 SRDescription >> validationMessageFor: anObject [
-	"nil si anObject respecte les règles de la description (requis, type,
-	conditions comme bePositive ou addCondition:labelled:), sinon le
-	message d'erreur de SimpleRene — pour l'afficher à l'utilisateur au
-	lieu de refuser la saisie en silence (isSatisfiedBy: ne dit que
-	true/false)."
+	"nil if anObject satisfies the rules of the description (required, type,
+	conditions such as bePositive or addCondition:labelled:), otherwise
+	SimpleRene's error message, to show it to the user instead of silently
+	refusing the input (isSatisfiedBy: only says true/false)."
 
 	[ self validate: anObject ]
 		on: SRValidationError
@@ -109,7 +108,7 @@ SRDescription >> validationMessageFor: anObject [
 
 { #category : '*AXPL-Descriptions' }
 SRDescription >> isHiddenByPsi [
-	"⑭ Masqué à la demande (Ψ), à tous les niveaux ; la valeur est gardée."
+	"⑭ Hidden on request (Ψ), at every level; the value is kept."
 	^ self propertyAt: #axplHidden ifAbsent: [ false ]
 ]
 

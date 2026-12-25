@@ -1,9 +1,8 @@
 "
-Tests du décorateur d'explicabilité ② AXPLExplanation : les explications
-vivent dans les propriétés de la description (propertyAt: #axplExplanation),
-le #comment de SimpleRene reste une String d'aide (son contrat, celui
-qu'affiche Spec-Form) et sert de repli ; l'ancien format (Dictionary dans
-#comment) reste lu.
+Tests of the explainability decorator ② AXPLExplanation: explanations live in
+the description's properties (propertyAt: #axplExplanation), SimpleRene's
+#comment remains a help String (its contract, the one Spec-Form displays) and
+serves as fallback; the old format (Dictionary in #comment) is still read.
 "
 Class {
 	#name : 'AXPLExplanationTest',
@@ -14,8 +13,7 @@ Class {
 
 { #category : 'tests' }
 AXPLExplanationTest >> testLesExemplesNeDetournentPlusLeCommentDeSimpleRene [
-    "Régression : les explications par
-    niveau étaient rangées dans #comment sous forme de Dictionary."
+    "Regression: the per-level explanations were stored in #comment as a Dictionary."
     { ClientHopital. Etudiant } do: [ :class |
         class descriptionForAXPL children do: [ :desc |
             self assert: (desc comment isNil or: [ desc comment isString ]).
@@ -55,7 +53,7 @@ AXPLExplanationTest >> testLeTexteDuNiveauPrimeSurLeTexteCommun [
 
 { #category : 'tests' }
 AXPLExplanationTest >> testLeCommentDeSimpleReneSertDeRepli [
-    "Une description SimpleRene ordinaire garde son aide à tous les niveaux."
+    "An ordinary SimpleRene description keeps its help at every level."
     | desc |
     desc := SRStringDescription new comment: 'Aide SimpleRene.'; yourself.
     self assert: (desc commentFor: #expert) equals: 'Aide SimpleRene.'.
@@ -64,7 +62,7 @@ AXPLExplanationTest >> testLeCommentDeSimpleReneSertDeRepli [
 
 { #category : 'tests' }
 AXPLExplanationTest >> testAncienFormatToujoursLu [
-    "Compatibilité avec AXPL v1 : Dictionary rangé dans #comment."
+    "Compatibility with AXPL v1: Dictionary stored in #comment."
     | desc |
     desc := SRStringDescription new
         comment: (Dictionary new at: #simple put: 'Ancien.'; yourself);
@@ -86,7 +84,7 @@ AXPLExplanationTest >> testPsiNeToucheJamaisAuCommentDeSimpleRene [
     self assert: desc comment equals: 'Aide SimpleRene.'.
     self assert: (desc commentFor: #expert) equals: 'Aide experte.'.
     self assert: (desc commentFor: #simple) equals: 'Aide SimpleRene.'.
-    "↶ : sans décorateur avant, l'annulation le retire complètement."
+    "↶: without a decorator before, undoing removes it completely."
     engine undoLast.
     self deny: (desc hasProperty: #axplExplanation).
     self assert: (desc commentFor: #expert) equals: 'Aide SimpleRene.'.
@@ -94,7 +92,7 @@ AXPLExplanationTest >> testPsiNeToucheJamaisAuCommentDeSimpleRene [
 
 { #category : 'tests' }
 AXPLExplanationTest >> testOrigineDuChamp [
-    "Le décorateur dit si le champ a été déclaré ou créé par Ψ."
+    "The decorator says whether the field was declared or created by Ψ."
     | container engine |
     container := ClientHopital descriptionForAXPL.
     engine := AXPLReflexivityEngine new metaContainer: container; yourself.

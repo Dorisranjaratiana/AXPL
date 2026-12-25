@@ -1,8 +1,7 @@
 "
-Tests du banc de mesures (point 15), sur de petits formulaires : les
-formulaires générés, les modifications (toujours acceptées et rejouables),
-la médiane et le rapport. Les temps eux-mêmes ne sont pas jugés : ils
-dépendent de la machine.
+Tests of the measurement bench (point 15), on small forms: the generated forms,
+the modifications (always accepted and replayable), the median and the report.
+The times themselves are not judged: they depend on the machine.
 "
 Class {
 	#name : 'AXPLBenchmarkTest',
@@ -47,7 +46,7 @@ AXPLBenchmarkTest >> testLesValeursRempliesSontValidesEtRechargees [
 
 { #category : 'tests' }
 AXPLBenchmarkTest >> testChaqueModificationAjouteUnEvenementEtSeRejoue [
-	"Les mêmes modifications, rejouées, donnent le même formulaire."
+	"The same modifications, replayed, give the same form."
 	| framework reloaded snapshot |
 	framework := AXPLFramework for: AXPLBenchmarkForm10 new.
 	self benchmark applyModifications: 200 to: framework.

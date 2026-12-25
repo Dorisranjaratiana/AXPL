@@ -1,8 +1,8 @@
 "
-Tests de Masquer / Afficher par Ψ (point 14) : un champ masqué disparaît
-du formulaire à tous les niveaux sans perdre sa valeur ; il se réaffiche ;
-la modification est tracée, racontée, annulable et rejouée ; un champ
-obligatoire ne peut pas être masqué.
+Tests of Hide / Show by Ψ (point 14): a hidden field disappears from the form
+at every level without losing its value; it can be shown again; the
+modification is traced, narrated, undoable and replayed; a required field cannot
+be hidden.
 "
 Class {
 	#name : 'AXPLHideTest',
@@ -150,7 +150,7 @@ AXPLHideTest >> testLeMasquageEstRejoueEtLaValeurGardee [
 
 { #category : 'tests' }
 AXPLHideTest >> testLeDeplacementEnjambeUnChampMasque [
-	"Sexe est entre Âge et Urgent : masqué, il est enjambé."
+	"Sexe is between Âge and Urgent: hidden, it is stepped over."
 	| labels |
 	labels := self visibleLabelsAt: #expert.
 	self assert: (labels first: 5) equals: #( 'Nom' 'Prénom' 'Âge' 'Sexe' 'Urgent' ).
@@ -175,7 +175,7 @@ AXPLHideTest >> testLesCommandesMasquerEtAfficher [
 	self assert: afficher canBeExecuted.
 	self answering: 'Sexe' during: [ afficher execute ].
 	self assert: engine hiddenLabels isEmpty.
-	"Un champ obligatoire : la commande explique le refus."
+	"A required field: the command explains the refusal."
 	messages := self answering: true during: [ app runPsiHide: 'Nom' ].
 	self assert: (messages first includesSubstring: 'Impossible de masquer « Nom »').
 	app levelDropList selectItem: #simple.

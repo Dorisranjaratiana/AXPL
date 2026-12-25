@@ -1,30 +1,30 @@
 "
-""Presenter principal du framework AXPL. Orchestre toutes les relations architecturales.
-Slots principaux :
-  - framework : la façade AXPLFramework — porte le metaContainer (source
-    unique de vérité) et l'unique moteur Ψ, créés une seule fois dans targetObject:
-  - levelDropList : sélection du niveau utilisateur (⑨), à droite des
-    menus ; le titre de la fenêtre indique le niveau choisi
-  - les actions passent toutes par des commandes Commander2 (AXPLCommand) : la barre de menus, la barre d'icônes à côté d'elle et le
-    menu du clic droit sur chaque champ sont construits par Spec avec ces
-    commandes, et leurs raccourcis clavier installés par Spec (actions:)
-  - une seule ligne en haut : les menus Fichier, Champs, Ψ (niveau le
-    plus privilégié seulement) et Aide, construits par Spec depuis les
-    commandes, et la liste des niveaux à droite. Pas de barre d'outils :
-    aucune action n'est à deux endroits. Les commandes Ψ (isPsi) sont
-    cachées — pas seulement grisées — aux autres niveaux, dans les menus
-    et le clic droit ;
-    💾 dossiers STON rangés dans dossiersDirectory (par défaut
-    <image>/axpl-dossiers) : un fichier par dossier (les valeurs), et
-    personnalisation/<Classe>.ston (les modifications Ψ du formulaire,
-    communes à tous les dossiers de cette classe). L'ouverture de la
-    fenêtre, un nouveau dossier et l'ouverture d'un dossier chargent le
-    modèle du concepteur, puis la personnalisation, puis les valeurs
-updateInterface : méthode centrale qui orchestre ①②⑦⑧⑨⑩. Le formulaire
-lui-même est dessiné par Spec-Form (AXPLSpecFormPresenter, package
-AXPL-SpecForm), sous la liste des niveaux ; AXΨL lui donne les champs
-visibles ①, l'explication de chaque champ ② et la validation des saisies.
-targetObject: : point d'entrée — crée la façade puis déclenche le rendu.""
+""Main presenter of the AXPL framework. It orchestrates all the architectural
+relations.
+Main slots:
+  - framework: the AXPLFramework facade; holds the metaContainer (single source
+    of truth) and the only Ψ engine, created once in targetObject:
+  - levelDropList: selection of the user level (⑨), to the right of the menus;
+    the window title shows the chosen level
+  - all actions go through Commander2 commands (AXPLCommand): the menu bar, the
+    icon bar next to it and the right-click menu on each field are built by
+    Spec with these commands, and their keyboard shortcuts installed by Spec
+    (actions:)
+  - a single line at the top: the Fichier, Champs, Ψ (most privileged level
+    only) and Aide menus, built by Spec from the commands, and the level list on
+    the right. No toolbar: no action is in two places. The Ψ commands (isPsi)
+    are hidden, not merely greyed out, at the other levels, in the menus and the
+    right click;
+    💾 STON records stored in dossiersDirectory (by default
+    <image>/axpl-dossiers): one file per record (the values), and
+    personnalisation/<Class>.ston (the Ψ modifications of the form, shared by
+    all records of this class). Opening the window, a new record and opening a
+    record load the designer's model, then the customization, then the values
+updateInterface: the central method that orchestrates ①②⑦⑧⑨⑩. The form itself
+is drawn by Spec-Form (AXPLSpecFormPresenter, package AXPL-SpecForm), under the
+level list; AXΨL gives it the visible fields ①, the explanation of each field ②
+and the validation of the inputs.
+targetObject:: entry point; creates the facade then triggers the rendering.""
 "
 Class {
 	#name : 'AXPLFormApp',
@@ -53,53 +53,52 @@ Class {
 
 { #category : 'accessing' }
 AXPLFormApp class >> neutralHeight [
-    "Écran de départ, avant le choix d'un niveau : barre de titre, ligne
-    des menus et du niveau, et « Choisissez un niveau. » — mesuré sur une
-    vraie fenêtre."
+    "Start screen, before a level is chosen: title bar, menu and level line, and
+    « Choisissez un niveau. »; measured on a real window."
     ^ 80 + self menuBarHeight
 ]
 
 { #category : 'accessing' }
 AXPLFormApp class >> rowPitch [
-    "Estimation d'une ligne du formulaire, avant la mesure : une zone de
-    saisie fait la hauteur de la police + 7 pixels (24 avec la police de
-    17 pixels de Pharo ; environ 30 avec une police plus grande), puis
-    rowSpacing d'espace. La fenêtre est ensuite ajustée sur la mesure."
+    "Estimate of one form row, before measuring: an input field is the font height
+    + 7 pixels high (24 with Pharo's 17-pixel font; about 30 with a larger
+    font), then rowSpacing of space. The window is then adjusted to the
+    measurement."
     ^ StandardFonts defaultFont height + 7 + self rowSpacing
 ]
 
 { #category : 'accessing' }
 AXPLFormApp class >> rowSpacing [
-    "L'espace entre deux lignes du formulaire (AXPLSpecFormBuilder)."
+    "The space between two rows of the form (AXPLSpecFormBuilder)."
     ^ 10
 ]
 
 { #category : 'accessing' }
 AXPLFormApp class >> margin [
-    "La marge intérieure de la fenêtre (normes courantes : 12 à 16)."
+    "The inner margin of the window (common standards: 12 to 16)."
     ^ 16
 ]
 
 { #category : 'accessing' }
 AXPLFormApp class >> hiddenButtonHeight [
-    "Le bouton « champs masqués » sous le formulaire, et l'espace au-dessus."
+    "The « champs masqués » button under the form, and the space above it."
     ^ 36
 ]
 
 { #category : 'accessing' }
 AXPLFormApp class >> windowChromeHeight [
-    "Tout ce qui n'est pas le formulaire : barre de titre, ligne des menus
-    et du niveau, espacements et marges, dont 16 pixels sous le dernier
-    champ — mesuré sur une vraie fenêtre (AXPLFormAppTest)."
+    "Everything that is not the form: title bar, menu and level line, spacings and
+    margins, including 16 pixels under the last field; measured on a real
+    window (AXPLFormAppTest)."
     ^ 119
 ]
 
 { #category : 'accessing' }
 AXPLFormApp class >> windowWidth [
-    "Juste assez large pour la ligne du haut en Expert : marge, menus
-    Fichier Champs Ψ Aide, 1,5 cm, liste des niveaux, marge — la même
-    marge à droite qu'à gauche. La même largeur à tous les niveaux : la
-    fenêtre ne change pas de largeur quand on change de niveau."
+    "Just wide enough for the top line in Expert: margin, Fichier Champs Ψ Aide
+    menus, 1.5 cm, level list, margin; the same margin on the right as on the
+    left. The same width at every level: the window does not change width when
+    the level changes."
     ^ (self windowFrameWidth + self margin) * 2
         + (self menuBarWidthFor: #( 'Fichier' 'Champs' 'Ψ' 'Aide' ))
         + self menuGap
@@ -108,14 +107,14 @@ AXPLFormApp class >> windowWidth [
 
 { #category : 'accessing' }
 AXPLFormApp class >> menuBarHeight [
-    "La ligne des menus et de la liste des niveaux (28) et l'espacement
-    qui la suit — mesurés sur une vraie fenêtre."
+    "The line of menus and level list (28) and the spacing that follows it; measured
+    on a real window."
     ^ 36
 ]
 
 { #category : 'instance creation' }
 AXPLFormApp class >> openOn: anAXPLFramework level: aLevel [
-	"Ouvre la fenêtre sur ce formulaire, au niveau donné."
+	"Opens the window on this form, at the given level."
 	| app |
 	app := self new.
 	app framework: anAXPLFramework.
@@ -131,13 +130,12 @@ AXPLFormApp class >> neutralMessage [
 
 { #category : 'layout' }
 AXPLFormApp >> defaultLayout [
-    "Une seule ligne en haut : les menus, et la liste des niveaux à droite.
-    Hauteur fixe posée sur des boîtes jamais reconstruites : menuContainer
-    est reconstruit à chaque changement de menus (refreshMenuBar) et Spec
-    oubliait alors sa hauteur — la place en trop d'une grande fenêtre
-    allait autour des menus. La liste des niveaux est hors de la partie
-    reconstruite : reconstruite, une liste démarrant sans sélection
-    efface son choix (verifyInitialStatus)."
+    "A single line at the top: the menus, and the level list on the right. Fixed
+    height set on boxes that are never rebuilt: menuContainer is rebuilt at
+    each menu change (refreshMenuBar) and Spec then forgot its height; the
+    extra space of a large window went around the menus. The level list is
+    outside the rebuilt part: rebuilt, a list starting without selection clears
+    its choice (verifyInitialStatus)."
     ^ SpBoxLayout newTopToBottom
         spacing: 8;
         borderWidth: self class margin;
@@ -150,10 +148,10 @@ AXPLFormApp >> defaultLayout [
 
 { #category : 'layout' }
 AXPLFormApp >> menuRow [
-    "La ligne du haut : les menus, juste assez larges pour leurs titres,
-    puis la liste des niveaux, calée à droite. La fenêtre est juste assez
-    large (windowWidth) pour qu'en Expert la liste soit à 1,5 cm (menuGap)
-    après « Aide » ; sans le menu Ψ, l'espace est un peu plus grand."
+    "The top line: the menus, just wide enough for their titles, then the level
+    list, aligned right. The window is just wide enough (windowWidth) for the
+    list to be 1.5 cm (menuGap) after « Aide » in Expert; without the Ψ menu,
+    the space is a little larger."
     ^ menuRow ifNil: [
         menuRow := SpBoxLayout newLeftToRight
             add: menuContainer width: self menuBarWidth;
@@ -164,15 +162,15 @@ AXPLFormApp >> menuRow [
 
 { #category : 'layout' }
 AXPLFormApp class >> menuGap [
-    "1,5 cm entre « Aide » et la liste des niveaux (57 pixels à 96 ppp)."
+    "1.5 cm between « Aide » and the level list (57 pixels at 96 dpi)."
     ^ 57
 ]
 
 { #category : 'layout' }
 AXPLFormApp class >> menuBarWidthFor: aCollectionOfTitles [
-    "La largeur de la barre de menus jusqu'au bord droit du dernier
-    titre : chaque titre et sa flèche (+ 20), 3 pixels de séparateur de
-    chaque côté — mesuré sur la barre de Pharo (ToolDockingBarMorph)."
+    "The width of the menu bar up to the right edge of the last title: each title
+    and its arrow (+ 20), 3 pixels of separator on each side; measured on
+    Pharo's bar (ToolDockingBarMorph)."
     | font |
     font := StandardFonts menuFont.
     ^ (aCollectionOfTitles inject: 0 into: [ :sum :each | sum + (font widthOfString: each) + 20 ])
@@ -186,27 +184,26 @@ AXPLFormApp class >> levelListWidth [
 
 { #category : 'layout' }
 AXPLFormApp class >> windowFrameWidth [
-    "Le bord de la fenêtre Pharo, de chaque côté, avant la marge."
+    "The border of the Pharo window, on each side, before the margin."
     ^ 5
 ]
 
 { #category : 'layout' }
 AXPLFormApp >> menuBarWidth [
-    "La largeur de la barre de menus jusqu'au bord droit d'« Aide » :
-    chaque titre et sa flèche (+ 20), 3 pixels de séparateur de chaque
-    côté — mesuré sur la barre de Pharo (ToolDockingBarMorph)."
+    "The width of the menu bar up to the right edge of « Aide »: each title and its
+    arrow (+ 20), 3 pixels of separator on each side; measured on Pharo's bar
+    (ToolDockingBarMorph)."
     ^ self class menuBarWidthFor:
         ((self rootCommandsGroup / 'Menu') entries collect: [ :each | each name ])
 ]
 
 { #category : 'layout' }
 AXPLFormApp >> fitMenuRow [
-    "Le menu Ψ apparaît ou disparaît avec le niveau : la barre change de
-    largeur et la liste des niveaux la suit. Seule la barre de menus est
-    remplacée dans la ligne : reconstruite, la liste des niveaux
-    effacerait son choix (verifyInitialStatus). À refaire à chaque
-    nouvelle barre : quand menuContainer change de layout, Spec oublie la
-    largeur que la ligne lui donnait."
+    "The Ψ menu appears or disappears with the level: the bar changes width and the
+    level list follows it. Only the menu bar is replaced in the line: rebuilt,
+    the level list would clear its choice (verifyInitialStatus). To be redone at
+    each new bar: when menuContainer changes layout, Spec forgets the width the
+    line gave it."
     | constraints |
     menuRow ifNil: [ ^ self ].
     constraints := menuRow constraintsFor: menuContainer.
@@ -216,11 +213,10 @@ AXPLFormApp >> fitMenuRow [
 
 { #category : 'layout' }
 AXPLFormApp >> formBodyLayoutScrollable: needsScroll [
-    "Zone sous la liste des niveaux quand un niveau est choisi : le
-    formulaire seul (les boutons sont en haut, dans la barre d'icônes).
-    Le formulaire n'est défilant que s'il ne tient pas à l'écran : la
-    zone défilante de Morphic affichait sinon une barre verticale dès que
-    son contenu dépassait de quelques pixels, même quand tout tenait."
+    "Area under the level list when a level is chosen: the form alone (the buttons
+    are at the top, in the icon bar). The form only scrolls if it does not fit
+    on the screen: otherwise Morphic's scrolling area showed a vertical bar as
+    soon as its content exceeded by a few pixels, even when everything fitted."
     ^ SpBoxLayout newTopToBottom
         spacing: 10;
         add: (needsScroll
@@ -257,10 +253,9 @@ AXPLFormApp >> initialize [
 AXPLFormApp >> initializePresenters [
     statusLabel := self newLabel.
     statusLabel visible: false.
-    "Aucun niveau sélectionné au départ (startWithoutSelection doit précéder
-    items:, sinon Spec2 sélectionne d'office le premier) : choisir un
-    niveau affiche directement son formulaire — d'où l'absence de bouton
-    Rafraîchir, devenu redondant."
+    "No level selected at start (startWithoutSelection must come before items:,
+    otherwise Spec2 selects the first one by itself): choosing a level shows its
+    form directly, hence no Refresh button, which became redundant."
     levelDropList := self newDropList
         startWithoutSelection;
         items: AXPLFormBuilder levels;
@@ -282,11 +277,10 @@ AXPLFormApp >> initializeWindow: aWindowPresenter [
     aWindowPresenter
         title: self windowTitle;
         initialExtent: self class windowWidth @ self class neutralHeight.
-    "Raccourcis clavier des commandes Fichier, Ψ et Aide : Spec les installe
-    dans la fenêtre depuis le groupe de commandes donné à actions:, et ils
-    marchent quel que soit le champ qui a le focus. Posés sur le
-    presenter lui-même, ils n'étaient pas installés (constaté sur une
-    vraie fenêtre)."
+    "Keyboard shortcuts of the Fichier, Ψ and Aide commands: Spec installs them in
+    the window from the command group given to actions:, and they work whatever
+    field has the focus. Set on the presenter itself, they were not installed
+    (observed on a real window)."
     aWindowPresenter actions: self windowActionsGroup.
 ]
 
@@ -304,18 +298,17 @@ AXPLFormApp >> levelDropList: anObject [
 
 { #category : 'layout' }
 AXPLFormApp >> formHeightFor: aFieldCount [
-	"Hauteur du formulaire Spec-Form : une ligne tous les rowPitch pixels
-	(zone de saisie de 30 pixels et 10 d'espace, cf. AXPLSpecFormBuilder
-	>> visitContainer:). La grille répartit cette hauteur entre ses
-	lignes : elle impose la taille des zones de saisie, quelle que soit
-	leur taille naturelle."
+	"Height of the Spec-Form form: one row every rowPitch pixels (30-pixel input
+	field and 10 of space, see AXPLSpecFormBuilder >> visitContainer:). The grid
+	shares this height between its rows: it imposes the size of the input
+	fields, whatever their natural size."
 	^ aFieldCount * self class rowPitch - self class rowSpacing
 ]
 
 { #category : 'accessing' }
 AXPLFormApp >> displayedRowCount [
-	"Lignes du formulaire affiché : une par champ (la grille Spec-Form
-	alterne label et widget), plus le bouton des champs masqués s'il y en a."
+	"Rows of the displayed form: one per field (the Spec-Form grid alternates label
+	and widget), plus the hidden fields button if there are any."
 	formPresenter ifNil: [ ^ 0 ].
 	^ (formPresenter layout presenters size // 2)
 		+ (formContainer layout presenters size - 1)
@@ -323,16 +316,16 @@ AXPLFormApp >> displayedRowCount [
 
 { #category : 'updating' }
 AXPLFormApp >> currentContext [
-	"Le contexte affiché — celui du niveau choisi (nil sur
-	l'écran neutre). Les contextes se combinent (AXPLContext >> &, ex.
-	« obligatoires seulement ») : voir AXPLContextTest."
+	"The displayed context, that of the chosen level (nil on the neutral screen).
+	Contexts can be combined (AXPLContext >> &, e.g. « obligatoires
+	seulement »): see AXPLContextTest."
 	levelDropList selectedItem ifNil: [ ^ nil ].
 	^ AXPLContext level: levelDropList selectedItem
 ]
 
 { #category : 'accessing' }
 AXPLFormApp >> formPresenter [
-	"Le formulaire Spec-Form du niveau affiché (nil sur l'écran neutre)."
+	"The Spec-Form form of the displayed level (nil on the neutral screen)."
 	^ formPresenter
 ]
 
@@ -343,8 +336,8 @@ AXPLFormApp >> framework [
 
 { #category : 'accessing' }
 AXPLFormApp >> framework: anAXPLFramework [
-	"Affiche un formulaire déjà préparé (par exemple modifié par Ψ dans
-	un script ou un scénario) au lieu d'en créer un neuf."
+	"Displays an already prepared form (for example modified by Ψ in a script or a
+	scenario) instead of creating a fresh one."
 	framework := anAXPLFramework.
 	targetObject := anAXPLFramework targetObject
 ]
@@ -361,13 +354,13 @@ AXPLFormApp >> psiEngine [
 
 { #category : 'initialization' }
 AXPLFormApp >> resetInterface [
-    "Annule aussi les saisies : targetObject est remplacé par une instance
-    fraîche, pas seulement le metaContainer (sinon les valeurs déjà tapées
-    restaient malgré le clic sur Annuler)."
-    "Revient à l'écran neutre de départ : aucun niveau sélectionné, aucun
-    formulaire. Avant, Annuler remettait la liste sur Simple : depuis Base
-    ou Expert, ce changement de sélection relançait le rendu de Simple dans
-    une fenêtre déjà réduite (champs écrasés, barres de défilement)."
+    "Also cancels the inputs: targetObject is replaced by a fresh instance, not only
+    the metaContainer (otherwise the values already typed remained despite
+    clicking Cancel)."
+    "Back to the neutral start screen: no level selected, no form. Before, Cancel
+    reset the list to Simple: from Base or Expert, this selection change
+    restarted the rendering of Simple in an already shrunk window (crushed
+    fields, scroll bars)."
     self targetObject: targetObject class new.
     self loadSavedCustomization.
     currentDossierName := nil.
@@ -438,7 +431,7 @@ AXPLFormApp >> openAbout [
 
 { #category : 'dialogues' }
 AXPLFormApp >> showText: aString title: aTitle extent: aPoint [
-    "Un texte à lire (guide, à propos) dans la fenêtre AXΨL, sans bloquer."
+    "A text to read (guide, about) in the AXΨL window, without blocking."
     | dialog |
     dialog := (self newDialog: aTitle)
         message: aString;
@@ -459,16 +452,16 @@ AXPLFormApp >> newDialog: aTitle [
 
 { #category : 'dialogues' }
 AXPLFormApp >> runDialog: anAXPLDialog [
-    "Ouvre la fenêtre de saisie dans celle d'AXΨL et attend qu'elle soit
-    fermée. Répond true si l'utilisateur l'a validée."
+    "Opens the input window inside AXΨL's and waits until it is closed. Answers true
+    if the user validated it."
     anAXPLDialog openIn: self blocking: true.
     ^ anAXPLDialog isAccepted
 ]
 
 { #category : 'dialogues' }
 AXPLFormApp >> ask: aQuestion title: aTitle initial: aString okLabel: anOkLabel [
-    "Une zone de saisie ; nil si l'utilisateur annule. Comme UIManager,
-    une réponse peut être donnée sans fenêtre (valueSupplyingAnswer:)."
+    "An input field; nil if the user cancels. Like UIManager, an answer can be given
+    without a window (valueSupplyingAnswer:)."
     | dialog |
     (ProvideAnswerNotification signal: aQuestion) ifNotNil: [ :answer | ^ answer ].
     dialog := (self newDialog: aTitle)
@@ -484,7 +477,7 @@ AXPLFormApp >> ask: aQuestion title: aTitle initial: aString okLabel: anOkLabel 
 
 { #category : 'dialogues' }
 AXPLFormApp >> confirm: aQuestion title: aTitle okLabel: anOkLabel [
-    "Une question : true si l'utilisateur clique sur anOkLabel."
+    "A question: true if the user clicks on anOkLabel."
     (ProvideAnswerNotification signal: aQuestion) ifNotNil: [ :answer | ^ answer == true ].
     ^ self runDialog: ((self newDialog: aTitle)
         message: aQuestion;
@@ -494,7 +487,7 @@ AXPLFormApp >> confirm: aQuestion title: aTitle okLabel: anOkLabel [
 
 { #category : 'dialogues' }
 AXPLFormApp >> choose: aLabel title: aTitle from: aCollection initial: anItem okLabel: anOkLabel [
-    "Un choix dans une liste déroulante ; nil si l'utilisateur annule."
+    "A choice in a drop-down list; nil if the user cancels."
     | dialog |
     (ProvideAnswerNotification signal: aTitle) ifNotNil: [ :answer | ^ answer ].
     dialog := (self newDialog: aTitle)
@@ -508,7 +501,7 @@ AXPLFormApp >> choose: aLabel title: aTitle from: aCollection initial: anItem ok
 
 { #category : 'dialogues' }
 AXPLFormApp >> tell: aMessage title: aTitle [
-    "Un message à lire, dans la fenêtre AXΨL, sans bloquer."
+    "A message to read, in the AXΨL window, without blocking."
     (ProvideAnswerNotification signal: aMessage) ifNotNil: [ :answer | ^ nil ].
     ^ (self newDialog: aTitle)
         message: aMessage;
@@ -519,15 +512,14 @@ AXPLFormApp >> tell: aMessage title: aTitle [
 
 { #category : 'dialogues' }
 AXPLFormApp >> inform: aString [
-    "Les messages restent dans la fenêtre AXΨL (et non dans un coin de
-    l'écran de Pharo)."
+    "Messages stay in the AXΨL window (and not in a corner of the Pharo screen)."
     ^ self tell: aString title: 'AXΨL'
 ]
 
 { #category : 'dialogues' }
 AXPLFormApp >> dialogArea [
-    "Le rectangle de la fenêtre AXΨL où une fenêtre de saisie peut
-    s'ouvrir : sous la ligne des menus, avec une marge."
+    "The rectangle of the AXΨL window where an input window can open: under the menu
+    line, with a margin."
     | main top |
     main := self window adapter widget bounds.
     top := levelDropList adapter
@@ -538,9 +530,9 @@ AXPLFormApp >> dialogArea [
 
 { #category : 'dialogues' }
 AXPLFormApp >> placeDialogWindow: aDialogWindowPresenter [
-    "Place la fenêtre de saisie DANS celle d'AXΨL, centrée sous les menus.
-    Si la fenêtre AXΨL est trop petite pour elle (écran de départ), elle
-    est agrandie le temps de la saisie, puis reprend sa taille."
+    "Places the input window INSIDE AXΨL's, centred under the menus. If the AXΨL
+    window is too small for it (start screen), it is enlarged during the input,
+    then returns to its size."
     | dialog wanted area missing |
     (self window notNil and: [ self window isOpen ]) ifFalse: [ ^ self ].
     dialog := aDialogWindowPresenter adapter widget.
@@ -557,7 +549,7 @@ AXPLFormApp >> placeDialogWindow: aDialogWindowPresenter [
 
 { #category : 'dialogues' }
 AXPLFormApp >> dialogWindowClosed: aDialogWindowPresenter [
-    "La fenêtre AXΨL reprend la taille qu'elle avait avant la saisie."
+    "The AXΨL window returns to the size it had before the input."
     savedExtent ifNil: [ ^ self ].
     (self window notNil and: [ self window isOpen ])
         ifTrue: [ self window resize: savedExtent ].
@@ -566,7 +558,7 @@ AXPLFormApp >> dialogWindowClosed: aDialogWindowPresenter [
 
 { #category : 'actions' }
 AXPLFormApp >> runReset [
-    "Réinitialiser (menu Fichier) efface les saisies : on demande d'abord."
+    "Reset (Fichier menu) erases the inputs: we ask first."
     (self
         confirm: 'Effacer les saisies et revenir à l''écran de départ ?'
         title: 'Réinitialiser'
@@ -576,8 +568,8 @@ AXPLFormApp >> runReset [
 
 { #category : 'updating' }
 AXPLFormApp >> neutralBodyLayout [
-    "« Choisissez un niveau. » juste sous la liste des niveaux, aligné
-    sur elle : le message montre où cliquer."
+    "« Choisissez un niveau. » just under the level list, aligned with it: the
+    message shows where to click."
     ^ SpBoxLayout newLeftToRight
         add: self newLabel expand: true;
         add: (self newLabel label: self class neutralMessage; yourself)
@@ -598,8 +590,8 @@ AXPLFormApp >> showNeutralState [
 
 { #category : 'psi' }
 AXPLFormApp >> runPsiCreateField [
-    "⑥② Ψ crée un champ entièrement nouveau, en UNE fenêtre : nom, type,
-    niveau, options (champ à choix seulement) et explication facultative."
+    "⑥② Ψ creates an entirely new field, in ONE window: name, type, level, options
+    (choice field only) and optional explanation."
     | dialog |
     dialog := self newFieldDialog.
     (self runDialog: dialog) ifFalse: [ ^ self ].
@@ -613,7 +605,7 @@ AXPLFormApp >> runPsiCreateField [
 
 { #category : 'psi' }
 AXPLFormApp class >> newFieldTypes [
-    "Les types proposés pour un champ créé par Ψ, et leur description."
+    "The types offered for a field created by Ψ, and their description."
     ^ { 'Texte' -> SRStringDescription. 'Nombre' -> SRNumberDescription.
         'Booléen' -> SRBooleanDescription. 'Date' -> SRDateDescription.
         'Choix' -> SRSingleOptionDescription }
@@ -621,8 +613,8 @@ AXPLFormApp class >> newFieldTypes [
 
 { #category : 'psi' }
 AXPLFormApp >> newFieldDialog [
-    "La fenêtre « Nouveau champ ». Créer reste grisé tant que le nom est
-    vide ; Options n'est actif que pour un champ à choix."
+    "The « Nouveau champ » window. Créer stays greyed out as long as the name is
+    empty; Options is only active for a choice field."
     | dialog options |
     dialog := (self newDialog: 'Ψ — Nouveau champ')
         addText: 'Nom du champ' key: #label initial: '';
@@ -648,7 +640,7 @@ AXPLFormApp >> newFieldDialog [
 
 { #category : 'psi' }
 AXPLFormApp >> createFieldNamed: aLabel type: aTypeName level: aLevel options: anOptionsString explanation: anExplanation [
-    "Crée le champ par le moteur Ψ (donc tracé et annulable)."
+    "Creates the field through the Ψ engine (hence traced and undoable)."
     | type |
     type := (self class newFieldTypes detect: [ :each | each key = aTypeName ]) value.
     [ type = SRSingleOptionDescription
@@ -674,16 +666,16 @@ AXPLFormApp >> createFieldNamed: aLabel type: aTypeName level: aLevel options: a
 
 { #category : 'psi' }
 AXPLFormApp >> explanationTargets [
-    "Choix proposés pour modifier une explication : un niveau précis, ou
-    tous les niveaux à la fois."
+    "Choices offered when modifying an explanation: one precise level, or all levels
+    at once."
     ^ (AXPLFormBuilder levels collect: [ :each | each asString ]) asArray
         , #( 'Tous les niveaux' )
 ]
 
 { #category : 'psi' }
 AXPLFormApp >> currentExplanationOf: aLabel forTarget: anIndex [
-    "Texte proposé dans le dialogue : l'explication actuelle du niveau
-    choisi, ou celle du niveau du champ pour 'Tous les niveaux'."
+    "Text offered in the dialog: the current explanation of the chosen level, or that
+    of the field's level for 'Tous les niveaux'."
     | desc levels |
     desc := self psiEngine readDescription: aLabel.
     desc ifNil: [ ^ '' ].
@@ -695,8 +687,8 @@ AXPLFormApp >> currentExplanationOf: aLabel forTarget: anIndex [
 
 { #category : 'psi' }
 AXPLFormApp >> applyExplanation: aText to: aLabel forTarget: anIndex [
-    "Applique l'explication via le moteur Ψ (donc tracée) au niveau
-    choisi dans explanationTargets."
+    "Applies the explanation through the Ψ engine (hence traced) at the level chosen
+    in explanationTargets."
     | levels |
     levels := AXPLFormBuilder levels.
     anIndex <= levels size
@@ -706,8 +698,8 @@ AXPLFormApp >> applyExplanation: aText to: aLabel forTarget: anIndex [
 
 { #category : 'psi' }
 AXPLFormApp >> runPsiEditExplanation: aLabel [
-    "⑤② Ψ modifie l'explication d'un champ, pour un niveau ou pour tous,
-    dans une seule fenêtre : changer le niveau y montre son explication."
+    "⑤② Ψ modifies the explanation of a field, for one level or for all, in a single
+    window: changing the level shows its explanation there."
     | cibles dialog explanation index |
     cibles := self explanationTargets.
     dialog := self newDialog: 'Ψ — Explication de « ' , aLabel , ' »'.
@@ -731,7 +723,7 @@ AXPLFormApp >> runPsiEditExplanation: aLabel [
 
 { #category : 'psi' }
 AXPLFormApp >> runPsiChangeLevel: aLabel [
-    "⑨ Ψ change le niveau qui voit ce champ."
+    "⑨ Ψ changes the level that sees this field."
     | desc dialog nouveauNiveau |
     desc := self psiEngine readDescription: aLabel.
     desc ifNil: [ ^ self ].
@@ -753,7 +745,7 @@ AXPLFormApp >> runPsiChangeLevel: aLabel [
 
 { #category : 'psi' }
 AXPLFormApp >> runPsiRelabel: aLabel [
-    "④ Ψ renomme un champ."
+    "④ Ψ renames a field."
     | nouveauLabel |
     nouveauLabel := self
         ask: 'Nouveau nom'
@@ -769,7 +761,7 @@ AXPLFormApp >> runPsiRelabel: aLabel [
 
 { #category : 'psi' }
 AXPLFormApp >> runPsiToggleRequired: aLabel [
-    "Ψ rend le champ obligatoire, ou facultatif s'il l'est (avec confirmation)."
+    "Ψ makes the field required, or optional if it is required (with confirmation)."
     | desc nouvelEtat etat |
     desc := self psiEngine readDescription: aLabel.
     desc ifNil: [ ^ self ].
@@ -787,7 +779,7 @@ AXPLFormApp >> runPsiToggleRequired: aLabel [
 
 { #category : 'psi' }
 AXPLFormApp >> runPsiEditOptions: aLabel [
-    "Ψ change les options d'un champ à choix."
+    "Ψ changes the options of a choice field."
     | desc texte options |
     desc := self psiEngine readDescription: aLabel.
     desc ifNil: [ ^ self ].
@@ -806,7 +798,7 @@ AXPLFormApp >> runPsiEditOptions: aLabel [
 
 { #category : 'psi' }
 AXPLFormApp >> runPsiMove: aLabel by: aStep [
-    "⑬ Ψ monte (-1) ou descend (1) le champ d'une place, et redessine."
+    "⑬ Ψ moves the field up (-1) or down (1) one place, and redraws."
     [ aStep < 0
         ifTrue: [ self psiEngine moveUp: aLabel ]
         ifFalse: [ self psiEngine moveDown: aLabel ] ]
@@ -817,7 +809,7 @@ AXPLFormApp >> runPsiMove: aLabel by: aStep [
 
 { #category : 'psi' }
 AXPLFormApp >> runPsiHide: aLabel [
-    "⑭ Ψ masque le champ, et redessine ; un champ obligatoire est refusé."
+    "⑭ Ψ hides the field, and redraws; a required field is refused."
     [ self psiEngine hide: aLabel ]
         on: Error
         do: [ :err | ^ self tell: err messageText title: 'Ψ refusé' ].
@@ -826,7 +818,7 @@ AXPLFormApp >> runPsiHide: aLabel [
 
 { #category : 'psi' }
 AXPLFormApp >> runPsiShow [
-    "⑭ Ψ réaffiche un champ masqué, choisi dans la liste."
+    "⑭ Ψ shows a hidden field again, chosen in the list."
     | labels label |
     labels := self psiEngine hiddenLabels.
     labels ifEmpty: [ ^ self tell: 'Aucun champ masqué.' title: 'Afficher un champ' ].
@@ -838,7 +830,7 @@ AXPLFormApp >> runPsiShow [
 
 { #category : 'psi' }
 AXPLFormApp >> runPsiUndo [
-    "↶ Montre la modification Ψ qui va être défaite, puis l'annule."
+    "↶ Shows the Ψ modification about to be undone, then undoes it."
     self psiEngine canUndo ifFalse: [
         ^ self tell: 'Aucune modification Ψ à annuler.' title: 'Annuler Ψ' ].
     (self
@@ -850,8 +842,8 @@ AXPLFormApp >> runPsiUndo [
 
 { #category : 'psi' }
 AXPLFormApp >> undoLastPsiChange [
-    "Annule la dernière intercession Ψ et redessine le formulaire au
-    niveau courant. Renvoie le texte de la modification annulée."
+    "Undoes the last Ψ intercession and redraws the form at the current level.
+    Returns the text of the undone modification."
     | change |
     change := self psiEngine undoLast.
     self updateInterface.
@@ -860,7 +852,7 @@ AXPLFormApp >> undoLastPsiChange [
 
 { #category : 'psi' }
 AXPLFormApp >> runPsiRemoveField: aLabel [
-    "⑥ Ψ retire un champ entier du metaContainer."
+    "⑥ Ψ removes a whole field from the metaContainer."
     (self
         confirm: 'Supprimer le champ « ' , aLabel , ' » ?'
         title: 'Ψ — Supprimer'
@@ -871,12 +863,11 @@ AXPLFormApp >> runPsiRemoveField: aLabel [
 
 { #category : 'updating' }
 AXPLFormApp >> canSave [
-    "Valide chaque champ du metaContainer (règles réelles de SimpleRene :
-    beRequired, bePositive, conditions personnalisées...) avant de confirmer
-    l'enregistrement. Les valeurs sont déjà sur targetObject au fil de la
-    saisie (cf. AXPLSpecVisitor) ; si toutes sont valides, le dossier
-    (valeurs + modifications Ψ) peut être écrit dans un fichier STON.
-    Sinon, l'utilisateur est prévenu et la réponse est false."
+    "Validates each field of the metaContainer (SimpleRene's real rules: beRequired,
+    bePositive, custom conditions...) before confirming the save. The values are
+    already on targetObject as they are typed (see AXPLSpecVisitor); if all are
+    valid, the record (values + Ψ modifications) can be written into a STON
+    file. Otherwise, the user is warned and the answer is false."
     | invalides |
     self pendingErrors ifNotEmpty: [ :errors |
         self tell:
@@ -898,10 +889,10 @@ AXPLFormApp >> canSave [
 
 { #category : 'updating' }
 AXPLFormApp >> invalidFieldsText: aCollectionOfDescriptions [
-    "⑧ La liste des champs invalides. Un champ invalide que l'utilisateur
-    ne voit pas (cas d'un ancien dossier : champ obligatoire caché à ce
-    niveau) est signalé comme masqué, avec la raison et ce qu'en dit la
-    trace : sans cela, il ne saurait pas quoi corriger."
+    "⑧ The list of invalid fields. An invalid field that the user does not see (the
+    case of an old record: a required field hidden at this level) is reported as
+    hidden, with the reason and what the trace says about it: without that, they
+    would not know what to fix."
     | context |
     context := self currentContext.
     ^ aCollectionOfDescriptions
@@ -922,8 +913,8 @@ AXPLFormApp >> invalidFieldsText: aCollectionOfDescriptions [
 
 { #category : 'actions' }
 AXPLFormApp >> save [
-    "Fichier ▸ Enregistrer : écrit dans le dossier ouvert sans rien
-    demander ; le nom n'est demandé que la première fois."
+    "Fichier ▸ Enregistrer: writes into the open record without asking anything; the
+    name is only asked the first time."
     self canSave ifFalse: [ ^ self ].
     currentDossierName ifNil: [ ^ self runSaveDossierAs ].
     self writeDossierNamed: currentDossierName
@@ -931,14 +922,14 @@ AXPLFormApp >> save [
 
 { #category : 'actions' }
 AXPLFormApp >> saveAs [
-    "Fichier ▸ Enregistrer sous… : demande toujours un nom."
+    "Fichier ▸ Enregistrer sous…: always asks for a name."
     self canSave ifTrue: [ self runSaveDossierAs ]
 ]
 
 { #category : 'updating' }
 AXPLFormApp >> showHiddenFieldsExplanation: aCollectionOfDescriptions [
-    "② Explique en un seul écran pourquoi chaque champ masqué ne s'affiche
-    pas au niveau courant, au lieu d'un bouton par champ."
+    "② Explains on a single screen why each hidden field is not displayed at the
+    current level, instead of one button per field."
     ^ self
         tell: (self hiddenFieldsExplanationText: aCollectionOfDescriptions)
         title: 'Champs masqués'
@@ -946,13 +937,13 @@ AXPLFormApp >> showHiddenFieldsExplanation: aCollectionOfDescriptions [
 
 { #category : 'updating' }
 AXPLFormApp >> hiddenFieldsExplanationText: aCollectionOfDescriptions [
-    "Pour chaque champ masqué : le niveau qui le débloque (la vraie raison
-    du masquage), puis ce qu'il signifie à ce niveau-là. Avant, seule la
-    signification au niveau courant était donnée — elle ne disait pas
-    pourquoi le champ était caché ni comment le voir."
-    "La raison vient du contexte qui masque le champ (niveau
-    insuffisant, ou champ facultatif en « obligatoires seulement »)."
-    "⑦ Puis ce que la trace en dit : depuis quand et pourquoi il est masqué
+    "For each hidden field: the level that unlocks it (the real reason for hiding
+    it), then what it means at that level. Before, only the meaning at the
+    current level was given; it did not say why the field was hidden nor how to
+    see it."
+    "The reason comes from the context that hides the field (insufficient level, or
+    optional field in « obligatoires seulement »)."
+    "⑦ Then what the trace says about it: since when and why it is hidden
     (« masqué depuis le … car son niveau est passé de Simple à Expert »)."
     | context |
     context := self currentContext.
@@ -971,10 +962,10 @@ AXPLFormApp >> hiddenFieldsExplanationText: aCollectionOfDescriptions [
 
 { #category : 'updating' }
 AXPLFormApp >> hidingStoryOf: aDescription in: aContext [
-    "⑦ Ce que la trace dit du masquage de ce champ dans ce contexte, ou nil
-    s'il est masqué depuis sa déclaration. Masqué par le niveau : le
-    dernier changement de niveau (ou sa création par Ψ). Masqué parce que
-    facultatif : depuis quand il l'est."
+    "⑦ What the trace says about the hiding of this field in this context, or nil if
+    it has been hidden since its declaration. Hidden by the level: the last
+    level change (or its creation by Ψ). Hidden because optional: since when it
+    has been."
     | level |
     aDescription isHiddenByPsi ifTrue: [ ^ self psiEngine hiddenByPsiSinceText: aDescription ].
     level := aContext explanationLevel.
@@ -985,25 +976,25 @@ AXPLFormApp >> hidingStoryOf: aDescription in: aContext [
 
 { #category : 'updating' }
 AXPLFormApp >> invalidFields [
-    "Les champs dont la valeur actuelle ne respecte pas les règles de
-    SimpleRene (beRequired, bePositive, conditions personnalisées)."
+    "The fields whose current value does not respect SimpleRene's rules (beRequired,
+    bePositive, custom conditions)."
     ^ self metaContainer children
         reject: [ :d | d isSatisfiedBy: (d read: targetObject) ]
 ]
 
 { #category : 'psi' }
 AXPLFormApp >> parseOptions: aString [
-    "'A, B ,AB' → #('A' 'B' 'AB') : options d'un champ Choix créé par Ψ."
+    "'A, B ,AB' → #('A' 'B' 'AB'): options of a choice field created by Ψ."
     ^ (((aString substrings: ',') collect: [ :each | each trimBoth ])
         reject: [ :each | each isEmpty ]) asArray
 ]
 
 { #category : 'accessing' }
 AXPLFormApp >> showTrace [
-    "Affiche le log Ψ horodaté et l'exporte aussi vers un fichier texte,
-    pour garder une trace consultable en dehors de l'image Pharo."
-    "Chaque ligne est recalculée à partir des événements : texte court,
-    phrase datée et auteur."
+    "Displays the timestamped Ψ log and also exports it to a text file, to keep a
+    trace that can be consulted outside the Pharo image."
+    "Each line is recalculated from the events: short text, dated sentence and
+    author."
     | text path |
     self psiEngine traceLog isEmpty
         ifTrue: [ ^ self tell: 'Aucune modification Ψ enregistrée.' title: 'Trace Ψ' ].
@@ -1038,14 +1029,13 @@ AXPLFormApp >> targetObject: anObject [
 
 { #category : 'layout' }
 AXPLFormApp >> resizeWindowFor: visibleFieldCount hiddenButtonShown: hasHiddenButton [
-    "Adapte la hauteur de la fenêtre au nombre de champs réellement
-    affichés à ce niveau, au lieu d'une hauteur fixe qui laisse un grand
-    vide en Simple/Base et déborde à peine en Expert."
-    "Corrigé : on appelait `self window extent:`, qui n'est que
-    SpPresenter >> extent: (^ extent := aPoint) — la valeur était
-    mémorisée mais la fenêtre déjà ouverte ne bougeait jamais.
-    SpWindowPresenter >> resize: passe par l'adaptateur Morphic et
-    redimensionne réellement la fenêtre (ou attend qu'elle s'ouvre)."
+    "Adapts the window height to the number of fields really displayed at this
+    level, instead of a fixed height that leaves a large void in Simple/Base and
+    barely overflows in Expert."
+    "Fixed: we called `self window extent:`, which is only SpPresenter >> extent:
+    (^ extent := aPoint): the value was memorised but the already open window
+    never moved. SpWindowPresenter >> resize: goes through the Morphic adapter
+    and really resizes the window (or waits for it to open)."
     self window ifNotNil: [ :w |
         w resize: self class windowWidth @ ((self desiredHeightFor: visibleFieldCount hiddenButtonShown: hasHiddenButton)
             min: self maxWindowHeight) ].
@@ -1053,12 +1043,10 @@ AXPLFormApp >> resizeWindowFor: visibleFieldCount hiddenButtonShown: hasHiddenBu
 
 { #category : 'layout' }
 AXPLFormApp >> desiredHeightFor: visibleFieldCount hiddenButtonShown: hasHiddenButton [
-    "33 = hauteur d'une ligne de champ (≈25) + espacement du visiteur (8) ;
-    85 = barre de titre, ligne du message, marge du formulaire (10),
-    espacements et bordures (les
-    boutons et le niveau sont dans la barre d'outils, comptée dans
-    menuBarHeight) — mesurés sur une vraie fenêtre. L'ancienne
-    estimation (41 et 270) laissait un grand vide sous les champs."
+    "33 = height of a field row (≈25) + spacing of the visitor (8); 85 = title bar,
+    message line, form margin (10), spacings and borders (the buttons and the
+    level are in the toolbar, counted in menuBarHeight); measured on a real
+    window. The former estimate (41 and 270) left a large void under the fields."
     ^ (self formHeightFor: visibleFieldCount)
         + (hasHiddenButton ifTrue: [ self class hiddenButtonHeight ] ifFalse: [ 0 ])
         + self class windowChromeHeight
@@ -1067,9 +1055,9 @@ AXPLFormApp >> desiredHeightFor: visibleFieldCount hiddenButtonShown: hasHiddenB
 
 { #category : 'layout' }
 AXPLFormApp >> maxWindowHeight [
-    "Jamais plus haut que l'écran Pharo : sinon le bas du formulaire
-    passe sous le bord de l'écran. Au-delà, la zone
-    du formulaire défile (cf. defaultLayout)."
+    "Never taller than the Pharo screen: otherwise the bottom of the form goes
+    below the edge of the screen. Beyond that, the form area scrolls (see
+    defaultLayout)."
     ^ self currentWorld
         ifNil: [ 950 ]
         ifNotNil: [ :world | world height - 40 ]
@@ -1082,49 +1070,46 @@ AXPLFormApp >> updateInterface [
     level := levelDropList selectedItem.
     level ifNil: [ ^ self showNeutralState ].
 
-    "① Filtrage adaptatif (A), par le contexte courant :
-    le niveau, éventuellement combiné à « obligatoires seulement »."
+    "① Adaptive filtering (A), by the current context: the level, possibly combined
+    with « obligatoires seulement »."
     context := self currentContext.
     visibleDescs := framework visibleFieldsIn: context.
 
-    "Titre contextuel ; les nouveaux widgets affichent les valeurs de
-    l'objet, donc aucune saisie refusée en attente."
+    "Contextual title; the new widgets display the object's values, so no refused
+    input is pending."
     pendingErrors := Dictionary new.
-    "Directement : showStatus: réajusterait la fenêtre sur l'ancien formulaire."
+    "Directly: showStatus: would readjust the window to the old form."
     statusLabel label: ''; visible: false.
     self refreshWindowTitle.
 
 
-    "⑦ Génération des widgets (L) par Spec-Form : la grille label / champ
-    est dessinée par Spec-Form (pharo-spec/Spec-Form), alimentée par AXΨL."
+    "⑦ Generation of the widgets (L) by Spec-Form: the label / field grid is drawn
+    by Spec-Form (pharo-spec/Spec-Form), fed by AXΨL."
     formPresenter := AXPLSpecFormPresenter
         on: framework
         level: level
         fields: visibleDescs
         owner: self
         validationHandler: [ :desc :message | self validationOf: desc changedTo: message ].
-    "Clic droit et raccourcis sur chaque champ, avec les
-    commandes générées depuis sa description."
+    "Right click and shortcuts on each field, with the commands generated from its
+    description."
     self installFieldActions: visibleDescs.
-    "Hauteur explicite : ajouté avec expand: false, le formulaire Spec-Form
-    ne recevait que sa hauteur « naturelle », celle d'UNE ligne de la
-    grille — seul le premier champ (Nom) était visible. Constaté dans une
-    vraie image."
+    "Explicit height: added with expand: false, the Spec-Form form only received its
+    ""natural"" height, that of ONE row of the grid: only the first field (Nom)
+    was visible. Observed in a real image."
     hidden := framework hiddenFieldsIn: context.
 
-    "On remplace la zone sous la liste des niveaux (bodyContainer layout:,
-    un ObservableSlot que Spec2 reconstruit seul) au lieu d'appeler
-    self update : cette reconstruction de toute la fenêtre, marquée
-    obsolète par Spec2, recréait aussi la liste des niveaux — qui,
-    démarrant sans sélection, effaçait alors le niveau qu'on venait de
-    choisir (SpMorphicDropListAdapter>>verifyInitialStatus).
-    La fenêtre prend sa taille finale AVANT la construction du nouveau
-    formulaire : la zone défilante (GeneralScrollPaneMorph) étire son
-    contenu (spaceFill) à la taille qu'elle a au moment de la
-    construction. Construit dans la fenêtre encore haute d'Expert, le
-    formulaire Simple gardait cette hauteur une fois la fenêtre réduite
-    — d'où des barres de défilement en revenant à Simple, jamais en
-    partant de l'écran neutre (la fenêtre y grandit au lieu de rétrécir)."
+    "We replace the area under the level list (bodyContainer layout:, an
+    ObservableSlot that Spec2 rebuilds on its own) instead of calling self
+    update: this rebuild of the whole window, marked obsolete by Spec2, also
+    recreated the level list, which, starting without selection, then erased the
+    level just chosen (SpMorphicDropListAdapter>>verifyInitialStatus).
+    The window takes its final size BEFORE the new form is built: the scrolling
+    area (GeneralScrollPaneMorph) stretches its content (spaceFill) to the size
+    it has at the moment of construction. Built in the still tall Expert window,
+    the Simple form kept that height once the window was reduced, hence scroll
+    bars when going back to Simple, never when starting from the neutral screen
+    (where the window grows instead of shrinking)."
     self resizeWindowFor: visibleDescs size hiddenButtonShown: hidden notEmpty.
     displayedHidden := hidden.
     formScrolls := (self desiredHeightFor: visibleDescs size hiddenButtonShown: hidden notEmpty)
@@ -1138,16 +1123,16 @@ AXPLFormApp >> updateInterface [
 
 { #category : 'layout' }
 AXPLFormApp >> formLayoutHeight: aFormHeight hidden: hiddenDescriptions [
-    "Le formulaire, d'une hauteur fixe (sans quoi Spec ne lui donne que
-    celle d'UNE ligne de la grille), puis le bouton des champs masqués."
+    "The form, with a fixed height (without which Spec only gives it that of ONE row
+    of the grid), then the hidden fields button."
     | layout |
     layout := SpBoxLayout newVertical
         spacing: 8;
         add: formPresenter
             withConstraints: [ :c | c height: aFormHeight; expand: false ];
         yourself.
-    "② Champs masqués avec explication (X) — un seul bouton groupé plutôt
-    qu'un par champ, pour ne pas noyer les champs visibles."
+    "② Hidden fields with explanation (X): a single grouped button rather than one
+    per field, so as not to drown the visible fields."
     hiddenDescriptions notEmpty ifTrue: [
         layout add: (self newButton
             icon: (self iconNamed: #help);
@@ -1159,18 +1144,16 @@ AXPLFormApp >> formLayoutHeight: aFormHeight hidden: hiddenDescriptions [
 
 { #category : 'layout' }
 AXPLFormApp >> fitWindowToForm: hiddenDescriptions [
-    "La taille des lignes dépend de l'ordinateur (police, thème) : 24
-    pixels ici, 30 sur d'autres. Le formulaire est d'abord construit avec
-    une hauteur généreuse ; on MESURE ensuite où finit sa dernière ligne,
-    puis le formulaire et la fenêtre prennent exactement cette hauteur,
-    avec une marge de margin pixels sous le dernier élément."
+    "The size of the rows depends on the computer (font, theme): 24 pixels here, 30
+    on others. The form is first built with a generous height; we then MEASURE
+    where its last row ends, then the form and the window take exactly this
+    height, with a margin of margin pixels under the last element."
     | win form top bottom measured buttonPart below height |
     (self window notNil and: [ self window isOpen ]) ifFalse: [ ^ self ].
     (formPresenter notNil and: [ formPresenter adapter notNil ]) ifFalse: [ ^ self ].
     win := self window adapter widget.
-    "Une ligne d'état qui vient d'apparaître ne déplace le formulaire
-    qu'au prochain calcul de la disposition : on le demande avant de
-    mesurer."
+    "A status line that has just appeared only moves the form at the next layout
+    computation: we request it before measuring."
     statusLabel adapter ifNotNil: [ :adapter | adapter widget layoutChanged ].
     win layoutChanged.
     win fullBounds.
@@ -1186,17 +1169,17 @@ AXPLFormApp >> fitWindowToForm: hiddenDescriptions [
     buttonPart := hiddenDescriptions isEmpty
         ifTrue: [ 0 ]
         ifFalse: [ formContainer layout presenters last adapter widget height + 8 ].
-    "Sous le formulaire : la marge du bas (le bord de la fenêtre la
-    recouvre de 2 pixels, mesuré). Pas mesurée sur bodyContainer ni sur
-    le contenu de la fenêtre : ils débordent d'autant quand le formulaire
-    vient d'être poussé vers le bas, et la fenêtre ne grandissait pas."
+    "Under the form: the bottom margin (the window border covers it by 2 pixels,
+    measured). Not measured on bodyContainer nor on the window content: they
+    overflow by the same amount when the form has just been pushed down, and the
+    window did not grow."
     below := self class margin - 2.
     height := (top - win top) + measured + buttonPart + below.
     formContainer layout: (self formLayoutHeight: measured hidden: hiddenDescriptions).
     self window resize: self class windowWidth @ (height min: self maxWindowHeight).
-    "Plus haut que l'écran une fois mesuré : la fenêtre s'arrête au bord
-    de l'écran et le formulaire défile (la fenêtre est réduite AVANT de
-    construire la zone défilante, cf. updateInterface)."
+    "Taller than the screen once measured: the window stops at the edge of the
+    screen and the form scrolls (the window is reduced BEFORE building the
+    scrolling area, see updateInterface)."
     (height > self maxWindowHeight and: [ formScrolls ~= true ]) ifTrue: [
         formScrolls := true.
         bodyContainer layout: (self formBodyLayoutScrollable: true) ]
@@ -1204,10 +1187,9 @@ AXPLFormApp >> fitWindowToForm: hiddenDescriptions [
 
 { #category : 'updating' }
 AXPLFormApp >> showStatus: aString [
-    "La ligne de message, sous les menus : cachée quand il n'y a rien à
-    dire, pour ne pas laisser une bande vide au-dessus du formulaire.
-    Quand elle apparaît ou disparaît, le formulaire se déplace : la
-    fenêtre est réajustée, sinon le dernier champ était coupé."
+    "The message line, under the menus: hidden when there is nothing to say, so as
+    not to leave an empty strip above the form. When it appears or disappears,
+    the form moves: the window is readjusted, otherwise the last field was cut."
     | wasVisible |
     wasVisible := statusLabel isVisible.
     statusLabel label: aString.
@@ -1218,8 +1200,8 @@ AXPLFormApp >> showStatus: aString [
 
 { #category : 'updating' }
 AXPLFormApp >> windowTitle [
-    "« ClientHopital — AXΨL · Expert — patient1 » : le titre dit toujours
-    le niveau et le dossier ouvert."
+    "« ClientHopital — AXΨL · Expert — patient1 »: the title always says the level
+    and the open record."
     | title |
     targetObject ifNil: [ ^ 'Framework {A,X,Ψ,L}' ].
     title := targetObject class name , ' — AXΨL'.
@@ -1236,19 +1218,18 @@ AXPLFormApp >> refreshWindowTitle [
 
 { #category : 'accessing' }
 AXPLFormApp >> pendingErrors [
-    "Champs dont l'écran montre une saisie refusée : label -> message de
-    SimpleRene. L'objet garde alors son ancienne valeur ; tant que ce
-    dictionnaire n'est pas vide, Enregistrer refuse."
+    "Fields whose screen shows a refused input: label -> SimpleRene's message. The
+    object then keeps its old value; as long as this dictionary is not empty,
+    Save refuses."
     ^ pendingErrors ifNil: [ pendingErrors := Dictionary new ]
 ]
 
 { #category : 'updating' }
 AXPLFormApp >> validationOf: aDescription changedTo: messageOrNil [
-    "Appelé par le visiteur à chaque saisie. En haut de la fenêtre, un
-    message COURT : le message complet de SimpleRene, parfois long,
-    élargissait tout le formulaire au-delà de la fenêtre. Il reste dans
-    l'infobulle du champ et dans le refus d'Enregistrer. Une saisie
-    corrigée retire l'erreur."
+    "Called by the visitor at each input. At the top of the window, a SHORT message:
+    SimpleRene's full message, sometimes long, widened the whole form beyond the
+    window. It remains in the field's tooltip and in the refusal of Save. A
+    corrected input removes the error."
     messageOrNil
         ifNil: [ self pendingErrors removeKey: aDescription label ifAbsent: [ ] ]
         ifNotNil: [ self pendingErrors at: aDescription label put: messageOrNil ].
@@ -1262,8 +1243,7 @@ AXPLFormApp >> validationOf: aDescription changedTo: messageOrNil [
 
 { #category : 'dossiers' }
 AXPLFormApp >> dossiersDirectory [
-    "💾 Où sont rangés les dossiers ; modifiable (tests : système de
-    fichiers en mémoire)."
+    "💾 Where records are stored; can be changed (tests: in-memory file system)."
     ^ dossiersDirectory ifNil: [ FileLocator imageDirectory asFileReference / 'axpl-dossiers' ]
 ]
 
@@ -1279,7 +1259,7 @@ AXPLFormApp >> currentDossierName [
 
 { #category : 'dossiers' }
 AXPLFormApp >> dossierNames [
-    "Noms des dossiers enregistrés, triés."
+    "Names of the saved records, sorted."
     self dossiersDirectory exists ifFalse: [ ^ #() ].
     ^ ((self dossiersDirectory files select: [ :f | f extension = 'ston' ])
         collect: [ :f | f basenameWithoutExtension ]) asSortedCollection asArray
@@ -1287,7 +1267,7 @@ AXPLFormApp >> dossierNames [
 
 { #category : 'dossiers' }
 AXPLFormApp >> dossierFileNamed: aName [
-    "Un nom simple, jamais un chemin : le dossier reste dans dossiersDirectory."
+    "A simple name, never a path: the record stays in dossiersDirectory."
     | name |
     name := aName trimBoth.
     (name isEmpty or: [ name includesAny: '/\:' ]) ifTrue: [
@@ -1297,7 +1277,7 @@ AXPLFormApp >> dossierFileNamed: aName [
 
 { #category : 'dossiers' }
 AXPLFormApp >> customizationFile [
-    "💾 La personnalisation du formulaire, commune aux dossiers de cette classe."
+    "💾 The form customization, shared by the records of this class."
     ^ self dossiersDirectory / 'personnalisation' / (targetObject class name , '.ston')
 ]
 
@@ -1310,8 +1290,8 @@ AXPLFormApp >> savedCustomizationString [
 
 { #category : 'dossiers' }
 AXPLFormApp >> loadSavedCustomization [
-    "Couche 2 sur un formulaire neuf : la personnalisation enregistrée, s'il
-    y en a une. Un formulaire déjà modifié (scénario, script) est laissé tel quel."
+    "Layer 2 on a fresh form: the saved customization, if any. A form already
+    modified (scenario, script) is left as it is."
     framework psiEngine events ifNotEmpty: [ ^ self ].
     self savedCustomizationString ifNotNil: [ :customization |
         framework := AXPLFramework for: targetObject customization: customization ]
@@ -1319,16 +1299,16 @@ AXPLFormApp >> loadSavedCustomization [
 
 { #category : 'dossiers' }
 AXPLFormApp >> open [
-    "La fenêtre s'ouvre sur le formulaire personnalisé."
+    "The window opens on the customized form."
     self loadSavedCustomization.
     ^ super open
 ]
 
 { #category : 'dossiers' }
 AXPLFormApp >> customizationChangedElsewhere [
-    "Vrai si la personnalisation enregistrée contient des modifications que
-    ce formulaire n'a pas : une autre fenêtre l'a changée après qu'on l'a
-    chargée. L'écraser les perdrait."
+    "True if the saved customization contains modifications that this form does not
+    have: another window changed it after it was loaded. Overwriting it would
+    lose them."
     | saved mine |
     self savedCustomizationString ifNil: [ ^ false ].
     saved := ((AXPLFramework parse: self savedCustomizationString) at: #events ifAbsent: [ #() ]) asArray.
@@ -1339,8 +1319,8 @@ AXPLFormApp >> customizationChangedElsewhere [
 
 { #category : 'dossiers' }
 AXPLFormApp >> saveDossierAs: aName [
-    "💾 Écrit la personnalisation du formulaire, puis le dossier (ses
-    valeurs), et s'en souvient comme dossier ouvert. Renvoie le dossier."
+    "💾 Writes the form customization, then the record (its values), and remembers
+    it as the open record. Returns the record."
     | file |
     file := self dossierFileNamed: aName.
     self customizationChangedElsewhere ifTrue: [
@@ -1357,10 +1337,9 @@ AXPLFormApp >> saveDossierAs: aName [
 
 { #category : 'dossiers' }
 AXPLFormApp >> openDossier: aName [
-    "💾 Remplace l'objet et le formulaire par ceux du dossier, dans l'ordre
-    des couches : modèle du concepteur, personnalisation, valeurs. Un ancien
-    dossier (tout en un fichier) est repris ; le niveau choisi est conservé
-    et le formulaire redessiné."
+    "💾 Replaces the object and the form with those of the record, in layer order:
+    designer's model, customization, values. An old record (all in one file) is
+    taken over; the chosen level is kept and the form redrawn."
     | loaded |
     loaded := AXPLFramework
         fromDossierString: (self dossierFileNamed: aName) contents
@@ -1376,7 +1355,7 @@ AXPLFormApp >> openDossier: aName [
 
 { #category : 'dossiers' }
 AXPLFormApp >> openingNoteFor: aFramework [
-    "Ce qu'il faut dire à l'ouverture : ancien dossier repris, valeurs sans champ."
+    "What to say on opening: old record taken over, values without a field."
     | parts |
     parts := OrderedCollection new.
     aFramework isMigrated ifTrue: [
@@ -1432,31 +1411,31 @@ AXPLFormApp >> runOpenDossier [
 
 { #category : 'commands' }
 AXPLFormApp class >> buildCommandsGroupWith: anAXPLFormApp forRoot: rootCommandGroup [
-	"Les commandes sont des CmCommand (Commander2) ; Spec en fait la barre de
-	menus. Le groupe Champs est généré depuis les descriptions affichées."
+	"The commands are CmCommands (Commander2); Spec turns them into the menu bar.
+	The Champs group is generated from the displayed descriptions."
 	rootCommandGroup register: (self buildMenuBarGroupWith: anAXPLFormApp)
 ]
 
 { #category : 'commands' }
 AXPLFormApp class >> buildFieldsGroupWith: anAXPLFormApp [
-	"Un sous-menu par champ affiché, rempli par les commandes que
-	AXPLFieldCommand génère pour sa description."
+	"One submenu per displayed field, filled with the commands that AXPLFieldCommand
+	generates for its description."
 	| group |
 	group := (CmCommandGroup named: 'Champs') asSpecGroup.
 	group description: 'Commandes générées depuis les descriptions des champs affichés.'.
 	anAXPLFormApp displayedFields do: [ :description |
 		group register: (self buildFieldGroupFor: description with: anAXPLFormApp) ].
-	"Sans niveau, aucun champ : une entrée grisée l'explique. Un menu
-	vide ferait planter Pharo à l'ouverture (SubscriptOutOfBounds)."
+	"Without a level, no field: a greyed entry explains it. An empty menu would crash
+	Pharo when opening (SubscriptOutOfBounds)."
 	group entries ifEmpty: [ group register: AXPLNoFieldCommand forSpec ].
 	^ group
 ]
 
 { #category : 'commands' }
 AXPLFormApp class >> buildFieldGroupFor: aDescription with: anAXPLFormApp [
-	"Les commandes d'UN champ, générées depuis sa description : le même
-	groupe sert au menu Champs et au clic droit sur le champ. Les
-	commandes Ψ n'y sont qu'au niveau le plus privilégié."
+	"The commands of ONE field, generated from its description: the same group serves
+	the Champs menu and the right click on the field. The Ψ commands are only
+	there at the most privileged level."
 	| group |
 	group := (CmCommandGroup named: aDescription label) asSpecGroup.
 	((AXPLFieldCommand commandsFor: aDescription)
@@ -1467,7 +1446,7 @@ AXPLFormApp class >> buildFieldGroupFor: aDescription with: anAXPLFormApp [
 
 { #category : 'commands' }
 AXPLFormApp class >> section: aName with: aCollectionOfCommandClasses [
-	"Une partie d'un menu : Spec la sépare des autres par un trait."
+	"A part of a menu: Spec separates it from the others with a line."
 	| group |
 	group := (CmCommandGroup named: aName) asSpecGroup.
 	group beDisplayedAsGroup.
@@ -1503,9 +1482,9 @@ AXPLFormApp class >> buildPsiGroupWith: anAXPLFormApp [
 
 { #category : 'commands' }
 AXPLFormApp class >> buildMenuBarGroupWith: anAXPLFormApp [
-	"Fichier, Champs, Ψ (niveau le plus privilégié seulement), Aide.
-	beDisplayedAsGroup : sinon Spec affiche ce groupe comme UN menu
-	« Menu » contenant les autres (constaté par la CI)."
+	"Fichier, Champs, Ψ (most privileged level only), Aide. beDisplayedAsGroup:
+	otherwise Spec displays this group as ONE « Menu » menu containing the others
+	(observed by the CI)."
 	| group |
 	group := (CmCommandGroup named: 'Menu') asSpecGroup.
 	group beDisplayedAsGroup.
@@ -1519,15 +1498,15 @@ AXPLFormApp class >> buildMenuBarGroupWith: anAXPLFormApp [
 
 { #category : 'commands' }
 AXPLFormApp >> withThisContext: aCommandOrGroup [
-	"Donne la fenêtre comme contexte à toutes les commandes du groupe
-	(ce que Spec fait pour rootCommandsGroup)."
+	"Gives the window as context to all the commands of the group (what Spec does for
+	rootCommandsGroup)."
 	^ SpRecursiveContextSetter visit: aCommandOrGroup toSetContext: self
 ]
 
 { #category : 'commands' }
 AXPLFormApp >> commandNamed: aName [
-	"La commande de ce nom dans les menus, où qu'elle soit (un menu peut
-	être fait de parties séparées par un trait), ou nil."
+	"The command with this name in the menus, wherever it is (a menu can be made of
+	parts separated by a line), or nil."
 	| search |
 	search := nil.
 	search := [ :group |
@@ -1540,24 +1519,24 @@ AXPLFormApp >> commandNamed: aName [
 
 { #category : 'commands' }
 AXPLFormApp >> menuCommands [
-	"Le groupe « Menu » : les commandes de la barre de menus."
+	"The « Menu » group: the commands of the menu bar."
 	^ self rootCommandsGroup / 'Menu'
 ]
 
 { #category : 'commands' }
 AXPLFormApp >> fieldActionsFor: aDescription [
-	"Les commandes du champ, pour son clic droit et ses raccourcis."
+	"The commands of the field, for its right click and its shortcuts."
 	^ self withThisContext: (self class buildFieldGroupFor: aDescription with: self)
 ]
 
 { #category : 'commands' }
 AXPLFormApp >> installFieldActions: aCollectionOfDescriptions [
-	"Spec construit le menu du clic droit et les raccourcis de chaque champ
-	avec ses commandes (actions:) : sur le label et sur le champ de saisie.
-	Un LabelMorph ne réagit pas seul au clic droit, d'où l'écoute du
-	bouton ; le menu est ouvert par openWithSpecAtPointer, car le chemin
-	générique de Spec (showContextMenu) plante pour un label dans Pharo 13
-	(MenuMorph ne comprend pas #open) — constaté sur une vraie fenêtre."
+	"Spec builds the right-click menu and the shortcuts of each field with its
+	commands (actions:): on the label and on the input field. A LabelMorph does
+	not react to the right click on its own, hence the button listener; the menu
+	is opened by openWithSpecAtPointer, because Spec's generic path
+	(showContextMenu) crashes for a label in Pharo 13 (MenuMorph does not
+	understand #open); observed on a real window."
 	aCollectionOfDescriptions do: [ :description |
 		(formPresenter labelFor: description label) ifNotNil: [ :label |
 			label actions: (self fieldActionsFor: description).
@@ -1570,16 +1549,16 @@ AXPLFormApp >> installFieldActions: aCollectionOfDescriptions [
 
 { #category : 'commands' }
 AXPLFormApp >> fieldActionsAt: aLabel [
-	"Le groupe de commandes du clic droit sur le champ de ce label (nil
-	s'il n'est pas affiché)."
+	"The command group of the right click on the field with this label (nil if it is
+	not displayed)."
 	formPresenter ifNil: [ ^ nil ].
 	^ (formPresenter labelFor: aLabel) ifNotNil: [ :label | label actions ]
 ]
 
 { #category : 'commands' }
 AXPLFormApp >> windowActionsGroup [
-	"Les commandes Fichier, Ψ et Aide : Spec en installe les raccourcis clavier
-	dans la fenêtre."
+	"The Fichier, Ψ and Aide commands: Spec installs their keyboard shortcuts in the
+	window."
 	^ self withThisContext: ((CmCommandGroup named: 'Fenêtre') asSpecGroup
 		register: (self class buildFileGroupWith: self);
 		register: (self class buildPsiGroupWith: self);
@@ -1589,14 +1568,14 @@ AXPLFormApp >> windowActionsGroup [
 
 { #category : 'testing' }
 AXPLFormApp >> shows: aCommandClass [
-	"Les commandes Ψ ne sont montrées qu'au niveau le plus privilégié :
-	ailleurs elles sont cachées, pas grisées."
+	"The Ψ commands are only shown at the most privileged level: elsewhere they are
+	hidden, not greyed out."
 	^ aCommandClass isPsi not or: [ self isPsiAvailable ]
 ]
 
 { #category : 'commands' }
 AXPLFormApp >> displayedFields [
-	"Les descriptions des champs affichés dans le contexte courant."
+	"The descriptions of the fields displayed in the current context."
 	framework ifNil: [ ^ #() ].
 	^ self currentContext
 		ifNil: [ #() ]
@@ -1605,20 +1584,20 @@ AXPLFormApp >> displayedFields [
 
 { #category : 'testing' }
 AXPLFormApp >> isPsiAvailable [
-	"Ψ est réservé au niveau le plus privilégié."
+	"Ψ is reserved for the most privileged level."
 	^ levelDropList selectedItem = AXPLFormBuilder mostPrivilegedLevel
 ]
 
 { #category : 'accessing' }
 AXPLFormApp >> menuBar [
-	"La barre de menus (SpMenuBarPresenter), construite depuis les commandes."
+	"The menu bar (SpMenuBarPresenter), built from the commands."
 	^ menuBar
 ]
 
 { #category : 'commands' }
 AXPLFormApp >> refreshMenuBar [
-	"Les menus suivent le formulaire : ils sont reconstruits depuis les
-	commandes à chaque changement (niveau, contexte, Ψ)."
+	"The menus follow the form: they are rebuilt from the commands at each change
+	(level, context, Ψ)."
 	menuBar := (self rootCommandsGroup / 'Menu') asMenuBarPresenter.
 	menuContainer layout: (SpBoxLayout newVertical
 		add: menuBar;

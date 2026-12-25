@@ -1,11 +1,10 @@
 "
-Une fenêtre de saisie d'AXΨL : un message, des lignes « nom : zone de
-saisie », un bouton Annuler et un bouton d'action. Elle remplace les
-fenêtres de Pharo (UIManager), que Pharo place n'importe où : AXPLFormApp
-l'ouvre DANS sa fenêtre (placeDialogWindow:), centrée sous les menus,
-jamais plus grande qu'elle.
+An AXΨL input window: a message, ""name: input"" rows, a Cancel button and an
+action button. It replaces Pharo's windows (UIManager), which Pharo places
+anywhere: AXPLFormApp opens it INSIDE its own window (placeDialogWindow:),
+centred under the menus, never larger than it.
 
-Exemple :
+Example:
 	dialog := AXPLDialog new
 		title: 'Ψ — Nouveau champ';
 		addText: 'Nom du champ' key: #label initial: '';
@@ -71,7 +70,7 @@ AXPLDialog >> message: aString [
 
 { #category : 'accessing' }
 AXPLDialog >> text [
-	"Le message affiché (texte du guide, d'une explication…)."
+	"The message shown (text of the guide, of an explanation…)."
 	^ message
 ]
 
@@ -87,7 +86,7 @@ AXPLDialog >> okLabel: aString [
 
 { #category : 'accessing' }
 AXPLDialog >> cancelLabel: aStringOrNil [
-	"nil : pas de bouton Annuler (simple message à lire)."
+	"nil: no Cancel button (a plain message to read)."
 	cancelLabel := aStringOrNil
 ]
 
@@ -118,7 +117,7 @@ AXPLDialog >> okButton [
 
 { #category : 'rows' }
 AXPLDialog >> addText: aLabel key: aKey initial: aString [
-	"Une ligne : un nom et une zone de saisie d'une ligne."
+	"A row: a name and a one-line input field."
 	^ self
 		addRow: aLabel
 		key: aKey
@@ -129,9 +128,8 @@ AXPLDialog >> addText: aLabel key: aKey initial: aString [
 
 { #category : 'rows' }
 AXPLDialog >> addLongText: aLabel key: aKey initial: aString [
-	"Une ligne : un nom et une zone de saisie de plusieurs lignes, où le texte
-	revient à la ligne pour être vu en entier. La fenêtre est élargie, et la
-	zone grandit avec elle."
+	"A row: a name and a multi-line input area, where the text wraps so that it can
+	be seen entirely. The window is widened, and the area grows with it."
 	| input |
 	input := self newText
 		beWrapWord;
@@ -154,7 +152,7 @@ AXPLDialog >> addChoice: aLabel key: aKey from: aCollection initial: anItem [
 
 { #category : 'rows' }
 AXPLDialog >> addChoice: aLabel key: aKey from: aCollection initial: anItem display: aBlock [
-	"Une ligne : un nom et une liste déroulante."
+	"A row: a name and a drop-down list."
 	| list |
 	list := self newDropList
 		items: aCollection asArray;
@@ -174,7 +172,7 @@ AXPLDialog >> addRow: aLabel key: aKey input: aPresenter [
 
 { #category : 'rows' }
 AXPLDialog >> require: aKey [
-	"Le bouton d'action reste grisé tant que cette zone est vide."
+	"The action button stays greyed out as long as this area is empty."
 	required add: aKey
 ]
 
@@ -185,7 +183,7 @@ AXPLDialog >> presenterAt: aKey [
 
 { #category : 'rows' }
 AXPLDialog >> valueAt: aKey [
-	"Le texte saisi (sans espaces autour) ou l'élément choisi."
+	"The text typed (without surrounding spaces) or the item chosen."
 	| input |
 	input := inputs at: aKey.
 	^ (input respondsTo: #selectedItem)
@@ -228,8 +226,8 @@ AXPLDialog >> updateOkButton [
 
 { #category : 'layout' }
 AXPLDialog >> hasLongMessage [
-	"Un message de plusieurs lignes, ou trop long pour une ligne, est
-	montré dans une zone de texte qui défile."
+	"A message of several lines, or too long for one line, is shown in a scrolling
+	text area."
 	^ (message includes: Character cr) or: [
 		(message includes: Character lf) or: [ message size > 60 ] ]
 ]
@@ -277,7 +275,7 @@ AXPLDialog >> buildLayout [
 
 { #category : 'layout' }
 AXPLDialog >> labelWidth [
-	"La colonne des noms : assez large pour le plus long."
+	"The column of names: wide enough for the longest."
 	^ rows
 		inject: 60
 		into: [ :max :row | max max: (StandardFonts defaultFont widthOfString: row key label) + 16 ]
@@ -285,7 +283,7 @@ AXPLDialog >> labelWidth [
 
 { #category : 'layout' }
 AXPLDialog >> preferredHeight [
-	"Barre de titre et boutons, plus le message et les lignes."
+	"Title bar and buttons, plus the message and the rows."
 	| height |
 	height := 30 + 56 + 24.
 	message ifNotEmpty: [
@@ -296,7 +294,7 @@ AXPLDialog >> preferredHeight [
 
 { #category : 'layout' }
 AXPLDialog >> longInputHeight [
-	"Environ six lignes de texte."
+	"About six lines of text."
 	^ 130
 ]
 
@@ -307,8 +305,8 @@ AXPLDialog >> preferredExtent [
 
 { #category : 'opening' }
 AXPLDialog >> openIn: anAXPLFormApp blocking: aBoolean [
-	"Ouvre la fenêtre de saisie dans celle d'AXΨL. Bloquante : la méthode
-	ne revient qu'une fois la fenêtre fermée (isAccepted dit comment)."
+	"Opens the input window inside AXΨL's. Blocking: the method only returns once
+	the window is closed (isAccepted says how)."
 	self buildLayout.
 	accepted := false.
 	window := aBoolean
@@ -331,6 +329,6 @@ AXPLDialog >> openIn: anAXPLFormApp blocking: aBoolean [
 
 { #category : 'initialization' }
 AXPLDialog >> initializeDialogWindow: aDialogWindowPresenter [
-	"Pas les boutons « Cancel » et « Ok » que Spec ajoute par défaut : les
-	nôtres, en français, sont posés par openIn:blocking:."
+	"Not the ""Cancel"" and ""Ok"" buttons that Spec adds by default: ours, in French,
+	are set by openIn:blocking:."
 ]

@@ -1,5 +1,5 @@
 "
-Ψ ⑭ : choisir un champ masqué et le réafficher. Grisée s'il n'y en a aucun.
+Ψ ⑭: choose a hidden field and show it again. Greyed out if there is none.
 "
 Class {
 	#name : 'AXPLPsiShowFieldCommand',

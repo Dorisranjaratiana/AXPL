@@ -1,6 +1,6 @@
-"Lance les mesures AXΨL (paquet AXPL-Benchmarks) dans une image où AXPL est
-chargé, écrit le rapport dans axpl-mesures.md à côté de l'image et l'affiche :
-  ./pharo --headless AXPL.image st --quit chemin/vers/tools/run-benchmarks.st"
+"Runs the AXΨL measurements (AXPL-Benchmarks package) in an image where AXPL is
+loaded, writes the report into axpl-mesures.md next to the image and displays it:
+  ./pharo --headless AXPL.image st --quit path/to/tools/run-benchmarks.st"
 | report file |
 report := AXPLBenchmark new report.
 file := FileLocator imageDirectory asFileReference / 'axpl-mesures.md'.

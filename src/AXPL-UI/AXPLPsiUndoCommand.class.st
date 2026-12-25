@@ -1,5 +1,5 @@
 "
-Ψ : défaire la dernière intercession.
+Ψ: undo the last intercession.
 "
 Class {
 	#name : 'AXPLPsiUndoCommand',
@@ -16,8 +16,8 @@ AXPLPsiUndoCommand class >> defaultIconName [
 
 { #category : 'accessing' }
 AXPLPsiUndoCommand class >> defaultShortcutKey [
-	"Ctrl+Maj+U (Cmd+Maj+U sur Mac), « annUler » : Ctrl+Z et Ctrl+Maj+Z
-	restent l'annulation et le rétablissement de la frappe dans un champ."
+	"Ctrl+Shift+U (Cmd+Shift+U on Mac), ""Undo"": Ctrl+Z and Ctrl+Shift+Z remain the
+	undo and redo of typing in a field."
 	^ $u meta shift
 ]
 

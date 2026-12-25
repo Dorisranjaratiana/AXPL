@@ -1,9 +1,8 @@
 "
-Double de test pour le protocole #acceptAXPLVisitor:. Chaque visitXxx:
-renvoie un symbole distinct, ce qui permet de vérifier à la fois le bon
-dispatch ET que la valeur de retour du visiteur est bien propagée —
-c'est justement ce que le acceptSimpleReneVisitor: natif de SimpleRene
-(sans ^) ne fait pas.
+Test double for the #acceptAXPLVisitor: protocol. Each visitXxx: returns a
+distinct symbol, which checks both the right dispatch AND that the visitor's
+return value is propagated, which is precisely what SimpleRene's native
+acceptSimpleReneVisitor: (without ^) does not do.
 "
 Class {
 	#name : 'AXPLVisitorProbe',

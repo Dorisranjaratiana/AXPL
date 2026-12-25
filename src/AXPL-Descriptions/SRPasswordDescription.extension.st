@@ -2,8 +2,8 @@ Extension { #name : 'SRPasswordDescription' }
 
 { #category : '*AXPL-Descriptions' }
 SRPasswordDescription >> acceptAXPLVisitor: aVisitor [
-	"Sans cette méthode, SRPasswordDescription hériterait du dispatch de
-	SRStringDescription : mot de passe affiché en clair sur le desktop et
-	renvoyé en clair dans le JSON du web."
+	"Without this method, SRPasswordDescription would inherit the dispatch of
+	SRStringDescription: the password would be shown in clear on the desktop
+	and returned in clear in the web JSON."
 	^ aVisitor visitPasswordDescription: self
 ]

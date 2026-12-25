@@ -1,20 +1,20 @@
 "
-② Décorateur d'explicabilité attaché à une description SimpleRene, sans
-la sous-classer ni détourner un de ses champs : il est rangé dans le
-dictionnaire de propriétés de la description (propertyAt: #axplExplanation),
-le mécanisme d'extension prévu par SimpleRene (SRTPropertyOwner).
+② Explainability decorator attached to a SimpleRene description, without
+subclassing it or hijacking one of its fields: it is stored in the
+description's property dictionary (propertyAt: #axplExplanation), the
+extension mechanism SimpleRene provides (SRTPropertyOwner).
 
-Il porte :
-- texts : une explication par niveau (Dictionary niveau → String) ;
-- commonText : l'explication commune, utilisée pour les niveaux sans texte propre ;
-- origin : #declared (champ déclaré dans descriptionForAXPL) ou #psi
-  (champ créé à l'exécution par le moteur Ψ).
+It holds:
+- texts: one explanation per level (Dictionary level → String);
+- commonText: the common explanation, used for levels without their own text;
+- origin: #declared (field declared in descriptionForAXPL) or #psi
+  (field created at run time by the Ψ engine).
 
-Le #comment de SimpleRene reste une String d'aide, comme son contrat le
-prévoit (et comme Spec-Form l'affiche) ; il sert de dernier repli.
+SimpleRene's #comment remains a help String, as its contract says (and as
+Spec-Form displays it); it is the last fallback.
 
-Usage :
-	desc explanation: 'Même aide à tous les niveaux'.
+Usage:
+	desc explanation: 'Same help at every level'.
 	desc explanation: (Dictionary new at: #simple put: '...'; at: #expert put: '...'; yourself).
 	desc explanation text: '...' forLevel: #base.
 	desc commentFor: #base.
@@ -38,8 +38,8 @@ AXPLExplanation class >> common: aStringOrNil [
 
 { #category : 'instance creation' }
 AXPLExplanation class >> fromLegacyComment: anObject [
-	"Reprend un ancien #comment : une String devient l'explication commune,
-	un Dictionary (ancien format AXPL v1) les explications par niveau."
+	"Takes over an old #comment: a String becomes the common explanation,
+	a Dictionary (old AXPL v1 format) the explanations per level."
 
 	(anObject isKindOf: Dictionary) ifTrue: [ ^ self perLevel: anObject ].
 	(anObject isString and: [ anObject notEmpty ]) ifTrue: [ ^ self common: anObject ].
@@ -56,7 +56,7 @@ AXPLExplanation class >> perLevel: aDictionary [
 
 { #category : 'modifying' }
 AXPLExplanation >> beCommon: aStringOrNil [
-	"La même explication à tous les niveaux : les textes par niveau sont oubliés."
+	"The same explanation at every level: the per-level texts are forgotten."
 
 	texts removeAll.
 	self commonText: aStringOrNil
@@ -98,7 +98,7 @@ AXPLExplanation >> isPsiCreated [
 
 { #category : 'accessing' }
 AXPLExplanation >> levels [
-	"Les niveaux qui ont une explication propre."
+	"The levels that have their own explanation."
 	^ texts keys
 ]
 
@@ -135,6 +135,6 @@ AXPLExplanation >> text: aString forLevel: aLevel [
 
 { #category : 'accessing' }
 AXPLExplanation >> textFor: aLevel [
-	"L'explication propre au niveau, sinon l'explication commune, sinon nil."
+	"The level's own explanation, else the common explanation, else nil."
 	^ texts at: aLevel ifAbsent: [ commonText ]
 ]

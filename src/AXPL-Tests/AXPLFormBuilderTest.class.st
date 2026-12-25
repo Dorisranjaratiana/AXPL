@@ -1,7 +1,7 @@
 "
-Tests de AXPLFormBuilder (①) : filtrage adaptatif par niveau, et les
-deux chemins d'erreur qui doivent échouer clairement plutôt que se
-comporter silencieusement (metaContainer absent, niveau invalide).
+Tests of AXPLFormBuilder (①): adaptive filtering by level, and the two error
+paths that must fail clearly rather than behave silently (missing
+metaContainer, invalid level).
 "
 Class {
 	#name : 'AXPLFormBuilderTest',
@@ -28,8 +28,8 @@ AXPLFormBuilderTest >> setUp [
 
 { #category : 'tests' }
 AXPLFormBuilderTest >> testErreurMetaContainerNonInitialise [
-    "build sans metaContainer signale une erreur explicite plutôt que de
-    planter silencieusement plus loin."
+    "build without a metaContainer signals an explicit error rather than silently
+    crashing further on."
     | builderSansContainer |
     builderSansContainer := AXPLFormBuilder new
         targetObject: client;
@@ -40,7 +40,7 @@ AXPLFormBuilderTest >> testErreurMetaContainerNonInitialise [
 
 { #category : 'tests' }
 AXPLFormBuilderTest >> testFiltragBase [
-    "En mode base, les champs simple ET base sont visibles, jamais expert"
+    "In base mode, simple AND base fields are visible, never expert"
     | result |
     builder userLevel: #base.
     result := builder build.
@@ -51,7 +51,7 @@ AXPLFormBuilderTest >> testFiltragBase [
 
 { #category : 'tests' }
 AXPLFormBuilderTest >> testFiltragExpert [
-    "En mode expert, tous les champs sont visibles"
+    "In expert mode, all fields are visible"
     | resultSimple resultExpert |
     builder userLevel: #simple.
     resultSimple := builder build.
@@ -62,7 +62,7 @@ AXPLFormBuilderTest >> testFiltragExpert [
 
 { #category : 'tests' }
 AXPLFormBuilderTest >> testFiltragSimple [
-    "En mode simple, seuls les champs #simple sont visibles"
+    "In simple mode, only #simple fields are visible"
     | result |
     builder userLevel: #simple.
     result := builder build.
@@ -72,10 +72,9 @@ AXPLFormBuilderTest >> testFiltragSimple [
 
 { #category : 'tests' }
 AXPLFormBuilderTest >> testNiveauInvalideLeveUneErreur [
-    "Un niveau qui n'est ni #simple, ni #base, ni #expert doit échouer
-    clairement plutôt que d'être traité silencieusement comme #simple —
-    important dès que le niveau vient de l'extérieur (fichier, saisie,
-    autre programme)."
+    "A level that is neither #simple, nor #base, nor #expert must fail clearly
+    rather than be silently treated as #simple; important as soon as the level
+    comes from outside (file, input, another program)."
     self should: [ builder userLevel: #inconnu ] raise: Error.
 ]
 
@@ -107,7 +106,7 @@ AXPLFormBuilderTest >> testNiveauxParDefaut [
 
 { #category : 'tests' }
 AXPLFormBuilderTest >> testNiveauxConfigurablesSansModifierLeFramework [
-    "Un 4e niveau s'ajoute par configuration ; le filtrage suit le rang."
+    "A 4th level is added by configuration; the filtering follows the rank."
     AXPLFormBuilder levels: #( #visiteur #simple #base #expert ).
     builder metaContainer: (self containerAvecNiveaux: #( #visiteur #simple #expert )).
     builder userLevel: #visiteur.
@@ -122,8 +121,7 @@ AXPLFormBuilderTest >> testNiveauxConfigurablesSansModifierLeFramework [
 
 { #category : 'tests' }
 AXPLFormBuilderTest >> testChampDeNiveauInconnuVuSeulementParLePlusPrivilegie [
-    "Une faute de frappe dans descriptionForAXPL ne doit jamais exposer
-    un champ aux niveaux inférieurs."
+    "A typo in descriptionForAXPL must never expose a field to the lower levels."
     builder metaContainer: (self containerAvecNiveaux: #( #simple #exprt )).
     builder userLevel: #base.
     self assert: builder build size equals: 1.

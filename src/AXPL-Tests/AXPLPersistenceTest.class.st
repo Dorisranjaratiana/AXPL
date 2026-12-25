@@ -1,10 +1,10 @@
 "
-Tests de la sauvegarde STON (💾) : AXPLFramework stonString / fromStonString:
-et saveTo: / loadFrom:, AXPLReflexivityEngine changes / replayChanges:.
-Un dossier rechargé doit redonner le même objet (valeurs lues et réécrites
-par les descriptions, champs créés par Ψ compris), le même formulaire
-(modifications Ψ rejouées), la même trace — et rester annulable.
-Les fichiers sont écrits dans un système de fichiers en mémoire.
+Tests of STON saving (💾): AXPLFramework stonString / fromStonString: and
+saveTo: / loadFrom:, AXPLReflexivityEngine changes / replayChanges:.
+A reloaded record must give back the same object (values read and written back
+through the descriptions, fields created by Ψ included), the same form (Ψ
+modifications replayed), the same trace, and remain undoable.
+The files are written into an in-memory file system.
 "
 Class {
 	#name : 'AXPLPersistenceTest',
@@ -115,7 +115,7 @@ AXPLPersistenceTest >> testMotDePasseJamaisEcritEnClair [
 
 { #category : 'tests' }
 AXPLPersistenceTest >> testUneValeurInvalideNEstPasReecrite [
-    "Un fichier modifié à la main ne doit pas contourner la validation."
+    "A file edited by hand must not bypass validation."
     | texte copie |
     client age: 30.
     texte := framework stonString copyReplaceAll: ': 30' with: ': -5'.
@@ -133,7 +133,7 @@ AXPLPersistenceTest >> testFichierQuiNEstPasUneSauvegardeAXPLRefuse [
 
 { #category : 'tests' }
 AXPLPersistenceTest >> testTypeDeChampQuiNEstPasUneDescriptionRefuse [
-    "Le type d'un champ Ψ vient du fichier : jamais une classe quelconque."
+    "The type of a Ψ field comes from the file: never an arbitrary class."
     | change |
     change := Dictionary new
         at: #op put: #create; at: #label put: 'X'; at: #type put: #Object;
@@ -160,7 +160,7 @@ AXPLPersistenceTest >> testSaveToEtLoadFromUnFichier [
 
 { #category : 'tests' }
 AXPLPersistenceTest >> testFonctionneAvecUnAutreObjetMetier [
-    "Généricité : rien n'est propre à ClientHopital."
+    "Genericity: nothing is specific to ClientHopital."
     | etudiant copie |
     etudiant := Etudiant new.
     framework := AXPLFramework for: etudiant.

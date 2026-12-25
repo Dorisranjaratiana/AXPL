@@ -1,6 +1,6 @@
 "
-Tests du moteur de réflexivité Ψ (AXPLReflexivityEngine) : lecture ③,
-intercession ④⑥⑨, synchronisation de l'explication ⑤ et traçabilité [t].
+Tests of the Ψ reflexivity engine (AXPLReflexivityEngine): reading ③,
+intercession ④⑥⑨, synchronization of the explanation ⑤ and traceability [t].
 "
 Class {
 	#name : 'AXPLReflexivityEngineTest',
@@ -26,7 +26,7 @@ AXPLReflexivityEngineTest >> setUp [
 
 { #category : 'tests' }
 AXPLReflexivityEngineTest >> testCreationChampSelectionPsi [
-    "⑥ — Ψ peut créer un champ à choix (SRSingleOptionDescription)"
+    "⑥ Ψ can create a choice field (SRSingleOptionDescription)"
     | desc |
     desc := engine createSelectionField: 'Groupe sanguin' options: #('A' 'B' 'AB' 'O') level: #base.
     self assert: desc options equals: #('A' 'B' 'AB' 'O').
@@ -35,14 +35,14 @@ AXPLReflexivityEngineTest >> testCreationChampSelectionPsi [
 
 { #category : 'tests' }
 AXPLReflexivityEngineTest >> testCreationEtSuppressionChampPsi [
-    "⑥ — Ψ peut créer un champ entièrement nouveau, l'utiliser, puis le retirer"
+    "⑥ Ψ can create an entirely new field, use it, then remove it"
     | desc |
     desc := engine createField: 'Note interne' type: SRStringDescription level: #expert.
     self assert: (engine readDescription: 'Note interne') notNil.
     self assert: desc level equals: #expert.
 
-    "Le champ créé n'a pas de variable d'instance dédiée : sa valeur vit
-    dans #properties, accessible via l'accessor de la description."
+    "The created field has no dedicated instance variable: its value lives in
+    #properties, accessible through the description's accessor."
     desc write: 'Suivi attentif' to: client.
     self assert: (desc read: client) equals: 'Suivi attentif'.
 
@@ -53,9 +53,9 @@ AXPLReflexivityEngineTest >> testCreationEtSuppressionChampPsi [
 
 { #category : 'tests' }
 AXPLReflexivityEngineTest >> testCreationChampDoublonRefusee [
-    "⑥ — readDescription: ne renvoie que le premier champ trouvé par
-    label ; un doublon rendrait le second inaccessible à Ψ. Créer un
-    champ avec un label déjà pris doit être refusé, pas silencieux."
+    "⑥ readDescription: only returns the first field found by label; a duplicate
+    would make the second one unreachable for Ψ. Creating a field with a label
+    already taken must be refused, not silent."
     engine createField: 'Note interne' type: SRStringDescription level: #expert.
     self
         should: [ engine createField: 'Note interne' type: SRStringDescription level: #base ]
@@ -64,8 +64,8 @@ AXPLReflexivityEngineTest >> testCreationChampDoublonRefusee [
 
 { #category : 'tests' }
 AXPLReflexivityEngineTest >> testRelabelChampInexistantNeFaitRien [
-    "Ψ ne doit rien casser silencieusement quand on lui donne un label
-    qui n'existe pas — ni modification, ni entrée fantôme dans la trace."
+    "Ψ must not silently break anything when given a label that does not exist:
+    neither modification nor phantom entry in the trace."
     engine relabelDescription: 'ChampInexistant' to: 'Nouveau'.
     self assert: engine traceLog isEmpty.
     self assert: (engine readDescription: 'Nouveau') isNil.
@@ -82,7 +82,7 @@ AXPLReflexivityEngineTest >> testSupprimerChampInexistantNeFaitRien [
 
 { #category : 'tests' }
 AXPLReflexivityEngineTest >> testChangementNiveauPsi [
-    "④⑨ — Ψ change le niveau d'un champ existant à l'exécution"
+    "④⑨ Ψ changes the level of an existing field at run time"
     | desc |
     desc := engine readDescription: 'Allergies'.
     self assert: desc level equals: #expert.
@@ -94,7 +94,7 @@ AXPLReflexivityEngineTest >> testChangementNiveauPsi [
 
 { #category : 'tests' }
 AXPLReflexivityEngineTest >> testIntercessionPsi [
-    "④ — Ψ renomme un champ à l'exécution"
+    "④ Ψ renames a field at run time"
     engine relabelDescription: 'Allergies' to: 'Risques Anaphylactiques'.
     self assert: (engine readDescription: 'Risques Anaphylactiques') notNil.
     self assert: (engine readDescription: 'Allergies') isNil.
@@ -102,7 +102,7 @@ AXPLReflexivityEngineTest >> testIntercessionPsi [
 
 { #category : 'tests' }
 AXPLReflexivityEngineTest >> testLecturePsi [
-	 "③ — Ψ peut lire n'importe quelle description par son label"
+	 "③ Ψ can read any description by its label"
 
 	 | desc |
 	 desc := engine readDescription: 'Nom'.
@@ -112,7 +112,7 @@ AXPLReflexivityEngineTest >> testLecturePsi [
 
 { #category : 'tests' }
 AXPLReflexivityEngineTest >> testSynchronisationExplication [
-	 "⑤ — Après intercession, l'explication est mise à jour"
+	 "⑤ After an intercession, the explanation is updated"
 
 	 | desc |
 	 engine relabelDescription: 'Allergies' to: 'Risques Anaphylactiques'.
@@ -128,7 +128,7 @@ AXPLReflexivityEngineTest >> testSynchronisationExplication [
 
 { #category : 'tests' }
 AXPLReflexivityEngineTest >> testTracabilite [
-	 "[t] — Chaque intercession est horodatée dans le traceLog"
+	 "[t] Each intercession is timestamped in the traceLog"
 
 	 engine relabelDescription: 'Nom' to: 'Identifiant'.
 	 engine relabelDescription: 'Prénom' to: 'Alias'.
@@ -139,9 +139,9 @@ AXPLReflexivityEngineTest >> testTracabilite [
 
 { #category : 'tests' }
 AXPLReflexivityEngineTest >> testRenommageConserveLesExplicationsGraduees [
-    "Régression : relabelDescription:to: remplaçait le Dictionary des
-    explications par niveau (②) par une String technique ; après un
-    renommage, chaque niveau affichait 'Champ : ... | Niveau : ...'."
+    "Regression: relabelDescription:to: replaced the Dictionary of per-level
+    explanations (②) with a technical String; after a renaming, every level
+    displayed 'Champ : ... | Niveau : ...'."
     | desc simpleAvant expertAvant |
     desc := engine readDescription: 'Allergies'.
     simpleAvant := desc commentFor: #simple.
@@ -153,8 +153,8 @@ AXPLReflexivityEngineTest >> testRenommageConserveLesExplicationsGraduees [
 
 { #category : 'tests' }
 AXPLReflexivityEngineTest >> testRenommageVersLabelExistantRefuse [
-    "Régression : renommer 'Nom' en 'Prénom' créait deux champs 'Prénom',
-    le second devenant inaccessible à readDescription:."
+    "Regression: renaming 'Nom' to 'Prénom' created two 'Prénom' fields, the second
+    becoming unreachable for readDescription:."
     self
         should: [ engine relabelDescription: 'Nom' to: 'Prénom' ]
         raise: Error.
@@ -172,8 +172,8 @@ AXPLReflexivityEngineTest >> testRenommageVersLeMemeLabelNeFaitRien [
 
 { #category : 'tests' }
 AXPLReflexivityEngineTest >> testNiveauInvalideRefuseParPsi [
-    "Régression : un niveau inconnu rendait le champ invisible partout
-    sauf en #expert, sans aucune erreur."
+    "Regression: an unknown level made the field invisible everywhere except in
+    #expert, with no error."
     | tailleAvant |
     tailleAvant := container children size.
     self should: [ engine setLevel: #inconnu ofDescription: 'Allergies' ] raise: Error.
@@ -187,8 +187,8 @@ AXPLReflexivityEngineTest >> testNiveauInvalideRefuseParPsi [
 
 { #category : 'tests' }
 AXPLReflexivityEngineTest >> testCreationAvecExplicationPsi [
-    "⑥② Un champ créé par Ψ a son explication dès la création, à tous
-    les niveaux — comme les champs déclarés dans descriptionForAXPL."
+    "⑥② A field created by Ψ has its explanation from creation, at every level, like
+    the fields declared in descriptionForAXPL."
     | desc |
     desc := engine
         createField: 'Note interne'
@@ -213,8 +213,8 @@ AXPLReflexivityEngineTest >> testCreationChampSelectionAvecExplicationPsi [
 
 { #category : 'tests' }
 AXPLReflexivityEngineTest >> testCreationSansExplicationPsi [
-    "Explication facultative : absente ou vide, le champ n'a pas d'aide
-    (et pas de texte parasite comme 'nil')."
+    "Optional explanation: absent or empty, the field has no help (and no stray text
+    such as 'nil')."
     self
         assert: ((engine createField: 'A' type: SRStringDescription level: #base) commentFor: #base)
         equals: ''.
@@ -226,9 +226,9 @@ AXPLReflexivityEngineTest >> testCreationSansExplicationPsi [
 
 { #category : 'tests' }
 AXPLReflexivityEngineTest >> testExplicationDUnNiveauConserveLesAutres [
-    "Régression : updateExplanation:forLevel:with: remplaçait une aide
-    commune (String) par un Dictionary ne contenant QUE le niveau modifié
-    — les autres niveaux perdaient leur explication."
+    "Regression: updateExplanation:forLevel:with: replaced a common help (String)
+    with a Dictionary containing ONLY the modified level; the other levels lost
+    their explanation."
     | desc |
     desc := engine
         createField: 'Note interne'
@@ -243,7 +243,7 @@ AXPLReflexivityEngineTest >> testExplicationDUnNiveauConserveLesAutres [
 
 { #category : 'tests' }
 AXPLReflexivityEngineTest >> testExplicationDUnNiveauSurUnChampDeclare [
-    "Sur un champ déclaré (Dictionary par niveau), seul le niveau visé change."
+    "On a declared field (Dictionary per level), only the targeted level changes."
     | desc simpleAvant |
     desc := engine readDescription: 'Nom'.
     simpleAvant := desc commentFor: #simple.
@@ -263,7 +263,7 @@ AXPLReflexivityEngineTest >> testExplicationPourTousLesNiveaux [
 
 { #category : 'tests' }
 AXPLReflexivityEngineTest >> testExplicationTracee [
-    "[t] Changer une explication est une intercession comme les autres."
+    "[t] Changing an explanation is an intercession like the others."
     engine updateExplanation: 'Nom' forLevel: #base with: 'texte'.
     self assert: (engine traceLog last key isKindOf: DateAndTime).
     self assert: (engine traceLog last value includesSubstring: 'Explication').
@@ -281,7 +281,7 @@ AXPLReflexivityEngineTest >> testExplicationChampInexistantNeFaitRien [
 
 { #category : 'tests' }
 AXPLReflexivityEngineTest >> testExplicationDUnChampPsiSurvitAuxIntercessions [
-    "L'aide reste attachée au champ quand Ψ le renomme ou change son niveau."
+    "The help stays attached to the field when Ψ renames it or changes its level."
     | desc |
     desc := engine
         createField: 'Note interne'
@@ -314,8 +314,8 @@ AXPLReflexivityEngineTest >> testAnnulerUneCreation [
 
 { #category : 'tests - annulation' }
 AXPLReflexivityEngineTest >> testAnnulerUneSuppressionRestaureLeChampASaPlace [
-    "Le même objet description revient, à la même position, avec son
-    niveau et ses explications graduées."
+    "The same description object comes back, at the same position, with its level
+    and graded explanations."
     | desc position |
     desc := engine readDescription: 'Allergies'.
     position := container children indexOf: desc.
@@ -344,8 +344,8 @@ AXPLReflexivityEngineTest >> testAnnulerUnChangementDeNiveau [
 
 { #category : 'tests - annulation' }
 AXPLReflexivityEngineTest >> testAnnulerUneExplicationDeNiveau [
-    "Le Dictionary des explications est modifié en place : l'annulation
-    doit remettre l'ancien texte, pas le nouveau."
+    "The explanations Dictionary is modified in place: undo must restore the old
+    text, not the new one."
     | desc avant |
     desc := engine readDescription: 'Nom'.
     avant := AXPLFormBuilder levels collect: [ :lvl | desc commentFor: lvl ].
@@ -391,7 +391,7 @@ AXPLReflexivityEngineTest >> testAnnulationsSuccessivesDansLOrdreInverse [
 
 { #category : 'tests - annulation' }
 AXPLReflexivityEngineTest >> testAnnulationTracee [
-    "[t] L'annulation est elle-même une intercession horodatée."
+    "[t] The undo is itself a timestamped intercession."
     engine relabelDescription: 'Nom' to: 'Identifiant'.
     engine undoLast.
     self assert: engine traceLog size equals: 2.
@@ -401,8 +401,8 @@ AXPLReflexivityEngineTest >> testAnnulationTracee [
 
 { #category : 'tests - annulation' }
 AXPLReflexivityEngineTest >> testIntercessionsSansEffetNeSontPasAnnulables [
-    "Ce qui ne change rien n'a rien à annuler (et ne laisse rien à défaire
-    à la place d'une vraie modification)."
+    "What changes nothing has nothing to undo (and leaves nothing to revert in place
+    of a real modification)."
     engine relabelDescription: 'ChampInexistant' to: 'Nouveau'.
     engine relabelDescription: 'Nom' to: 'Nom'.
     engine removeField: 'ChampInexistant'.

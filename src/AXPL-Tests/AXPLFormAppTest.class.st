@@ -1,10 +1,10 @@
 "
-Tests de la fenêtre AXPLFormApp sans l'ouvrir. Couvre ce qui n'avait
-aucun test jusqu'ici et où se cachaient de vrais plantages (parsing des
-options d'un champ Choix créé par Ψ) : rendu par niveau, accès Ψ réservé
-au niveau le plus privilégié, Annuler, validation à l'enregistrement,
-explication des champs masqués. Les dialogues (UIManager) ne sont pas
-testés ; la logique qu'ils utilisent en est extraite et testée ici.
+Tests of the AXPLFormApp window without opening it. Covers what had no test
+until now and where real crashes were hiding (parsing the options of a choice
+field created by Ψ): rendering per level, Ψ access reserved for the most
+privileged level, Cancel, validation on saving, explanation of hidden fields.
+The dialogs (UIManager) are not tested; the logic they use is extracted from
+them and tested here.
 "
 Class {
 	#name : 'AXPLFormAppTest',
@@ -23,15 +23,14 @@ AXPLFormAppTest >> setUp [
     client := ClientHopital new.
     app := AXPLFormApp new.
     app targetObject: client.
-    "Les dossiers et la personnalisation restent en mémoire : ceux de
-    l'image ne comptent pas."
+    "Records and customization stay in memory: those of the image do not count."
     app dossiersDirectory: FileSystem memory / 'dossiers'.
 ]
 
 { #category : 'tests' }
 AXPLFormAppTest >> testRenduParNiveau [
-    "Un élément par champ visible, plus un bouton groupé s'il reste des
-    champs masqués ; Ψ et la trace seulement au niveau le plus privilégié."
+    "One element per visible field, plus a grouped button if there are hidden fields
+    left; Ψ and the trace only at the most privileged level."
     | framework |
     framework := AXPLFramework for: client.
     AXPLFormBuilder levels do: [ :lvl |
@@ -71,15 +70,15 @@ AXPLFormAppTest >> testChampsInvalidesAvantEnregistrement [
 
 { #category : 'tests' }
 AXPLFormAppTest >> testParseOptionsDUnChampChoix [
-    "Régression : utilisait tokenize:/trimSeparators, absents de Pharo 13
-    — créer un champ Choix depuis le menu Ψ plantait."
+    "Regression: used tokenize:/trimSeparators, absent from Pharo 13: creating a
+    choice field from the Ψ menu crashed."
     self assert: (app parseOptions: ' A, B ,AB,  O ') equals: #('A' 'B' 'AB' 'O').
     self assert: (app parseOptions: 'A, , B') equals: #('A' 'B').
 ]
 
 { #category : 'tests' }
 AXPLFormAppTest >> testExplicationDesChampsMasquesDonneLeNiveauRequis [
-    "② Dire pourquoi un champ est masqué = dire quel niveau le débloque."
+    "② Saying why a field is hidden = saying which level unlocks it."
     | hidden text |
     app levelDropList selectItem: #simple.
     hidden := (AXPLFramework for: client) hiddenFieldsAt: #simple.
@@ -90,9 +89,8 @@ AXPLFormAppTest >> testExplicationDesChampsMasquesDonneLeNiveauRequis [
 
 { #category : 'tests' }
 AXPLFormAppTest >> testHauteurSouhaiteeSuitLeNombreDeChamps [
-    "Estimation, avant la mesure sur la fenêtre ouverte : une ligne tous
-    les rowPitch pixels, le bouton des champs masqués, le reste de la
-    fenêtre."
+    "Estimate, before measuring on the open window: one row every rowPitch pixels,
+    the hidden fields button, the rest of the window."
     self assert: (app desiredHeightFor: 5 hiddenButtonShown: true)
         < (app desiredHeightFor: 11 hiddenButtonShown: true).
     self
@@ -103,9 +101,9 @@ AXPLFormAppTest >> testHauteurSouhaiteeSuitLeNombreDeChamps [
 
 { #category : 'tests' }
 AXPLFormAppTest >> testLesMenusGardentLeurHauteurDansUneGrandeFenetre [
-	"Régression : dans une fenêtre plus haute que prévu (agrandie à la
-	main), la place en trop allait autour de la barre de menus — une
-	grande bande vide au-dessus et au-dessous des menus."
+	"Regression: in a window taller than expected (enlarged by hand), the extra
+    space went around the menu bar: a large empty strip above and below the
+    menus."
 	| window |
 	window := app open.
 	[ app levelDropList selectItem: #expert.
@@ -118,18 +116,18 @@ AXPLFormAppTest >> testLesMenusGardentLeurHauteurDansUneGrandeFenetre [
 
 { #category : 'tests' }
 AXPLFormAppTest >> testFenetreJamaisPlusHauteQueLEcran [
-    "Régression : en Expert, le bas de la fenêtre passait sous le bord de
-    l'écran."
+    "Regression: in Expert, the bottom of the window went below the edge of the
+    screen."
     app currentWorld ifNotNil: [ :world |
         self assert: app maxWindowHeight < world height ].
 ]
 
 { #category : 'tests' }
 AXPLFormAppTest >> testLaFenetreOuverteSAdapteAuNiveau [
-    "La hauteur des lignes dépend de l'ordinateur : la fenêtre est
-    ajustée sur le formulaire MESURÉ. À chaque niveau, il reste une marge
-    d'environ 16 pixels sous le dernier élément (dernier champ ou bouton
-    des champs masqués), ni plus, ni moins, et rien n'est coupé."
+    "The height of the rows depends on the computer: the window is adjusted to the
+    MEASURED form. At each level, a margin of about 16 pixels remains under the
+    last element (last field or hidden fields button), no more, no less, and
+    nothing is cut off."
     | window worldExtent |
     worldExtent := self currentWorld extent.
     self currentWorld extent: (worldExtent max: 1600 @ 1000).
@@ -151,8 +149,7 @@ AXPLFormAppTest >> testLaFenetreOuverteSAdapteAuNiveau [
 
 { #category : 'tests' }
 AXPLFormAppTest >> testEtatInitialNeutre [
-    "À l'ouverture : aucun niveau choisi, aucun formulaire ; en haut,
-    seule l'icône Ouvrir est active."
+    "On opening: no level chosen, no form; at the top, only the Open icon is active."
     self assert: app levelDropList selectedItem isNil.
     self assert: app formContainer layout presenters isEmpty.
     self assert: app bodyContainer layout presenters last label equals: AXPLFormApp neutralMessage.
@@ -162,7 +159,7 @@ AXPLFormAppTest >> testEtatInitialNeutre [
 
 { #category : 'tests' }
 AXPLFormAppTest >> testChoisirUnNiveauAfficheDirectementLeFormulaire [
-    "Plus de bouton Rafraîchir : la sélection suffit."
+    "No more Refresh button: the selection is enough."
     app levelDropList selectItem: #base.
     self
         assert: app displayedRowCount
@@ -172,8 +169,8 @@ AXPLFormAppTest >> testChoisirUnNiveauAfficheDirectementLeFormulaire [
 
 { #category : 'tests' }
 AXPLFormAppTest >> testAnnulerDepuisExpertRevientALEcranNeutre [
-    "Régression : depuis Base/Expert, Annuler remettait la liste sur Simple,
-    ce qui relançait le rendu de Simple dans une fenêtre réduite."
+    "Regression: from Base/Expert, Cancel reset the list to Simple, which restarted
+    the rendering of Simple in a shrunk window."
     app levelDropList selectItem: #expert.
     app resetInterface.
     self assert: app levelDropList selectedItem isNil.
@@ -183,9 +180,9 @@ AXPLFormAppTest >> testAnnulerDepuisExpertRevientALEcranNeutre [
 
 { #category : 'tests' }
 AXPLFormAppTest >> testRevenirDExpertASimpleRepartDUnFormulaireNeuf [
-    "Régression : le conteneur du formulaire était réutilisé d'un niveau
-    à l'autre ; son widget gardait la taille du formulaire Expert, et
-    Simple s'affichait avec des barres de défilement inutiles."
+    "Regression: the form container was reused from one level to another; its widget
+    kept the size of the Expert form, and Simple was displayed with useless
+    scroll bars."
     | conteneurExpert |
     app levelDropList selectItem: #expert.
     conteneurExpert := app formContainer.
@@ -198,17 +195,16 @@ AXPLFormAppTest >> testRevenirDExpertASimpleRepartDUnFormulaireNeuf [
 
 { #category : 'tests' }
 AXPLFormAppTest >> testZoneDefilanteSeulementSiLeFormulaireDepasseLEcran [
-    "Sans défilement nécessaire, le formulaire est posé directement : la
-    zone défilante de Morphic affichait sinon une barre verticale même
-    quand tout tenait."
+    "When no scrolling is needed, the form is placed directly: otherwise Morphic's
+    scrolling area showed a vertical bar even when everything fitted."
     self assert: ((app formBodyLayoutScrollable: false) presenters includes: app formContainer).
     self deny: ((app formBodyLayoutScrollable: true) presenters includes: app formContainer).
 ]
 
 { #category : 'tests' }
 AXPLFormAppTest >> testSaisieRefuseeBloqueLEnregistrement [
-    "L'écran ne doit pas pouvoir être enregistré tant qu'il affiche une
-    valeur que l'objet n'a pas."
+    "The screen must not be savable as long as it displays a value the object does
+    not have."
     | ageInput |
     app levelDropList selectItem: #simple.
     ageInput := app formPresenter widgetFor: 'Âge'.
@@ -222,7 +218,7 @@ AXPLFormAppTest >> testSaisieRefuseeBloqueLEnregistrement [
 
 { #category : 'tests' }
 AXPLFormAppTest >> testCiblesDExplication [
-    "Ψ → Modifier → l'explication : un niveau précis, ou tous à la fois."
+    "Ψ → Modify → the explanation: one precise level, or all at once."
     self
         assert: app explanationTargets
         equals: (AXPLFormBuilder levels collect: [ :each | each asString ]) asArray , #( 'Tous les niveaux' ).
@@ -254,7 +250,7 @@ AXPLFormAppTest >> testModifierLExplicationPourTousLesNiveauxDepuisLaFenetre [
 
 { #category : 'tests' }
 AXPLFormAppTest >> testAnnulerLaDerniereModificationPsiDepuisLaFenetre [
-    "↶ Le formulaire est redessiné : le champ créé par Ψ disparaît."
+    "↶ The form is redrawn: the field created by Ψ disappears."
     | attendu annule |
     app levelDropList selectItem: #expert.
     attendu := app displayedRowCount.
@@ -280,7 +276,7 @@ AXPLFormAppTest >> testEnregistrerPuisOuvrirUnDossier [
     self assert: app targetObject nom equals: 'Ranjaratiana'.
     self assert: (app psiEngine readDescription: 'Note interne') notNil.
     self assert: app currentDossierName equals: 'patient1'.
-    "Le formulaire du niveau courant est redessiné avec le champ Ψ."
+    "The form of the current level is redrawn with the Ψ field."
     self
         assert: app displayedRowCount
         equals: (app framework visibleFieldsAt: #simple) size + 1.
@@ -290,17 +286,17 @@ AXPLFormAppTest >> testEnregistrerPuisOuvrirUnDossier [
 
 { #category : 'tests - dossiers' }
 AXPLFormAppTest >> testLesChoixSontEnregistresEtRouvertsDansUneVraieFenetre [
-	"Régression : dans une fenêtre ouverte, chaque nouveau dessin du
-	formulaire effaçait les champs à choix (Spec vide la liste à la
-	construction de son widget, et nil était écrit dans l'objet) : les
-	choix n'étaient pas dans le STON, ou disparaissaient à l'ouverture."
+	"Regression: in an open window, each new drawing of the form erased the choice
+	fields (Spec empties the list when building its widget, and nil was written
+	into the object): the choices were not in the STON, or disappeared on
+	opening."
 	| window sexe |
 	app dossiersDirectory: FileSystem memory / 'dossiers'.
 	window := app open.
 	[ app levelDropList selectItem: #expert.
 	(app formPresenter widgetFor: 'Sexe') selectItem: 'Autre'.
 	(app formPresenter widgetFor: 'Statut de Sortie') selectItem: 'Transfert'.
-	"Changer de niveau redessine le formulaire : le choix reste."
+	"Changing level redraws the form: the choice remains."
 	app levelDropList selectItem: #base.
 	self assert: client sexe equals: 'Autre'.
 	self assert: (app formPresenter widgetFor: 'Sexe') selectedItem equals: 'Autre'.
@@ -319,8 +315,8 @@ AXPLFormAppTest >> testLesChoixSontEnregistresEtRouvertsDansUneVraieFenetre [
 
 { #category : 'tests - dossiers' }
 AXPLFormAppTest >> testUnChampAChoixSansValeurResteVide [
-	"Sans valeur, la liste ne choisit rien d'office (pas de premier choix
-	écrit dans l'objet à l'ouverture de la fenêtre)."
+	"Without a value, the list chooses nothing by itself (no first choice written
+	into the object when the window opens)."
 	| window |
 	window := app open.
 	[ app levelDropList selectItem: #expert.
@@ -341,7 +337,7 @@ AXPLFormAppTest >> testOuvrirSansNiveauResteSurLEcranNeutre [
 
 { #category : 'tests - dossiers' }
 AXPLFormAppTest >> testNomDeDossierInvalideRefuse [
-    "Un nom de dossier n'est jamais un chemin."
+    "A record name is never a path."
     app dossiersDirectory: FileSystem memory / 'dossiers'.
     self should: [ app saveDossierAs: '../ailleurs' ] raise: Error.
     self should: [ app saveDossierAs: '   ' ] raise: Error.
@@ -350,8 +346,8 @@ AXPLFormAppTest >> testNomDeDossierInvalideRefuse [
 
 { #category : 'tests' }
 AXPLFormAppTest >> testLeFormulaireEstDessineParSpecForm [
-	"Le formulaire de la fenêtre est un SFContainerPresenter de Spec-Form
-	(pharo-spec/Spec-Form), alimenté par AXΨL au niveau choisi."
+	"The form of the window is an SFContainerPresenter of Spec-Form
+	(pharo-spec/Spec-Form), fed by AXΨL at the chosen level."
 	app levelDropList selectItem: #base.
 	self assert: (app formPresenter isKindOf: SFContainerPresenter).
 	self assert: app formPresenter level equals: #base.
@@ -362,10 +358,9 @@ AXPLFormAppTest >> testLeFormulaireEstDessineParSpecForm [
 
 { #category : 'tests' }
 AXPLFormAppTest >> testLeFormulaireAfficheToutesSesLignes [
-	"Régression, constatée dans une vraie image : le formulaire Spec-Form,
-	ajouté sans hauteur, n'avait à l'écran que la hauteur d'une ligne —
-	seul « Nom » apparaissait. On mesure ici la hauteur réelle du
-	formulaire dans une fenêtre ouverte, à chaque niveau."
+	"Regression, observed in a real image: the Spec-Form form, added without a
+	height, only had the height of one row on screen: only « Nom » appeared. We
+	measure here the real height of the form in an open window, at each level."
 	| window |
 	window := app open.
 	[ AXPLFormBuilder levels do: [ :lvl |
@@ -383,10 +378,9 @@ AXPLFormAppTest >> testLeFormulaireAfficheToutesSesLignes [
 
 { #category : 'tests' }
 AXPLFormAppTest >> testLInfobulleEstSurLeWidgetMorphicDuLabel [
-	"Ce que Morphic affiche au survol : le balloonText du morph du label,
-	dans une vraie fenêtre ouverte (pas seulement le help du presenter).
-	Morphic coupe les longues explications en plusieurs lignes : on
-	compare les mots, pas les retours à la ligne."
+	"What Morphic shows on hover: the balloonText of the label's morph, in a real
+	open window (not only the presenter's help). Morphic cuts long explanations
+	into several lines: we compare the words, not the line breaks."
 	| window nom |
 	nom := app psiEngine readDescription: 'Nom'.
 	window := app open.
@@ -406,10 +400,10 @@ AXPLFormAppTest >> testLInfobulleEstSurLeWidgetMorphicDuLabel [
 
 { #category : 'tests' }
 AXPLFormAppTest >> testLaListeDesNiveauxEstA15cmDApresAideEtLaFenetreFinitApres [
-	"La fenêtre finit juste après la liste des niveaux, avec la même marge
-	à droite qu'à gauche de « Fichier ». En Expert, la liste est à 1,5 cm
-	(57 pixels) après « Aide » ; sans le menu Ψ (Simple), un peu plus loin.
-	La largeur ne change pas d'un niveau à l'autre."
+	"The window ends just after the level list, with the same margin on the right as
+	to the left of « Fichier ». In Expert, the list is 1.5 cm (57 pixels) after
+	« Aide »; without the Ψ menu (Simple), a little further. The width does not
+	change from one level to another."
 	| window worldExtent |
 	worldExtent := self currentWorld extent.
 	self currentWorld extent: (worldExtent max: 1600 @ 1000).
@@ -441,8 +435,8 @@ AXPLFormAppTest >> testLaListeDesNiveauxEstA15cmDApresAideEtLaFenetreFinitApres 
 
 { #category : 'tests' }
 AXPLFormAppTest >> testChoisissezUnNiveauSousLaListe [
-	"Écran de départ : « Choisissez un niveau. » juste sous la liste des
-	niveaux, aligné sur son bord gauche."
+	"Start screen: « Choisissez un niveau. » just under the level list, aligned on
+	its left edge."
 	| window worldExtent message list |
 	worldExtent := self currentWorld extent.
 	self currentWorld extent: (worldExtent max: 1600 @ 1000).

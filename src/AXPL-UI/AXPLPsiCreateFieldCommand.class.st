@@ -1,5 +1,5 @@
 "
-Ψ : ajouter un champ au formulaire pendant l'exécution.
+Ψ: add a field to the form while the application is running.
 "
 Class {
 	#name : 'AXPLPsiCreateFieldCommand',
@@ -16,7 +16,7 @@ AXPLPsiCreateFieldCommand class >> defaultIconName [
 
 { #category : 'accessing' }
 AXPLPsiCreateFieldCommand class >> defaultShortcutKey [
-	"Ctrl+Maj+N (Cmd+Maj+N sur Mac)"
+	"Ctrl+Shift+N (Cmd+Shift+N on Mac)"
 	^ $n meta shift
 ]
 

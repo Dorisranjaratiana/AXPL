@@ -1,8 +1,8 @@
 "
-Les fenêtres de saisie (AXPLDialog) s'ouvrent DANS la fenêtre AXΨL, sans
-jamais en déborder. Les fenêtres bloquantes sont pilotées par
-SpWindowSimulateOpenModal : le bloc reçoit la fenêtre ouverte, vérifie
-sa place, remplit les zones et valide ou annule.
+The input windows (AXPLDialog) open INSIDE the AXΨL window, without ever
+overflowing it. Blocking windows are driven by SpWindowSimulateOpenModal: the
+block receives the opened window, checks its place, fills the areas and
+validates or cancels.
 "
 Class {
 	#name : 'AXPLDialogTest',
@@ -21,7 +21,7 @@ Class {
 { #category : 'running' }
 AXPLDialogTest >> setUp [
 	super setUp.
-	"Sans écran (CI), le monde de Pharo ne fait que 240 × 120 pixels."
+	"Without a screen (CI), Pharo's world is only 240 × 120 pixels."
 	worldExtent := self currentWorld extent.
 	self currentWorld extent: (worldExtent max: 1600 @ 1000).
 	self currentWorld doOneCycle.
@@ -30,8 +30,8 @@ AXPLDialogTest >> setUp [
 	app targetObject: client.
 	app dossiersDirectory: FileSystem memory / 'dossiers'.
 	window := app open.
-	"Sans écran, la fenêtre s'ouvre à la taille du petit monde : on lui
-	rend la sienne, comme dans une vraie session."
+	"Without a screen, the window opens at the size of the small world: we give it
+	back its own, as in a real session."
 	window resize: AXPLFormApp windowWidth @ AXPLFormApp neutralHeight.
 	self currentWorld doOneCycle.
 	seen := OrderedCollection new
@@ -57,14 +57,14 @@ AXPLDialogTest >> assertInsideMainWindow: aDialogWindowPresenter [
 		assert: (self mainBounds containsRect: bounds)
 		description: 'La fenêtre « ' , aDialogWindowPresenter presenter title , ' » ' , bounds printString
 			, ' déborde de la fenêtre AXΨL ' , self mainBounds printString.
-	"Sous la ligne des menus : elle ne les cache pas."
+	"Under the menu line: it does not hide the menus."
 	self assert: bounds top > app levelDropList adapter widget bounds bottom
 ]
 
 { #category : 'helpers' }
 AXPLDialogTest >> during: aBlock do: aDialogBlock [
-	"Lance aBlock ; chaque fenêtre bloquante ouverte est vérifiée (dans
-	la fenêtre AXΨL), notée dans seen, puis passée à aDialogBlock."
+	"Runs aBlock; each blocking window opened is checked (inside the AXΨL window),
+	noted in seen, then passed to aDialogBlock."
 	SpWindowSimulateOpenModal
 		value: [ :dialogWindow |
 			self assertInsideMainWindow: dialogWindow.
@@ -80,8 +80,8 @@ AXPLDialogTest >> cancelDuring: aBlock [
 
 { #category : 'tests' }
 AXPLDialogTest >> testNouveauChampEnUneSeuleFenetre [
-	"Nom, type, niveau, options et explication dans UNE fenêtre ; Créer
-	est grisé tant que le nom est vide."
+	"Name, type, level, options and explanation in ONE window; Créer is greyed out
+	as long as the name is empty."
 	app levelDropList selectItem: #expert.
 	self
 		during: [ app runPsiCreateField ]
@@ -98,7 +98,7 @@ AXPLDialogTest >> testNouveauChampEnUneSeuleFenetre [
 	self assert: seen asArray equals: #( 'Ψ — Nouveau champ' ).
 	self assert: (app psiEngine readDescription: 'Poids') level equals: #base.
 	self assert: ((app psiEngine readDescription: 'Poids') isKindOf: SRNumberDescription).
-	"Pas de message « Ψ : champ créé » : le champ apparaît, cela suffit."
+	"No « Ψ : champ créé » message: the field appears, that is enough."
 	self assert: app statusLabel label isEmpty
 ]
 
@@ -129,8 +129,8 @@ AXPLDialogTest >> testAnnulerNeCreeRien [
 
 { #category : 'tests' }
 AXPLDialogTest >> testLExplicationSeSaisitDansUneGrandeZone [
-	"La zone d'explication a plusieurs lignes et revient à la ligne : un long
-	texte s'y voit en entier, et il est enregistré tel quel."
+	"The explanation area has several lines and wraps: a long text is seen there in
+	full, and it is saved as is."
 	| long |
 	long := 'Variable prioritaire pilotant l''ordonnancement de la file d''attente : un patient urgent passe avant les autres, et le médecin référent est prévenu dès son admission.'.
 	app levelDropList selectItem: #expert.
@@ -168,7 +168,7 @@ AXPLDialogTest >> testToutesLesFenetresDeSaisieRestentDansLaFenetreAXPL [
 
 { #category : 'tests' }
 AXPLDialogTest >> testChangerLeNiveauEnUneFenetre [
-	"Un seul choix, déjà sur le niveau actuel du champ, sans seconde
+	"A single choice, already on the field's current level, without a second
 	confirmation."
 	app levelDropList selectItem: #expert.
 	self
@@ -208,8 +208,8 @@ AXPLDialogTest >> testOuvrirUnDossierDansLaFenetre [
 
 { #category : 'tests' }
 AXPLDialogTest >> testDepuisLEcranDeDepartLaFenetreSAgranditPuisReprendSaTaille [
-	"Sans niveau, la fenêtre AXΨL est trop basse pour une fenêtre de
-	saisie : elle s'agrandit le temps de la saisie, puis reprend sa taille."
+	"Without a level, the AXΨL window is too low for an input window: it grows
+	during the input, then returns to its size."
 	| avant |
 	avant := window adapter widget extent.
 	self cancelDuring: [ app runReset ].
@@ -254,7 +254,7 @@ AXPLDialogTest >> testBoutonsEnFrancais [
 
 { #category : 'helpers' }
 AXPLDialogTest >> assertLastFieldVisible [
-	"Le dernier champ du formulaire est entier dans la fenêtre."
+	"The last field of the form is entirely inside the window."
 	| last |
 	self currentWorld doOneCycle.
 	last := app formPresenter layout presenters last adapter widget.
@@ -266,7 +266,8 @@ AXPLDialogTest >> assertLastFieldVisible [
 
 { #category : 'tests' }
 AXPLDialogTest >> testApresUnNouveauChampLaFenetreGrandit [
-	"Régression : le champ créé en Expert était coupé en bas de la fenêtre."
+	"Regression: the field created in Expert was cut off at the bottom of the
+	window."
 	| avant |
 	app levelDropList selectItem: #expert.
 	self currentWorld doOneCycle.
@@ -283,8 +284,8 @@ AXPLDialogTest >> testApresUnNouveauChampLaFenetreGrandit [
 
 { #category : 'tests' }
 AXPLDialogTest >> testUnMessageNeCoupePasLeDernierChamp [
-	"Régression : la ligne d'état apparaissait après la mesure de la
-	fenêtre et poussait le dernier champ hors de la fenêtre."
+	"Regression: the status line appeared after the window was measured and pushed
+	the last field out of the window."
 	app levelDropList selectItem: #expert.
 	client nom: 'Dupont'; prenom: 'Jean'; age: 40.
 	[ app saveAs ] valueSupplyingAnswer: 'patient1'.
@@ -296,8 +297,8 @@ AXPLDialogTest >> testUnMessageNeCoupePasLeDernierChamp [
 
 { #category : 'tests' }
 AXPLDialogTest >> testSurUnPetitEcranLeFormulaireDefile [
-	"Plus haut que l'écran : la fenêtre s'arrête au bord de l'écran et
-	le formulaire défile au lieu d'être coupé."
+	"Taller than the screen: the window stops at the edge of the screen and the form
+	scrolls instead of being cut off."
 	self currentWorld extent: 1600 @ 500.
 	self currentWorld doOneCycle.
 	app levelDropList selectItem: #expert.

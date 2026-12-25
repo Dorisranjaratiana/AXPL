@@ -1,7 +1,7 @@
 "
-Tests des extensions AXPL sur les classes réelles de SimpleRene
-(SRDescription et sous-classes) : explication contextuelle ② par niveau,
-et niveau par défaut d'une description fraîche.
+Tests of the AXPL extensions on SimpleRene's real classes (SRDescription and
+subclasses): contextual explanation ② per level, and default level of a fresh
+description.
 "
 Class {
 	#name : 'AXPLDescriptionExtensionTest',
@@ -23,7 +23,7 @@ AXPLDescriptionExtensionTest >> setUp [
 
 { #category : 'tests' }
 AXPLDescriptionExtensionTest >> testExplicationContextuelle [
-    "② — Chaque champ porte une explication String selon le niveau"
+    "② Each field carries a String explanation according to the level"
     | desc |
     desc := container children first.
     self assert: (desc commentFor: #simple) isString.
@@ -33,8 +33,8 @@ AXPLDescriptionExtensionTest >> testExplicationContextuelle [
 
 { #category : 'tests' }
 AXPLDescriptionExtensionTest >> testNiveauParDefaut [
-    "Une description fraîche, sans level: explicite, doit être #simple
-    (valeur de repli dans SRDescription >> level, extension AXPL)."
+    "A fresh description, without an explicit level:, must be #simple (fallback
+    value in SRDescription >> level, AXPL extension)."
     self assert: SRStringDescription new level equals: #simple.
 ]
 

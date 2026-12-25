@@ -1,8 +1,8 @@
 "
-Tests du dispatch ⑦ acceptAXPLVisitor: (régression : le
-acceptSimpleReneVisitor: natif de SimpleRene n'a pas de ^ et ne renvoie
-donc pas la valeur produite par le visiteur) et de la hiérarchie
-abstraite AXPLVisitor / AXPLSpecVisitor.
+Tests of the ⑦ dispatch acceptAXPLVisitor: (regression: SimpleRene's native
+acceptSimpleReneVisitor: has no ^ and therefore does not return the value
+produced by the visitor) and of the abstract AXPLVisitor / AXPLSpecVisitor
+hierarchy.
 "
 Class {
 	#name : 'AXPLVisitorDispatchTest',
@@ -24,10 +24,10 @@ AXPLVisitorDispatchTest >> setUp [
 
 { #category : 'tests' }
 AXPLVisitorDispatchTest >> testAcceptAXPLVisitorDispatch [
-    "⑦ — chaque type de description doit dispatcher vers la bonne méthode
-    du visiteur ET renvoyer sa valeur de retour. Régression : le
-    acceptSimpleReneVisitor: natif de SimpleRene n'a pas de ^ et ne
-    renvoie donc pas le widget construit par le visiteur (bug corrigé)."
+    "⑦ Each type of description must dispatch to the right visitor method AND return
+    its return value. Regression: SimpleRene's native acceptSimpleReneVisitor:
+    has no ^ and therefore does not return the widget built by the visitor (bug
+    fixed)."
     | probe |
     probe := AXPLVisitorProbe new.
     self
@@ -52,9 +52,9 @@ AXPLVisitorDispatchTest >> testAcceptAXPLVisitorDispatch [
 
 { #category : 'tests' }
 AXPLVisitorDispatchTest >> testAXPLSpecVisitorEstUnAXPLVisitor [
-    "Prépare le portage vers d'autres cibles (web, JSON...) : AXPLSpecVisitor
-    n'est qu'une implémentation concrète du contrat abstrait AXPLVisitor,
-    qui lui ne dépend d'aucun toolkit UI."
+    "Prepares the port to other targets (web, JSON...): AXPLSpecVisitor is only one
+    concrete implementation of the abstract contract AXPLVisitor, which itself
+    depends on no UI toolkit."
     self assert: (AXPLSpecVisitor inheritsFrom: AXPLVisitor).
     self
         should: [ AXPLVisitor new visitStringDescription: SRStringDescription new ]
@@ -63,8 +63,8 @@ AXPLVisitorDispatchTest >> testAXPLSpecVisitorEstUnAXPLVisitor [
 
 { #category : 'tests' }
 AXPLVisitorDispatchTest >> testContratDeConstructionCommunAuxVisiteurs [
-    "Spec2 et JSON se construisent de la même façon : objet métier + niveau.
-    AXPLSpecVisitor ne va plus lire le niveau dans la fenêtre."
+    "Spec2 and JSON are built the same way: business object + level.
+    AXPLSpecVisitor no longer reads the level from the window."
     { AXPLSpecVisitor. AXPLJsonVisitor } do: [ :visitorClass |
         | visitor |
         visitor := visitorClass on: client level: #base.
@@ -74,8 +74,8 @@ AXPLVisitorDispatchTest >> testContratDeConstructionCommunAuxVisiteurs [
 
 { #category : 'tests' }
 AXPLVisitorDispatchTest >> testPasswordAUnDispatchDedie [
-    "Sans dispatch dédié, un mot de passe héritait de visitStringDescription:
-    (affiché en clair, renvoyé en clair au web)."
+    "Without a dedicated dispatch, a password inherited visitStringDescription:
+    (shown in clear, returned in clear to the web)."
     self
         assert: ((SRPasswordDescription new accessor: #nom; yourself) acceptAXPLVisitor: AXPLVisitorProbe new)
         equals: #passwordVisited.
@@ -83,8 +83,8 @@ AXPLVisitorDispatchTest >> testPasswordAUnDispatchDedie [
 
 { #category : 'tests' }
 AXPLVisitorDispatchTest >> testTypeNonSupporteRefuseClairement [
-    "Un type que le framework ne sait pas rendre doit échouer avec un
-    message, pas devenir un champ texte qui n'enregistre jamais rien."
+    "A type the framework cannot render must fail with a message, not become a text
+    field that never saves anything."
     | visitor |
     visitor := AXPLJsonVisitor on: client level: #simple.
     {
@@ -97,8 +97,8 @@ AXPLVisitorDispatchTest >> testTypeNonSupporteRefuseClairement [
 
 { #category : 'tests' }
 AXPLVisitorDispatchTest >> testCommitNEcritQueLesSaisiesValidesEtPrevientToujours [
-    "Régression : une saisie refusée l'était en silence, et seuls texte et
-    nombre étaient validés avant écriture."
+    "Regression: a refused input was silently refused, and only text and number were
+    validated before writing."
     | visitor messages age admission dateAvant |
     visitor := AXPLJsonVisitor on: client level: #simple.
     messages := OrderedCollection new.

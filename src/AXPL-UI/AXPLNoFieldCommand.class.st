@@ -1,7 +1,6 @@
 "
-Entrée grisée du menu Champs tant qu'aucun niveau n'est choisi : elle
-explique pourquoi le menu est vide (et évite un menu sans entrée, que
-Pharo ne sait pas ouvrir).
+Greyed entry of the Champs menu as long as no level is chosen: it explains why
+the menu is empty (and avoids a menu without entries, which Pharo cannot open).
 "
 Class {
 	#name : 'AXPLNoFieldCommand',
@@ -18,7 +17,7 @@ AXPLNoFieldCommand >> canBeExecuted [
 
 { #category : 'executing' }
 AXPLNoFieldCommand >> execute [
-	"Jamais exécutée : l'entrée est toujours grisée."
+	"Never executed: the entry is always greyed out."
 ]
 
 { #category : 'initialization' }

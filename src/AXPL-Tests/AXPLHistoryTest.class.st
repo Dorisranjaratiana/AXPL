@@ -1,14 +1,14 @@
 "
-Tests de l'explication recalculée depuis la trace (points 1 à 9) :
-- chaque modification porte sa date, son auteur, l'ancienne et la
-  nouvelle valeur, et l'identifiant fixe du champ (#axplId) ;
-- la trace et les phrases sont calculées à partir des événements, et
-  sont identiques après un enregistrement puis un rechargement ;
-- historyOf: suit un champ par son identifiant, même renommé ;
-- un gabarit de phrase par opération, avec une seule forme de date ;
-- « Pourquoi ce champ ? » et « Champs masqués » racontent l'histoire ;
-- un champ obligatoire n'est jamais caché, et chaque refus est expliqué.
-La date est fixée (clock:) pour que les phrases soient comparables.
+Tests of the explanation recalculated from the trace (points 1 to 9):
+- each modification carries its date, its author, the old and the new value, and
+  the fixed identifier of the field (#axplId);
+- the trace and the sentences are calculated from the events, and are identical
+  after saving and reloading;
+- historyOf: follows a field by its identifier, even renamed;
+- one sentence template per operation, with a single date format;
+- « Pourquoi ce champ ? » and « Champs masqués » tell the history;
+- a required field is never hidden, and each refusal is explained.
+The date is fixed (clock:) so that the sentences can be compared.
 "
 Class {
 	#name : 'AXPLHistoryTest',
@@ -47,8 +47,8 @@ AXPLHistoryTest >> lastSentence [
 
 { #category : 'private' }
 AXPLHistoryTest >> messagesDuring: aBlock [
-	"Les messages montrés à l'utilisateur pendant aBlock ; chaque question
-	reçoit la réponse « oui », sans ouvrir de fenêtre."
+	"The messages shown to the user during aBlock; each question receives the answer
+	""yes"", without opening a window."
 	| messages |
 	messages := OrderedCollection new.
 	aBlock
@@ -66,7 +66,7 @@ AXPLHistoryTest >> reloaded [
 
 { #category : 'tests - événements' }
 AXPLHistoryTest >> testChaqueModificationPorteSesValeursSaDateEtSonAuteur [
-	"① Horodatage, ancienne valeur, nouvelle valeur et auteur, pour chaque opération."
+	"① Timestamp, old value, new value and author, for each operation."
 	| byOp |
 	engine createField: 'Note' type: SRStringDescription level: #expert.
 	engine relabelDescription: 'Note' to: 'Note clinique'.
@@ -108,7 +108,7 @@ AXPLHistoryTest >> testLesAnciennesValeursSurviventAuRechargement [
 
 { #category : 'tests - identifiant' }
 AXPLHistoryTest >> testChaqueChampAUnIdentifiantFixe [
-	"② Déclaré : le sélecteur de son accessor ; créé par Ψ : sa clé de #properties."
+	"② Declared: the selector of its accessor; created by Ψ: its #properties key."
 	| note |
 	self assert: (engine readDescription: 'Nom') axplId equals: #nom.
 	self assert: (engine readDescription: 'Allergies') axplId equals: #allergies.
@@ -121,7 +121,7 @@ AXPLHistoryTest >> testChaqueChampAUnIdentifiantFixe [
 
 { #category : 'tests - identifiant' }
 AXPLHistoryTest >> testLeRejeuRetrouveLeChampParSonIdentifiant [
-	"② Le label d'une modification peut être périmé : l'identifiant suffit."
+	"② The label of a modification may be out of date: the identifier is enough."
 	| change |
 	change := Dictionary new
 		at: #op put: #level;
@@ -150,7 +150,7 @@ AXPLHistoryTest >> testUnChampPsiGardeSonIdentifiantApresUneAnnulation [
 
 { #category : 'tests - trace' }
 AXPLHistoryTest >> testLaTraceEstCalculeeDesEvenements [
-	"③ Une seule source : la trace se déduit des événements."
+	"③ A single source: the trace is deduced from the events."
 	engine relabelDescription: 'Nom' to: 'Identifiant'.
 	engine setLevel: #base ofDescription: 'Sexe'.
 	engine undoLast.
@@ -162,7 +162,7 @@ AXPLHistoryTest >> testLaTraceEstCalculeeDesEvenements [
 
 { #category : 'tests - trace' }
 AXPLHistoryTest >> testLaMemeTraceDonneLeMemeTexteApresRechargement [
-	"③⑤ Mêmes événements, même texte : trace, phrases et histoire."
+	"③⑤ Same events, same text: trace, sentences and history."
 	| copie |
 	engine createField: 'Note' type: SRStringDescription level: #expert.
 	engine relabelDescription: 'Nom' to: 'Nom de naissance'.
@@ -179,7 +179,7 @@ AXPLHistoryTest >> testLaMemeTraceDonneLeMemeTexteApresRechargement [
 		self
 			assert: ((copie historyOf: id) collect: [ :each | copie sentenceFor: each ])
 			equals: ((engine historyOf: id) collect: [ :each | engine sentenceFor: each ]) ].
-	"Recharger deux fois ne change rien non plus."
+	"Reloading twice changes nothing either."
 	self assert: (AXPLFramework fromStonString: (AXPLFramework fromStonString: app framework stonString) stonString)
 		psiEngine traceText equals: engine traceText
 ]
@@ -196,9 +196,9 @@ AXPLHistoryTest >> testLeFormat2EnregistreLesEvenements [
 
 { #category : 'tests - trace' }
 AXPLHistoryTest >> testUnDossierAuFormat1SeLitToujours [
-	"③ L'ancien format : modifications sans date ni ancienne valeur, et
-	trace en texte. Le rejeu retrouve les anciennes valeurs ; la date
-	reste inconnue, et la trace d'origine est gardée telle quelle."
+	"③ The old format: modifications without date or old value, and a text trace.
+	The replay recovers the old values; the date remains unknown, and the
+	original trace is kept as it is."
 	| ancien framework history |
 	ancien := Dictionary new
 		at: #format put: 'AXPL';
@@ -218,7 +218,7 @@ AXPLHistoryTest >> testUnDossierAuFormat1SeLitToujours [
 	self assert: (history first at: #old) equals: 'Nom'.
 	self assert: (framework psiEngine sentenceFor: history first)
 		equals: 'renommé de « Nom » en « Identifiant » à une date inconnue'.
-	"Réenregistré, il passe au format 2 sans rien perdre."
+	"Saved again, it moves to format 2 without losing anything."
 	self assert: ((STON fromString: framework stonString) at: #version) equals: 2.
 	self assert: (AXPLFramework fromStonString: framework stonString) psiEngine traceText
 		equals: framework psiEngine traceText
@@ -243,7 +243,7 @@ AXPLHistoryTest >> testLHistoireSuitUnChampRenommeDeuxFois [
 
 { #category : 'tests - histoire' }
 AXPLHistoryTest >> testUneModificationAnnuleeDisparaitDeLHistoire [
-	"④ Elle reste dans la trace, avec son annulation."
+	"④ It remains in the trace, with its undo."
 	engine relabelDescription: 'Nom' to: 'Identifiant'.
 	engine setRequired: false ofDescription: 'Identifiant'.
 	engine undoLast.
@@ -309,7 +309,7 @@ AXPLHistoryTest >> testGabaritAnnulation [
 
 { #category : 'tests - gabarits' }
 AXPLHistoryTest >> testLesDatesSEcriventToujoursDeLaMemeFacon [
-	"⑤ Jour et mois sur deux chiffres, heure et minutes aussi."
+	"⑤ Day and month on two digits, hour and minutes too."
 	self
 		assert: (AXPLReflexivityEngine formatDate: (DateAndTime year: 2027 month: 1 day: 4 hour: 8 minute: 3 second: 59))
 		equals: 'le 04/01/2027 à 08:03'.
@@ -321,7 +321,7 @@ AXPLHistoryTest >> testLesDatesSEcriventToujoursDeLaMemeFacon [
 
 { #category : 'tests - explications' }
 AXPLHistoryTest >> testPourquoiCeChampRaconteSonHistoire [
-	"⑥ L'histoire vient après l'état actuel du champ."
+	"⑥ The history comes after the current state of the field."
 	| text |
 	engine relabelDescription: 'Sexe' to: 'Genre'.
 	engine setRequired: true ofDescription: 'Genre'.
@@ -333,7 +333,7 @@ AXPLHistoryTest >> testPourquoiCeChampRaconteSonHistoire [
 	self assert: (text includesSubstring: '- Renommé de « Sexe » en « Genre » le 14/03/2027 à 09:05').
 	self assert: (text includesSubstring: '- Rendu obligatoire le 14/03/2027 à 09:05').
 	self assert: (text indexOfSubCollection: 'champ obligatoire') < (text indexOfSubCollection: 'Histoire du champ').
-	"Un champ jamais modifié n'a pas d'histoire à raconter."
+	"A field never modified has no history to tell."
 	text := (app rootCommandsGroup / 'Menu' / 'Champs' / 'Prénom' / 'Pourquoi ce champ ?') innerCommand explanationText.
 	self deny: (text includesSubstring: 'Histoire du champ')
 ]
@@ -348,9 +348,9 @@ AXPLHistoryTest >> testLesChampsMasquesSontExpliquesParLaTrace [
 	text := app hiddenFieldsExplanationText: (app framework hiddenFieldsIn: app currentContext).
 	self assert: (text includesSubstring: 'Sexe — visible à partir du niveau Expert (masqué depuis le 14/03/2027 à 09:05 car son niveau est passé de Simple à Expert)').
 	self assert: (text includesSubstring: 'Note — visible à partir du niveau Base (masqué depuis sa création pendant l''utilisation le 14/03/2027 à 09:05, au niveau Base)').
-	"Un champ caché depuis sa déclaration n'a pas d'histoire."
+	"A field hidden since its declaration has no history."
 	self assert: (text includesSubstring: 'Allergies — visible à partir du niveau Expert :').
-	"Facultatif et masqué par « obligatoires seulement » : depuis quand."
+	"Optional and hidden by « obligatoires seulement »: since when."
 	engine setRequired: false ofDescription: 'Prénom'.
 	self
 		assert: (app
@@ -361,7 +361,7 @@ AXPLHistoryTest >> testLesChampsMasquesSontExpliquesParLaTrace [
 
 { #category : 'tests - refus' }
 AXPLHistoryTest >> testOnNeCachePasUnChampObligatoire [
-	"⑧ Le refus dit pourquoi et quoi faire ; rien n'est modifié ni tracé."
+	"⑧ The refusal says why and what to do; nothing is modified or traced."
 	| refus |
 	refus := [ engine setLevel: #expert ofDescription: 'Nom'. nil ]
 		on: AXPLRefusal
@@ -373,7 +373,7 @@ AXPLHistoryTest >> testOnNeCachePasUnChampObligatoire [
 		on: AXPLRefusal
 		do: [ :err | err messageText ].
 	self assert: (refus includesSubstring: 'le niveau Simple ne le verrait plus, donc ne pourrait plus enregistrer').
-	"Facultatif d'abord : le changement de niveau est alors permis."
+	"Optional first: the level change is then allowed."
 	engine setRequired: false ofDescription: 'Nom'.
 	engine setLevel: #expert ofDescription: 'Nom'.
 	self assert: (engine levelOf: 'Nom') equals: #expert
@@ -393,7 +393,7 @@ AXPLHistoryTest >> testOnNeRendPasObligatoireUnChampQueLeNiveauLePlusBasNeVoitPa
 
 { #category : 'tests - refus' }
 AXPLHistoryTest >> testLesRefusSontExpliquesALUtilisateur [
-	"⑧ Par les menus Ψ, le refus s'affiche avec sa raison."
+	"⑧ Through the Ψ menus, the refusal is displayed with its reason."
 	| messages |
 	messages := self messagesDuring: [ app runPsiToggleRequired: 'Allergies' ].
 	self assert: (messages last includesSubstring: 'Impossible de rendre « Allergies » obligatoire').
@@ -404,7 +404,7 @@ AXPLHistoryTest >> testLesRefusSontExpliquesALUtilisateur [
 
 { #category : 'tests - refus' }
 AXPLHistoryTest >> testUnAncienDossierSeRelitMalgreLaRegle [
-	"⑧ Un dossier enregistré avant la règle n'est pas refusé au rejeu."
+	"⑧ A record saved before the rule is not refused on replay."
 	| change |
 	change := Dictionary new
 		at: #op put: #required;
@@ -418,7 +418,7 @@ AXPLHistoryTest >> testUnAncienDossierSeRelitMalgreLaRegle [
 
 { #category : 'tests - refus' }
 AXPLHistoryTest >> testCanSaveSignaleUnChampInvalideMasque [
-	"⑧ Ancien dossier : Statut de Sortie obligatoire mais caché au niveau Simple."
+	"⑧ Old record: Statut de Sortie required but hidden at Simple level."
 	| messages |
 	engine replayChanges: { Dictionary new
 		at: #op put: #required;
@@ -430,7 +430,7 @@ AXPLHistoryTest >> testCanSaveSignaleUnChampInvalideMasque [
 	app levelDropList selectItem: #simple.
 	messages := self messagesDuring: [ self deny: app canSave ].
 	self assert: (messages last includesSubstring: '- Statut de Sortie — masqué dans « Niveau Simple » (visible à partir du niveau Expert) : affichez-le pour le remplir').
-	"Au niveau Expert, il est visible : rien de plus à dire que son nom."
+	"At Expert level, it is visible: nothing more to say than its name."
 	app levelDropList selectItem: #expert.
 	messages := self messagesDuring: [ self deny: app canSave ].
 	self assert: (messages last includesSubstring: '- Statut de Sortie').

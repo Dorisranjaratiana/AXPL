@@ -1,6 +1,6 @@
 "
-Ψ ⑭ : masquer ce champ à tous les niveaux ; sa valeur est gardée. Refusé,
-avec l'explication, pour un champ obligatoire.
+Ψ ⑭: hide this field at every level; its value is kept. Refused, with the
+explanation, for a required field.
 "
 Class {
 	#name : 'AXPLHideFieldCommand',

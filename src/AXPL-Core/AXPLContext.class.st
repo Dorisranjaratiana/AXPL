@@ -1,18 +1,18 @@
 "
-Un contexte décide quelles descriptions du formulaire montrer (accepts:)
-et sait dire pourquoi il en masque une (reasonForHiding: — l'explicabilité
-② appliquée au masquage). Hiérarchie :
+A context decides which descriptions of the form to show (accepts:) and can
+say why it hides one (reasonForHiding:, explainability ② applied to hiding).
+Hierarchy:
 
-	AXPLContext                    abstrait
-	 ├─ AXPLLevelContext           le niveau de l'utilisateur (Simple / Base / Expert)
-	 ├─ AXPLRequiredOnlyContext    seulement les champs obligatoires
-	 └─ AXPLCompositeContext       plusieurs contextes à la fois (&)
+	AXPLContext                    abstract
+	 ├─ AXPLLevelContext           the user's level (Simple / Base / Expert)
+	 ├─ AXPLRequiredOnlyContext    required fields only
+	 └─ AXPLCompositeContext       several contexts at once (&)
 
 	(AXPLContext level: #simple) & AXPLContext requiredOnly.
 	(AXPLFramework for: ClientHopital new) visibleFieldsIn: (AXPLContext level: #base).
 
-Un nouveau contexte = une sous-classe qui définit accepts:, reasonForHiding:
-et label ; le framework n'a pas à changer.
+A new context = a subclass defining accepts:, reasonForHiding: and label;
+the framework does not have to change.
 "
 Class {
 	#name : 'AXPLContext',
@@ -38,25 +38,25 @@ AXPLContext class >> requiredOnly [
 
 { #category : 'combining' }
 AXPLContext >> & aContext [
-	"Les deux contextes à la fois : un champ n'est montré que si tous l'acceptent."
+	"Both contexts at once: a field is shown only if all of them accept it."
 	^ AXPLCompositeContext with: self contexts , aContext contexts
 ]
 
 { #category : 'testing' }
 AXPLContext >> accepts: aDescription [
-	"Ce champ est-il montré dans ce contexte ?"
+	"Is this field shown in this context?"
 	^ self subclassResponsibility
 ]
 
 { #category : 'accessing' }
 AXPLContext >> contexts [
-	"Les contextes élémentaires qui composent celui-ci."
+	"The elementary contexts that make up this one."
 	^ { self }
 ]
 
 { #category : 'accessing' }
 AXPLContext >> explanationLevel [
-	"Le niveau dont on montre les explications ② (nil si ce contexte n'en impose pas)."
+	"The level whose explanations ② are shown (nil if this context imposes none)."
 	^ nil
 ]
 
@@ -72,7 +72,7 @@ AXPLContext >> hidden: aCollectionOfDescriptions [
 
 { #category : 'accessing' }
 AXPLContext >> label [
-	"Nom du contexte, montré à l'utilisateur."
+	"Name of the context, shown to the user."
 	^ self subclassResponsibility
 ]
 
@@ -83,6 +83,6 @@ AXPLContext >> printOn: aStream [
 
 { #category : 'explaining' }
 AXPLContext >> reasonForHiding: aDescription [
-	"② Pourquoi ce champ est masqué dans ce contexte (phrase pour l'utilisateur)."
+	"② Why this field is hidden in this context (a sentence for the user)."
 	^ self subclassResponsibility
 ]

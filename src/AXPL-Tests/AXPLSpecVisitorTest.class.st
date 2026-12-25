@@ -1,9 +1,9 @@
 "
-Tests d'AXPLSpecVisitor (⑦ desktop) sans ouvrir de fenêtre : les widgets
-Spec2 sont construits par un SpPresenter quelconque, puis inspectés.
-Vérifie ce que l'utilisateur voit (label, étoile des champs requis, aide
-② selon le niveau, masquage des mots de passe) et surtout que la saisie
-arrive bien dans l'objet métier — une liaison jusqu'ici jamais testée.
+Tests of AXPLSpecVisitor (⑦ desktop) without opening a window: the Spec2
+widgets are built by any SpPresenter, then inspected. Checks what the user sees
+(label, star of required fields, help ② according to the level, masking of
+passwords) and above all that the input actually reaches the business object, a
+binding never tested until then.
 "
 Class {
 	#name : 'AXPLSpecVisitorTest',
@@ -65,8 +65,8 @@ AXPLSpecVisitorTest >> testChampRequisMarqueParUneEtoile [
 
 { #category : 'tests' }
 AXPLSpecVisitorTest >> testAideSuitLeNiveauDuVisiteur [
-    "② L'aide affichée est celle du niveau donné au visiteur — pas celle
-    d'une liste déroulante quelconque."
+    "② The help displayed is that of the level given to the visitor, not that of
+    some drop-down list."
     | desc helpSimple helpExpert |
     desc := self descriptionLabelled: 'Nom'.
     helpSimple := ((self visitorAt: #simple) visitStringDescription: desc) presenters first help.
@@ -94,8 +94,8 @@ AXPLSpecVisitorTest >> testUnElementParChampVisible [
 
 { #category : 'tests' }
 AXPLSpecVisitorTest >> testSaisieRefuseeSignaleeSurLeChamp [
-    "-5 dans l'Âge : refusé, signalé par l'infobulle du champ, l'objet
-    garde sa valeur ; une saisie corrigée rétablit l'explication."
+    "-5 in Âge: refused, reported by the field's tooltip, the object keeps its
+    value; a corrected input restores the explanation."
     | desc row label input |
     desc := self descriptionLabelled: 'Âge'.
     client age: 30.
@@ -108,15 +108,15 @@ AXPLSpecVisitorTest >> testSaisieRefuseeSignaleeSurLeChamp [
     input number: 33.
     self assert: client age equals: 33.
     self assert: label help equals: (desc commentFor: #simple).
-    "Régression : le texte du label changeait, et Morphic lui faisait
-    alors perdre sa largeur fixe — le champ se décalait."
+    "Regression: the label text changed, and Morphic then made it lose its fixed
+    width; the field shifted."
     self assert: label label equals: 'Âge *'.
 ]
 
 { #category : 'tests' }
 AXPLSpecVisitorTest >> testChampCreeParPsiAfficheSonExplication [
-    "② Le champ créé par Ψ montre son aide au survol, comme les autres,
-    et sa saisie va dans l'objet (dictionnaire #properties)."
+    "② The field created by Ψ shows its help on hover, like the others, and its
+    input goes into the object (#properties dictionary)."
     | engine desc row |
     engine := AXPLReflexivityEngine new metaContainer: container; yourself.
     desc := engine

@@ -1,5 +1,5 @@
 "
-Ψ ⑨ : changer le niveau à partir duquel ce champ est visible.
+Ψ ⑨: change the level from which this field is visible.
 "
 Class {
 	#name : 'AXPLChangeLevelFieldCommand',

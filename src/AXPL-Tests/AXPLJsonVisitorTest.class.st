@@ -1,7 +1,7 @@
 "
-Tests de AXPLJsonVisitor (⑦ pour le web) : produit une structure JSON pure
-(Dictionary/Array), sans dépendre de Spec2 — la preuve que le portage web
-n'a besoin d'aucun toolkit UI desktop.
+Tests of AXPLJsonVisitor (⑦ for the web): produces a pure JSON structure
+(Dictionary/Array), without depending on Spec2: the proof that the web port
+needs no desktop UI toolkit.
 "
 Class {
 	#name : 'AXPLJsonVisitorTest',
@@ -23,8 +23,8 @@ AXPLJsonVisitorTest >> setUp [
 
 { #category : 'tests' }
 AXPLJsonVisitorTest >> testJsonVisitorAssembleContainer [
-    "Le visiteur JSON produit une structure pure (Dictionary/Array), pas
-    de widget Spec — la preuve que le portage n'a pas besoin de Spec2."
+    "The JSON visitor produces a pure structure (Dictionary/Array), no Spec widget:
+    the proof that the port does not need Spec2."
     | visitor result |
     visitor := AXPLJsonVisitor on: client level: #simple.
     result := visitor visit: (container children select: [ :d | d level = #simple ]).

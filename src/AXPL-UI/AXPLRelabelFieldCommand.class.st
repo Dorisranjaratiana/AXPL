@@ -1,5 +1,5 @@
 "
-Ψ ④ : donner un autre label à ce champ.
+Ψ ④: give another label to this field.
 "
 Class {
 	#name : 'AXPLRelabelFieldCommand',

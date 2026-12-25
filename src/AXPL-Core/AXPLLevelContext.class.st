@@ -1,8 +1,7 @@
 "
-Contexte du niveau de l'utilisateur (①) : un champ est montré si son
-niveau est inférieur ou égal à celui de l'utilisateur, selon les niveaux
-configurés (AXPLFormBuilder levels). C'est le filtrage historique
-d'AXΨL, rangé dans la hiérarchie des contextes.
+Context of the user's level (①): a field is shown if its level is lower than
+or equal to the user's, according to the configured levels (AXPLFormBuilder
+levels). This is AXΨL's original filtering, placed in the context hierarchy.
 "
 Class {
 	#name : 'AXPLLevelContext',
@@ -16,7 +15,7 @@ Class {
 
 { #category : 'instance creation' }
 AXPLLevelContext class >> level: aLevel [
-	"Un niveau inconnu est refusé (AXPLFormBuilder >> userLevel:)."
+	"An unknown level is refused (AXPLFormBuilder >> userLevel:)."
 	^ self new setLevel: aLevel
 ]
 

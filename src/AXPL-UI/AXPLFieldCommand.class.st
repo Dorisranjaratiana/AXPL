@@ -1,12 +1,11 @@
 "
-Commande générée depuis une description : commandsFor: crée, pour un champ,
-une instance de chaque sous-classe concrète qui s'applique à cette
-description (appliesTo:). Les commandes dépendent donc de la
-description : « Modifier les options… » n'existe que pour un champ à
-choix, « Rendre obligatoire / facultatif » suit l'état du champ et
-n'existe pas pour une case à cocher. Ajouter une commande = ajouter une
-sous-classe ; les menus, les clics droits et les raccourcis la montrent
-aussitôt.
+Command generated from a description: commandsFor: creates, for a field, one
+instance of each concrete subclass that applies to this description
+(appliesTo:). The commands therefore depend on the description: « Modifier les
+options… » only exists for a choice field, « Rendre obligatoire / facultatif »
+follows the state of the field and does not exist for a check box. Adding a
+command = adding a subclass; the menus, the right clicks and the shortcuts show
+it at once.
 "
 Class {
 	#name : 'AXPLFieldCommand',
@@ -21,7 +20,7 @@ Class {
 
 { #category : 'instance creation' }
 AXPLFieldCommand class >> commandsFor: aDescription [
-	"Une commande de chaque sorte pour ce champ, dans l'ordre du menu."
+	"One command of each kind for this field, in menu order."
 	^ ((self allSubclasses select: [ :each | each isAbstract not and: [ each appliesTo: aDescription ] ])
 		asSortedCollection: [ :a :b | a menuOrder <= b menuOrder ])
 			asArray collect: [ :each | each on: aDescription ]
@@ -29,8 +28,8 @@ AXPLFieldCommand class >> commandsFor: aDescription [
 
 { #category : 'testing' }
 AXPLFieldCommand class >> appliesTo: aDescription [
-	"Cette sorte de commande a-t-elle un sens pour ce champ ? Par défaut,
-	oui : les sous-classes restreignent selon la description."
+	"Does this kind of command make sense for this field? By default, yes:
+	subclasses restrict it according to the description."
 	^ true
 ]
 
@@ -51,7 +50,7 @@ AXPLFieldCommand class >> on: aDescription [
 
 { #category : 'accessing' }
 AXPLFieldCommand >> field [
-	"La description SimpleRene du champ visé."
+	"The SimpleRene description of the targeted field."
 	^ field
 ]
 
@@ -62,7 +61,7 @@ AXPLFieldCommand >> setField: aDescription [
 
 { #category : 'testing' }
 AXPLFieldCommand class >> isPsi [
-	"Les commandes d'un champ modifient sa description par Ψ, sauf
-	« Pourquoi ce champ ? » (AXPLExplainFieldCommand)."
+	"The commands of a field modify its description through Ψ, except « Pourquoi ce
+	champ ? » (AXPLExplainFieldCommand)."
 	^ true
 ]

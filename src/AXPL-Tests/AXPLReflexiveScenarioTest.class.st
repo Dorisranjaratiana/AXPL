@@ -1,7 +1,7 @@
 "
-Vérifie le scénario réflexif AXPLReflexiveScenario étape par étape — ce
-que voit l'infirmière, ce que contient le méta-modèle — et l'API
-d'introspection d'AXPLReflexivityEngine qu'il utilise.
+Checks the reflexive scenario AXPLReflexiveScenario step by step (what the
+nurse sees, what the meta-model holds) and the introspection API of
+AXPLReflexivityEngine that it uses.
 "
 Class {
 	#name : 'AXPLReflexiveScenarioTest',
@@ -68,8 +68,8 @@ AXPLReflexiveScenarioTest >> testLeRecitRaconteLesNeufEtapes [
 
 { #category : 'tests' }
 AXPLReflexiveScenarioTest >> testLExplicationEstRecalculeeDansLeDossierRouvert [
-    "Étape 8 : renommer, changer le niveau, enregistrer, rouvrir, puis
-    « Pourquoi ce champ ? ». L'histoire vient de la trace rechargée."
+    "Step 8: rename, change level, save, reopen, then « Pourquoi ce champ ? ». The
+    history comes from the reloaded trace."
     | text original |
     scenario runEpidemic.
     text := scenario whyText.
@@ -82,7 +82,7 @@ AXPLReflexiveScenarioTest >> testLExplicationEstRecalculeeDansLeDossierRouvert [
     self
         assert: (text indexOfSubCollection: 'Passé du niveau')
         < (text indexOfSubCollection: 'Renommé de').
-    "Le même texte que dans le dossier d'avant l'enregistrement."
+    "The same text as in the record before saving."
     original := (AXPLExplainFieldCommand on: (scenario psi readDescription: 'Risques allergiques'))
         context: (AXPLFormApp new framework: scenario framework; yourself);
         yourself.
@@ -93,7 +93,7 @@ AXPLReflexiveScenarioTest >> testLExplicationEstRecalculeeDansLeDossierRouvert [
 
 { #category : 'tests' }
 AXPLReflexiveScenarioTest >> testLaFenetreSOuvreSurLeFormulaireModifie [
-    "Ce que montre AXPLReflexiveScenario demo, sans ouvrir de fenêtre."
+    "What AXPLReflexiveScenario demo shows, without opening a window."
     | app |
     scenario runEpidemic.
     app := AXPLFormApp new.

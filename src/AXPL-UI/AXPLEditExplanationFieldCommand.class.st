@@ -1,5 +1,5 @@
 "
-Ψ ⑤② : changer l'explication de ce champ, pour un niveau ou pour tous.
+Ψ ⑤②: change the explanation of this field, for one level or for all.
 "
 Class {
 	#name : 'AXPLEditExplanationFieldCommand',

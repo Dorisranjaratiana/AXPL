@@ -1,8 +1,8 @@
 "
-Tests de la façade AXPLFramework : dérivation du metaContainer, filtrage
-① par niveau, et unicité de l'instance Ψ sur la durée de vie de la façade
-(jamais recréée entre deux appels à visibleFieldsAt:, contrairement à
-l'ancien code qui recréait un AXPLReflexivityEngine à chaque appelant).
+Tests of the AXPLFramework facade: derivation of the metaContainer, filtering ①
+by level, and uniqueness of the Ψ instance over the lifetime of the facade
+(never recreated between two calls to visibleFieldsAt:, unlike the old code,
+which recreated an AXPLReflexivityEngine for each caller).
 "
 Class {
 	#name : 'AXPLFrameworkTest',
@@ -39,10 +39,9 @@ AXPLFrameworkTest >> testVisibleFieldsAtFiltreParNiveau [
 
 { #category : 'tests' }
 AXPLFrameworkTest >> testPsiEngineEstUneInstanceUniqueReutilisee [
-    "Contrairement à l'ancien code (chaque appelant créait son propre
-    AXPLReflexivityEngine), la façade garde LA MÊME instance entre deux
-    appels — condition nécessaire pour que le traceLog Ψ accumule
-    l'historique complet plutôt que d'en perdre une partie."
+    "Unlike the old code (each caller created its own AXPLReflexivityEngine), the
+    facade keeps THE SAME instance between two calls, a condition needed for the
+    Ψ traceLog to accumulate the complete history rather than losing part of it."
     | engineFirstCall engineSecondCall |
     engineFirstCall := framework psiEngine.
     framework visibleFieldsAt: #simple.

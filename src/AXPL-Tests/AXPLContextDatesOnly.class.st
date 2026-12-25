@@ -1,6 +1,6 @@
 "
-Contexte d'exemple pour AXPLContextTest : prouve qu'on ajoute un contexte
-par une simple sous-classe d'AXPLContext, sans toucher au framework.
+Example context for AXPLContextTest: it proves that a context is added by a
+simple subclass of AXPLContext, without touching the framework.
 "
 Class {
 	#name : 'AXPLContextDatesOnly',

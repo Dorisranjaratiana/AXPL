@@ -1,15 +1,15 @@
 "
-""Visiteur Spec2 (implémentation concrète d'AXPLVisitor) qui génère les
-widgets UI desktop depuis les descriptions.
-Implémente les relations ⑦ (Méta → L) et ⑧ (L → Utilisateur).
-Chaque visitXxx: génère le widget approprié avec label, tooltip (②) et binding.
-assembleContainer: empile les widgets déjà construits dans un SpBoxLayout vertical.
-withLabel:for: assemble label + widget en ligne horizontale.
-Travaille toujours sur le metaContainer partagé via les descriptions filtrées.
-Construction : (AXPLSpecVisitor on: anObject level: aLevel) presenter: unSpPresenter.
-Le niveau lui est donné (comme à AXPLJsonVisitor) ; presenter ne sert
-qu'aux fabriques de widgets Spec2 (newLabel, newTextInput...) — n'importe
-quel SpPresenter convient, pas seulement la fenêtre AXPLFormApp.""
+""Spec2 visitor (concrete implementation of AXPLVisitor) that generates the
+desktop UI widgets from the descriptions.
+Implements relations ⑦ (Meta → L) and ⑧ (L → User).
+Each visitXxx: generates the appropriate widget with label, tooltip (②) and
+binding. assembleContainer: stacks the built widgets in a vertical SpBoxLayout.
+withLabel:for: assembles label + widget in a horizontal row.
+Always works on the shared metaContainer through the filtered descriptions.
+Construction: (AXPLSpecVisitor on: anObject level: aLevel) presenter: aSpPresenter.
+The level is given to it (as to AXPLJsonVisitor); presenter only serves the
+Spec2 widget factories (newLabel, newTextInput...): any SpPresenter is fine,
+not only the AXPLFormApp window.""
 "
 Class {
 	#name : 'AXPLSpecVisitor',
@@ -31,8 +31,8 @@ AXPLSpecVisitor >> assembleContainer: aCollectionOfItems [
 
 { #category : 'private' }
 AXPLSpecVisitor >> labelTextFor: aDescription [
-	"Marque visuellement les champs obligatoires (beRequired), pour que
-	l'utilisateur sache avant de valider pourquoi Enregistrer peut échouer."
+	"Visually marks required fields (beRequired), so that the user knows before
+	validating why Save may fail."
 	^ aDescription isRequired
 		ifTrue: [ aDescription label , ' *' ]
 		ifFalse: [ aDescription label ]
@@ -52,7 +52,7 @@ AXPLSpecVisitor >> visitBooleanDescription: aDesc [
 
     checkbox := presenter newCheckBox.
     checkbox label: (self labelTextFor: aDesc).
-    "CORRECTION : On passe la String extraite, pas le dictionnaire"
+    "FIX: we pass the extracted String, not the dictionary"
     checkbox help: (explicabilityText isString ifTrue: [ explicabilityText ] ifFalse: [ '' ]).
     
     checkbox state: (aDesc read: targetObject).
@@ -158,13 +158,13 @@ AXPLSpecVisitor >> textRowFor: aDesc password: isPassword [
 
 { #category : 'label' }
 AXPLSpecVisitor >> withLabel: aLabel for: aWidget [
-    "Si aLabel est déjà un Presenter (objet), on l'ajoute directement.
-     Si c'est une String, on crée un nouveau label."
+    "If aLabel is already a Presenter (object), it is added directly. If it is a
+     String, a new label is created."
     | row labelPresenter |
     
     labelPresenter := (aLabel isString) 
         ifTrue: [ presenter newLabel label: aLabel ] 
-        ifFalse: [ aLabel ]. "On garde l'objet label avec son .help"
+        ifFalse: [ aLabel ]. "We keep the label object with its .help"
 
     row := SpBoxLayout newHorizontal spacing: 15.
     row add: labelPresenter width: 140.
@@ -174,12 +174,11 @@ AXPLSpecVisitor >> withLabel: aLabel for: aWidget [
 
 { #category : 'private' }
 AXPLSpecVisitor >> mark: aLabelledPresenter for: aDescription with: messageOrNil [
-    "Signale une saisie refusée sur le champ lui-même par son infobulle :
-    le message de SimpleRene remplace l'explication ② tant que la saisie
-    est refusée. Le TEXTE du label ne change jamais : un LabelMorph dont
-    on change le contenu après affichage se redimensionne à son texte
-    (fitContents) et perd sa largeur fixe de 140 — le champ glissait sous
-    la colonne des labels. Constaté sur une vraie image."
+    "Reports a refused input on the field itself through its tooltip: SimpleRene's
+    message replaces the explanation ② as long as the input is refused. The TEXT
+    of the label never changes: a LabelMorph whose content is changed after
+    display resizes to its text (fitContents) and loses its fixed width of 140;
+    the field slid under the label column. Observed on a real image."
     | explanation |
     explanation := aDescription commentFor: level.
     aLabelledPresenter help: (messageOrNil

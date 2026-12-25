@@ -1,5 +1,5 @@
 "
-Vérifier les valeurs et enregistrer le dossier.
+Check the values and save the record.
 "
 Class {
 	#name : 'AXPLSaveCommand',
@@ -16,8 +16,8 @@ AXPLSaveCommand class >> defaultIconName [
 
 { #category : 'accessing' }
 AXPLSaveCommand class >> defaultShortcutKey [
-	"Ctrl+Maj+S (Cmd+Maj+S sur Mac) : Ctrl+S seul est pris par les champs
-	de texte de Pharo (accepter la saisie)."
+	"Ctrl+Shift+S (Cmd+Shift+S on Mac): Ctrl+S alone is taken by Pharo's text fields
+	(accept the input)."
 	^ $s meta shift
 ]
 
